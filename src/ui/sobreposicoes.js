@@ -18,16 +18,30 @@ export function createOverlays(ctx) {
   // ── pausa ──
   const pausa = h('div.pausa', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Jogo pausado', hidden: true, inert: true });
 
+  // Em bateria, reiniciar (e, no campeonato, sair) gasta a onda: ela entra no placar como nota zero. O menu avisa
+  // ANTES do toque, ao lado dos botões. Os textos vêm prontos do app (`restartLabel`, `restartNote`, `quitNote`);
+  // com um app que ainda não os manda, vale o modo: em bateria e campeonato o aviso aparece do mesmo jeito.
+  const NOTA_PADRAO = 'Em bateria, reiniciar gasta a onda: ela conta como nota zero.';
+
   function renderPausa(d) {
     clear(pausa);
+    const custa = d.costsWave != null ? !!d.costsWave : d.mode === 'bateria' || d.mode === 'campeonato';
+    const notas = [d.restartNote, d.quitNote].filter((t) => typeof t === 'string' && t);
+    if (custa && d.canRestart && !d.restartNote) notas.unshift(NOTA_PADRAO);
+    const left = custa && d.wavesLeft > 0 ? d.wavesLeft : 0;
     const continuar = botao({ label: 'Continuar', kind: 'primario', cls: 'btn--heroi', k: 'continuar', ico: 'play', onClick: () => ctx.act('continuar') });
+    pausa.classList.toggle('pausa--custa', notas.length > 0);
     pausa.appendChild(h('div.pausa__caixa', null,
       h('div.pausa__cab', null,
         h('h2.pausa__titulo', { text: 'Pausado' }),
-        h('p.pausa__onde', { text: [beachName(d.beach), modeName(d.mode)].filter(Boolean).join(', ') })),
+        h('p.pausa__onde', { text: [beachName(d.beach), modeName(d.mode), left === 1 ? 'última onda' : ''].filter(Boolean).join(', ') }),
+        notas.length ? h('p.pausa__aviso', null, svg(icon('alerta', { size: 20 })), h('span', null, ...notas.map((t) => h('span', { text: t })))) : null),
       h('div.pausa__acoes', null,
         continuar,
-        d.canRestart ? botao({ label: 'Reiniciar a onda', ico: 'reiniciar', k: 'reiniciar', onClick: () => ctx.act('reiniciar') }) : null,
+        d.canRestart ? botao({
+          label: d.restartLabel || 'Reiniciar a onda', ico: 'reiniciar', k: 'reiniciar', cls: notas.length ? 'btn--custa' : '',
+          onClick: () => ctx.act('reiniciar'),
+        }) : null,
         botao({ label: 'Ajustes', ico: 'ajustes', k: 'ir:ajustes', onClick: () => ctx.act('ir', { to: 'ajustes' }) }),
         botao({ label: 'Sair da onda', ico: 'sair', kind: 'fantasma', k: 'sair', onClick: () => ctx.act('sair') }))));
     return continuar;
@@ -48,6 +62,8 @@ export function createOverlays(ctx) {
   const dica = h('div.dica', { role: 'status', hidden: true, inert: true },
     tipIco, h('div.dica__txt', null, h('b', null, tTipTitle), h('span', null, tTipText)), tipBar);
   const lastTip = { icon: null, title: null, text: null, progress: -1 };
+  const TIP_LONG = 76;     // letras; as dicas de hoje têm até 73 (curtas) ou de 81 a 116 (compridas)
+  let tipLong = false;
 
   // ── replay ──
   const tReplayTitle = document.createTextNode('');
@@ -108,7 +124,10 @@ export function createOverlays(ctx) {
       const ico = tipIcon(data.icon);
       if (ico !== lastTip.icon) { lastTip.icon = ico; tipIco.innerHTML = icon(ico, { size: 26 }); }
       if (data.title !== lastTip.title) { lastTip.title = data.title; tTipTitle.data = data.title || ''; tipDirty = true; }
-      if (data.text !== lastTip.text) { lastTip.text = data.text; tTipText.data = data.text || ''; tipDirty = true; if (!changed) fadeIn(dica.children[1]); }
+      if (data.text !== lastTip.text) {
+        lastTip.text = data.text; tTipText.data = data.text || ''; tipDirty = true; if (!changed) fadeIn(dica.children[1]);
+        tipLong = (data.text || '').length > TIP_LONG;
+      }
       const p = typeof data.progress === 'number' ? Math.max(0, Math.min(1, data.progress)) : -1;
       if (p !== lastTip.progress) {
         lastTip.progress = p;
@@ -156,6 +175,8 @@ export function createOverlays(ctx) {
 
   // Altura da dica do treinador na tela. Só lê o layout quando o texto mudou (o app troca a dica poucas vezes
   // por onda) ou quando a tela mudou de tamanho (`force`); fora disso devolve o valor guardado.
+  // Dica comprida (mais letras do que cabem em três linhas ao lado do placar, em telefone de pé): a interface marca
+  // `#ui[data-dica-longa]` e o CSS a deixa na largura toda, abaixo do aviso, em vez de ao lado da velocidade.
   function tipHeight(force) {
     if (kind !== 'dica') return 0;
     if (force || tipDirty) {
@@ -165,5 +186,5 @@ export function createOverlays(ctx) {
     return tipH;
   }
 
-  return { el, show, updateReplay, tipHeight, get kind() { return kind; } };
+  return { el, show, updateReplay, tipHeight, get kind() { return kind; }, get tipLong() { return kind === 'dica' && tipLong; } };
 }

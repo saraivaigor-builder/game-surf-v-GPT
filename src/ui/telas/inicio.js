@@ -55,8 +55,9 @@ export function inicio(ctx) {
 
       const stage = champ && champ.stages ? champ.stages[champ.stageIndex] : null;
       const modos = h('nav.inicio__modos', { 'aria-label': 'Modos de jogo' },
-        modo('desafio', 'alvo', 'Desafio', daily ? (daily.done ? 'Feito hoje' : daily.streak > 0 ? `${daily.streak} dias seguidos` : 'Novo hoje') : '', daily && !daily.done ? 'sol' : ''),
-        modo('campeonato', 'trofeu', 'Campeonato', stage ? `Etapa ${champ.stageIndex + 1}` : (champ && champ.ranking ? place((champ.ranking.find((r) => r.me) || {}).pos || 1) : '')),
+        modo('desafio', 'alvo', 'Desafio', daily ? (daily.done ? 'Feito hoje' : daily.streak > 0 ? (daily.streak === 1 ? '1 dia seguido' : `${daily.streak} dias seguidos`) : 'Novo hoje') : '', daily && !daily.done ? 'sol' : ''),
+        // temporada encerrada: o atalho convida para a próxima, em vez de repetir "Etapa 6"
+        modo('campeonato', 'trofeu', 'Campeonato', champ && champ.done ? 'Nova temporada' : stage ? `Etapa ${champ.stageIndex + 1}` : (champ && champ.ranking ? place((champ.ranking.find((r) => r.me) || {}).pos || 1) : '')),
         modo('bateria', 'cronometro', 'Bateria', 'Valem duas ondas'),
         modo('treino', 'treino', 'Treino', 'Lições'),
         modo('recordes', 'medalha', 'Recordes', 'Melhores ondas'));

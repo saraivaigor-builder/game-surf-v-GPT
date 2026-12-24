@@ -60,6 +60,7 @@ export function ajustes(ctx) {
     const tracks = [{ id: 'auto', name: 'Automática' }, ...(d.tracks || []).filter((t) => t.id !== 'auto')];
     const qualities = ['auto', 'alta', 'media', 'baixa'].map((id) => ({ id, name: QUALITY_NAMES[id] }));
     const twoThumbs = s.grip === 'lados';
+    const umToque = s.scheme === 'umtoque';
 
     const apagar = d.fromGame ? null : secao('lixo', 'Progresso',
       confirming
@@ -75,7 +76,11 @@ export function ajustes(ctx) {
         opcoes({ titulo: 'Esquema', lista: d.schemes || [], valor: s.scheme, onPick: set('scheme'), k: 'scheme', max: 3 }),
         opcoes({ titulo: 'Pegada', lista: d.grips || [], valor: s.grip, onPick: set('grip'), k: 'grip', max: 2 }),
         chave({ k: 'lefty', titulo: 'Canhoto', nota: twoThumbs ? 'Troca os lados: a direção vai para a mão esquerda.' : 'Só vale na pegada Dois polegares.', valor: !!s.lefty && twoThumbs, disabled: !twoThumbs }),
-        chave({ k: 'invertY', titulo: 'Inverter vertical', nota: 'Arrastar para baixo sobe a face.', valor: !!s.invertY }),
+        // No Um toque não há arrasto vertical para inverter: a opção fica apagada e diz por quê (como Canhoto fora dos dois polegares).
+        chave({
+          k: 'invertY', titulo: 'Inverter vertical', nota: umToque ? 'Não vale no esquema Um toque.' : 'Arrastar para baixo sobe a face.',
+          valor: !!s.invertY && !umToque, disabled: umToque,
+        }),
         controle({ k: 'sensitivity', titulo: 'Sensibilidade', min: 0.5, max: 2, step: 0.05, valor: s.sensitivity ?? 1, fmt: (v) => `${dec(v, 2)}×` })),
       secao('onda', 'Dificuldade',
         opcoes({ titulo: 'Ajuda da prancha', lista: d.difficulties || [], valor: s.difficulty, onPick: set('difficulty'), k: 'difficulty', max: 4 })),

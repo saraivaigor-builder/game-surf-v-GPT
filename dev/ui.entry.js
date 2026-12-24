@@ -13,6 +13,16 @@
 //   &momento=manobra|tubo|aereo|queda|bateria|canhoto   (com tela=hud) quadro parado do HUD
 //       tudo|tudo-bateria|tudo-canhoto|tudo-ar|queda-longa: aviso, nome da manobra, medidores, combo e placar
 //       ao mesmo tempo, com os textos mais longos que o jogo manda; &dica=1 soma a dica do treinador
+//   &estado=...                       (bateria, resultado com variante=bateria, hud com momento=bateria, pausa) situação
+//       do jogador na bateria, no formato novo do app (ahead, canTurn, needSum, statusText, hudLabel…):
+//       inicio|frente|zona|empate|empate-fora|duas|sem-virada|ultima|ultima-frente|eliminado|avancou;
+//       legado = formato antigo (só need/placing), para o caminho de reserva da interface
+//   &variante=fim (campeonato)        temporada encerrada; &lugar=1|3|12 muda a colocação final
+//   &modo=bateria|campeonato          (com tela=pausa) o menu de pausa em bateria (reiniciar gasta a onda)
+//   &momento=abertura|ultima-secao|tudo-fim  (com tela=hud) plano de abertura (só a pausa) e o aviso de última seção
+//   &fim=tempo                        a partida simulada e o resultado acabam por tempo ("Última seção", endCode 'time')
+//   &fontes=jogo                      fontes tardias como no jogo (aplicadas só em momento seguro); sem isso a
+//                                     bancada busca e aplica já, para as capturas saírem com a fonte final
 //   &praia=cacimba  &hora=noite       pico e horário
 //   &parado=1                         mar e partida congelados (capturas de tela estáveis)
 //   &painel=1                         índice de telas
@@ -210,12 +220,26 @@ const D = {
       { pos: 5, name: 'Marina Queiroz', points: 9490, me: false }, { pos: 6, name: 'Davi Nogueira', points: 8065, me: false },
       { pos: 7, name: 'Yasmin Furtado', points: 6640, me: false }, { pos: 8, name: 'Pedro Lacerda', points: 5220, me: false },
     ];
+    if (variant === 'fim') {
+      // temporada encerrada: seis etapas feitas, classificação final (o formato que `champView` manda com done: true)
+      const PTS = { 1: 10000, 2: 7800, 3: 6085, 5: 4745, 9: 3320, 13: 1900 };
+      const lugar = Number(q.get('lugar')) || 3;
+      const mine = lugar === 1 ? [1, 2, 1, 3, 1, 2] : lugar === 3 ? [2, 5, 3, 9, 1, 5] : [13, 9, 13, 5, 13, 9];
+      const total = mine.reduce((a, pl) => a + PTS[pl], 0);
+      const others = [['Tainá Bragança', 41740], ['Jonas Peixoto', 36470], ['Luan Carvalhal', 33150], ['Marina Queiroz', 30505], ['Davi Nogueira', 27180], ['Yasmin Furtado', 24535],
+        ['Pedro Lacerda', 22795], ['Caio Bittencourt', 20950], ['Lara Monteiro', 19210], ['Enzo Figueiredo', 17470], ['Bruna Valadares', 15730]];
+      const table = [...others.slice(0, lugar - 1), [SURFER_BY_ID[state.surferId].name, total, true], ...others.slice(lugar - 1)];
+      return { champ: { season: 1, stageIndex: CIRCUIT.length - 1, done: true, stages: CIRCUIT.map((s, i) => ({ ...s, done: true, placing: mine[i], points: PTS[mine[i]] })),
+        ranking: table.map(([name, points, me], i) => ({ pos: i + 1, name, points: me ? total : Math.min(points, i === 0 ? points : table[i - 1][1]), me: !!me })), nextRound: null, myPos: lugar } };
+    }
     return { champ: { season: 1, stageIndex: done, done: false, stages: CIRCUIT.map((s, i) => ({ ...s, done: i < done, placing: i < done ? places[i] : null, points: i < done ? pts[i] : 0 })), ranking, nextRound: 'Primeira fase', myPos: 3 } };
   },
   desafio() {
     const b = BEACH_BY_ID.itauna;
     const done = variant === 'feito';
-    return { daily: { dateText: '24 de dezembro', beach: b, conditions: { size: 'grande', wind: 'terral', tide: 'meia', hour: 'manha', side: 'esquerda' }, goal: { kind: 'tubo', text: 'Fique 3 segundos no tubo e saia limpo', target: 3, unit: 's' }, best: empty ? 0 : done ? 3.4 : 2.2, done, streak: empty ? 0 : 4 } };
+    return { daily: { dateText: '24 de dezembro', beach: b, conditions: { size: 'grande', wind: 'terral', tide: 'meia', hour: 'manha', side: 'esquerda' }, goal: { kind: 'tubo', text: 'Fique 3 segundos no tubo e saia limpo', target: 3, unit: 's' }, best: empty ? 0 : done ? 3.4 : 2.2, done, streak: empty ? 0 : variant === 'um-dia' ? 1 : 4,
+      // variante=aviso: a data do aparelho voltou no tempo (o app manda `note` e `bonusAvailable: false`)
+      bonusAvailable: !done && variant !== 'aviso', note: variant === 'aviso' ? 'A data do aparelho está antes do último desafio cumprido: este dia não vale bônus.' : null } };
   },
   recordes: () => ({
     records: BEACHES.filter((b) => state.records[b.id]).map((b) => ({ beach: b, ...state.records[b.id] })),
@@ -250,8 +274,10 @@ const D = {
         { name: 'Batida no lábio', points: 2520, quality: 0.91, count: 2 }, { name: 'Rasgada de backside', points: 1680, quality: 0.78, count: 1 },
         { name: 'Cavada', points: 900, quality: 0.74, count: 3 }, { name: 'Floater', points: 780, quality: 0.31, count: 1 },
       ],
-      bestCombo: { points: 4500, mult: 3, count: 3 }, tubeTime: 2.6, maxSpeed: 47, airMax: 1.4, duration: 21.4, endReason: 'Saiu pelo ombro', newRecord: record,
+      bestCombo: { points: 4500, mult: 3, count: 3 }, tubeTime: 2.6, maxSpeed: 47, airMax: 1.4, duration: 21.4, endReason: 'Saiu pelo ombro', endCode: 'shoulder', newRecord: record,
     };
+    // onda que foi até o fim do tempo (30 s), em pé: a frase e o código que o app manda
+    if (q.get('fim') === 'tempo') Object.assign(wave, { duration: 30, endReason: 'Onda completa: surfou até o fim', endCode: 'time' });
     state.session.waves += 1; state.session.total += wave.points; state.session.best = Math.max(state.session.best, wave.points); if (comp) state.session.bestNota = Math.max(state.session.bestNota, wave.nota);
     const gained = Math.round(wave.points / 50 + (wave.nota || 0) * 10 + (wave.newRecord ? 80 : 0));
     const xp = { gained, level: state.level, levelUp: false, unlocked: [] };
@@ -259,19 +285,81 @@ const D = {
     if (record) { xp.levelUp = true; state.level += 1; state.xp = 120; xp.level = state.level; xp.unlocked = [{ kind: 'prancha', name: 'Gun' }, { kind: 'titulo', name: 'Competidor' }]; }
     return {
       mode: state.mode, rules: state.rules, beach: beachView(BEACH_BY_ID[state.beachId]), wave, session: { ...state.session }, xp,
-      heat: state.mode === 'bateria' || variant === 'bateria' ? heatView(false) : null, daily: null, lesson: variant === 'licao' ? { id: 'batida', title: 'Batida no lábio', stars: 2, done: true } : null,
+      heat: state.mode === 'bateria' || state.mode === 'campeonato' || variant === 'bateria' ? heatView(false) : null, daily: null, lesson: variant === 'licao' ? { id: 'batida', title: 'Batida no lábio', stars: 2, done: true } : null,
     };
   },
 };
 
+// Bateria no formato que o app manda (src/app/modes.js, Heat.view/status): mesma conta, mesmos textos.
+const r2 = (n) => Math.round(n * 100) / 100;
+const fmtNota = (n) => r2(n).toFixed(2).replace('.', ',');
+function makeHeat({ me, rivals, advance = 1, total = 5, title = 'Primeira fase, Maresias Open' }) {
+  const two = (ws) => { const o = [...ws].sort((x, y) => y - x); return [o[0] || 0, o[1] || 0]; };
+  const rows = [{ name: SURFER_BY_ID[state.surferId].name, me: true, waves: me }, ...rivals.map((w, i) => ({ name: RIVALS[i], me: false, waves: w }))]
+    .map((r) => { const best = two(r.waves); return { ...r, best, total: r2(best[0] + best[1]) }; });
+  rows.sort((x, y) => y.total - x.total || y.best[0] - x.best[0] || (x.me ? 1 : 0) - (y.me ? 1 : 0));
+  rows.forEach((r, i) => { r.pos = i + 1; });
+  const mine = rows.find((r) => r.me);
+  const left = Math.max(0, total - me.length); const fin = left === 0;
+  const ahead = mine.pos <= advance;
+  const st = { ahead, need: null, needSum: null, canTurn: ahead, missing: 0, text: '', hudLabel: 'Na frente', hudValue: '' };
+  st.wavesText = fin ? 'Bateria encerrada.' : left === 1 ? 'Falta 1 onda.' : `Faltam ${left} ondas.`;
+  if (!ahead) {
+    const target = r2(rows.filter((r) => !r.me)[advance - 1].total + 0.01);
+    const n = Math.max(0.01, r2(target - mine.best[0]));
+    st.need = n; st.missing = r2(target - mine.total);
+    if (fin) st.canTurn = false;
+    else if (n <= 10) st.canTurn = true;
+    else if (left >= 2 && target <= 20) { st.canTurn = true; st.needSum = target; }
+    else st.canTurn = false;
+  }
+  if (fin) {
+    st.hudLabel = ahead ? 'Na frente' : 'Atrás';
+    st.text = ahead ? (rivals.length === 1 || mine.pos === 1 ? 'Você venceu a bateria.' : `Você avançou em ${mine.pos}º lugar.`) : `Você terminou em ${mine.pos}º lugar. Faltaram ${fmtNota(st.missing)}.`;
+  } else if (me.length === 0) { st.text = 'Valem as duas melhores ondas.'; st.hudLabel = 'Valem'; st.hudValue = '2 ondas'; }
+  else if (ahead) st.text = advance === 1 ? 'Você está na frente.' : 'Você está na zona de classificação.';
+  else if (st.needSum != null) { st.text = `Uma onda não basta: você precisa de duas somando ${fmtNota(st.needSum)}.`; st.hudLabel = 'Duas somando'; st.hudValue = fmtNota(st.needSum); }
+  else if (st.canTurn) { st.text = `Precisa de ${fmtNota(st.need)} para virar.`; st.hudLabel = 'Precisa de'; st.hudValue = fmtNota(st.need); }
+  else { st.text = 'Não dá mais para virar esta bateria.'; st.hudLabel = 'Sem virada'; }
+  const row = (r) => ({ name: r.name, waves: r.waves, best: r.best, total: r.total, pos: r.pos });
+  return {
+    title, wavesLeft: left, wavesTotal: total, me: row(mine), rivals: rows.filter((r) => !r.me).map(row),
+    need: st.need, finished: fin, placing: mine.pos, advanced: fin ? ahead : null,
+    ahead: st.ahead, canTurn: st.canTurn, needSum: st.needSum, missing: st.missing,
+    statusText: st.text, wavesText: st.wavesText, hudLabel: st.hudLabel, hudValue: st.hudValue,
+  };
+}
+const HEAT_RIVALS = [[7.5, 6.9, 5.1, 7.4, 6.0], [5.2, 6.33, 3.0, 6.8, 2.1], [4.1, 1.5, 5.67, 5.9, 6.2]];
+const cut = (n) => HEAT_RIVALS.map((w) => w.slice(0, n));
+const HEAT_STATES = {
+  inicio: () => ({ me: [], rivals: cut(0) }),
+  atras: () => ({ me: [6.17, 7.83, 4.5], rivals: cut(3) }),                       // 2º, precisa de 6,58
+  frente: () => ({ me: [8.1, 7.83, 4.5], rivals: cut(3) }),
+  zona: () => ({ me: [6.17, 7.83, 4.5], rivals: cut(3), advance: 2 }),            // 2º, classificando (avançam 2)
+  empate: () => ({ me: [7.5, 6.9, 3.2], rivals: [[7.4, 7.0, 5.1], ...cut(3).slice(1)] }),         // mesma soma, leva pela melhor onda
+  'empate-fora': () => ({ me: [7.4, 7.0, 3.2], rivals: cut(3) }),                 // mesma soma, o rival leva: precisa desempatar
+  duas: () => ({ me: [0.5, 0.3, 0.2], rivals: [[8.5, 7.9, 5.1], ...cut(3).slice(1)] }),          // uma onda não vira: duas somando 16,41
+  'sem-virada': () => ({ me: [0.5, 0.3, 0.2, 0.1], rivals: [[8.5, 7.9, 5.1, 6.0], ...cut(4).slice(1)] }),
+  ultima: () => ({ me: [6.17, 7.83, 4.5, 5.0], rivals: cut(4) }),                 // última onda, atrás
+  'ultima-frente': () => ({ me: [8.1, 7.83, 4.5, 5.0], rivals: cut(4) }),
+  venceu: () => ({ me: [6.17, 7.83, 4.5, 8.1, 5.93], rivals: cut(5) }),
+  eliminado: () => ({ me: [6.17, 7.83, 4.5, 3.1, 5.93], rivals: cut(5) }),
+  avancou: () => ({ me: [6.17, 7.83, 4.5, 3.1, 5.93], rivals: cut(5), advance: 2 }),
+};
+const estado = q.get('estado') || '';
 function heatView(finished) {
-  const me = { name: SURFER_BY_ID[state.surferId].name, waves: finished ? [6.17, 7.83, 4.5, 8.1, 5.93] : [6.17, 7.83, 4.5], best: finished ? [8.1, 7.83] : [7.83, 6.17], total: finished ? 15.93 : 14.0, pos: finished ? 1 : 2 };
-  const rivals = [
-    { name: RIVALS[0], waves: finished ? [7.5, 6.9, 5.1, 7.4, 6.0] : [7.5, 6.9, 5.1], best: finished ? [7.5, 7.4] : [7.5, 6.9], total: finished ? 14.9 : 14.4, pos: finished ? 2 : 1 },
-    { name: RIVALS[1], waves: finished ? [5.2, 6.33, 3.0, 6.8, 2.1] : [5.2, 6.33, 3.0], best: finished ? [6.8, 6.33] : [6.33, 5.2], total: finished ? 13.13 : 11.53, pos: 3 },
-    { name: RIVALS[2], waves: finished ? [4.1, 1.5, 5.67, 5.9, 6.2] : [4.1, 1.5, 5.67], best: finished ? [6.2, 5.9] : [5.67, 4.1], total: finished ? 12.1 : 9.77, pos: 4 },
-  ];
-  return { title: `Primeira fase, Maresias Open`, wavesLeft: finished ? 0 : 2, wavesTotal: 5, me, rivals, need: finished ? null : 6.58, finished, placing: me.pos, advanced: finished ? true : null };
+  if (estado === 'legado') {
+    // formato antigo do app (antes de `ahead`/`statusText`): a interface deduz a situação de need e placing
+    const v = makeHeat(HEAT_STATES[finished ? 'venceu' : 'atras']());
+    for (const k of ['ahead', 'canTurn', 'needSum', 'missing', 'statusText', 'wavesText', 'hudLabel', 'hudValue']) delete v[k];
+    return v;
+  }
+  return makeHeat((HEAT_STATES[estado] || HEAT_STATES[finished ? 'venceu' : 'atras'])());
+}
+/** Os campos da bateria no quadro do HUD, como o app manda (rótulo e valor prontos). */
+function heatFrame() {
+  const v = heatView(false);
+  return { wavesLeft: v.wavesLeft || 1, need: v.need, placing: v.placing, heatLabel: v.hudLabel, heatValue: v.hudValue };
 }
 
 // ───────────────────────────── a interface ─────────────────────────────
@@ -279,6 +367,7 @@ function heatView(finished) {
 const log = [];
 const ui = createUI(document.getElementById('ui'), { onAction });
 window.__ui = ui;
+if (q.get('fontes') !== 'jogo') ui.fonts.now();
 window.__acoes = log;
 window.__toques = 0;
 window.__pausas = 0;
@@ -334,7 +423,10 @@ function onAction(type, p = {}) {
 
 // ───────────────────────────── partida simulada ─────────────────────────────
 
-const frame = { phase: 'drop', points: 0, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 0, speedNorm: 0, tube: false, tubeTime: 0, balance: 1, air: false, airTime: 0, spin: 0, progress: 0, nota: null, wavesLeft: null, need: null };
+const frame = { phase: 'drop', points: 0, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 0, speedNorm: 0, tube: false, tubeTime: 0, balance: 1, air: false, airTime: 0, spin: 0, progress: 0, nota: null, wavesLeft: null, need: null, placing: null, heatLabel: '', heatValue: '', intro: 0 };
+const HEAT_OFF = { wavesLeft: null, need: null, placing: null, heatLabel: '', heatValue: '' };
+const INTRO_S = q.get('abertura') === '1' ? 2.4 : 0;          // plano de abertura na partida simulada
+const FIM_TEMPO = q.get('fim') === 'tempo';
 const sim = { active: false, paused: false, t: 0, next: 0, lesson: null, count: null };
 const rep = { active: false, playing: true, speed: 1, t: 0, duration: 21.4, back: null };
 const DURATION = 15.2;
@@ -347,9 +439,11 @@ const SCRIPT = [
   [10.9, () => { ui.hud.onEvent({ type: 'tubo-saiu', time: 2.6, clean: true }); trickSilent(1300); }],
   [11.9, () => ui.hud.onEvent({ type: 'recorde', text: 'Novo recorde da praia' })],
   [12.9, () => trick('Floater', 260, 0.38)],
-  [14.9, () => ui.hud.onEvent({ type: 'fim', reason: 'out' })],
+  [14.9, () => { if (!FIM_TEMPO) ui.hud.onEvent({ type: 'fim', reason: 'out' }); }],
 ];
-function label(qv) { return qv >= 0.9 ? 'Perfeita' : qv >= 0.7 ? 'Limpa' : qv >= 0.45 ? 'No limite' : 'Suja'; }
+// &fim=tempo: a onda acaba por tempo. O aviso "Última seção" chega 2,5 s antes do fim, como na física.
+if (FIM_TEMPO) SCRIPT.splice(SCRIPT.length - 2, 0, [12.7, () => ui.hud.onEvent({ type: 'aviso', text: 'Última seção', kind: 'ultima', in: 2.5 })]);
+function label(qv) { return qv >= 0.9 ? 'Perfeita' : qv >= 0.65 ? 'Limpa' : qv >= 0.4 ? 'No limite' : 'Suja'; }      // cortes do app (src/app/tracker.js)
 function trickSilent(points) { frame.pending += points; frame.chain += 1; frame.mult = Math.min(5, frame.chain); frame.comboTime = 1; }
 function trick(name, points, quality) {
   trickSilent(points);
@@ -367,17 +461,31 @@ function startWave(lesson) {
   Object.assign(frame, { phase: 'drop', points: 0, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 0, speedNorm: 0, tube: false, tubeTime: 0, balance: 1, air: false, airTime: 0, spin: 0, progress: 0 });
   const heat = state.mode === 'bateria' || state.mode === 'campeonato';
   frame.nota = state.rules === 'competitivo' ? 0 : null;
-  frame.wavesLeft = heat ? 2 : null; frame.need = heat ? 6.58 : null;
+  Object.assign(frame, heat ? heatFrame() : HEAT_OFF);
+  frame.intro = INTRO_S;
   ui.overlay(null); ui.hide();
-  ui.hud.show({ mode: state.mode, rules: state.rules, scheme: state.settings.scheme, lefty: state.settings.lefty && state.settings.grip === 'lados' });
+  ui.hud.show({ mode: state.mode, rules: state.rules, scheme: state.settings.scheme, lefty: state.settings.lefty && state.settings.grip === 'lados', intro: INTRO_S > 0 });
   if (lesson) ui.overlay('dica', { title: lesson.title, text: lesson.text, icon: lesson.icon, progress: 0 });
 }
 function stopWave() { sim.active = false; sim.paused = false; sim.count = null; ui.hud.hide(); ui.overlay(null); }
-const pauseData = () => ({ mode: state.mode, beach: BEACH_BY_ID[state.beachId], canRestart: true });
+// O menu de pausa como o app manda: em bateria, reiniciar (e sair, no campeonato) gasta a onda.
+function pauseData() {
+  const heat = state.mode === 'bateria' || state.mode === 'campeonato';
+  const base = { mode: state.mode, beach: BEACH_BY_ID[state.beachId], canRestart: true };
+  if (estado === 'legado') return base;      // app antigo: sem os textos prontos
+  return {
+    ...base, costsWave: heat,
+    restartLabel: heat ? 'Reiniciar (gasta a onda)' : 'Reiniciar a onda',
+    restartNote: heat ? 'Em bateria, reiniciar gasta a onda: ela conta como nota zero.' : null,
+    quitNote: state.mode === 'campeonato' ? 'Sair agora gasta a onda: ela conta como nota zero.' : null,
+    wavesLeft: heat ? heatView(false).wavesLeft : null,
+  };
+}
 function pause() { if (!sim.active || sim.paused || sim.count) return; sim.paused = true; ui.overlay('pausa', pauseData()); }
 function resume() { if (!sim.paused) return; sim.count = { n: 3, t: 0 }; ui.overlay('contagem', { n: 3 }); }
 function finishWave() {
   closeCombo();
+  if (FIM_TEMPO) ui.hud.onEvent({ type: 'fim', reason: 'time' });
   sim.active = false;
   ui.hud.hide(); ui.overlay(null);
   ui.show('resultado', D.resultado());
@@ -401,6 +509,7 @@ function stepSim(dt) {
   }
   if (sim.paused) return;
   const t = (sim.t += dt);
+  frame.intro = Math.max(0, INTRO_S - t);
   while (sim.next < SCRIPT.length && SCRIPT[sim.next][0] <= t) { SCRIPT[sim.next][1](); sim.next += 1; }
   frame.phase = t < 1.2 ? 'drop' : t > 5.3 && t < 6.2 ? 'air' : t > 12.9 && t < 13.6 ? 'floater' : 'face';
   frame.speed = 18 + Math.min(1, t / 1.4) * 20 + Math.sin(t * 1.7) * 5 + (t > 8.3 && t < 10.9 ? 6 : 0);
@@ -429,7 +538,7 @@ const MOMENTS = {
     Object.assign(frame, { phase: 'wipeout', pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 12, balance: 0.05 }); ui.hud.update(frame);
     ui.hud.onEvent({ type: 'combo-perdido', points: 1500 }); ui.hud.onEvent({ type: 'queda', cause: 'Pouso torto' });
   },
-  bateria() { Object.assign(frame, { phase: 'face', points: 5200, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 39, progress: 0.7, nota: 6.5, wavesLeft: 2, need: 6.58 }); ui.hud.update(frame); ui.hud.onEvent({ type: 'combo-fechado', points: 4500, mult: 3, count: 3 }); ui.hud.onEvent({ type: 'manobra', name: 'Rasgada de backside', points: 560, quality: 0.5, label: 'No limite' }); },
+  bateria() { Object.assign(frame, { phase: 'face', points: 5200, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 39, progress: 0.7, nota: 6.5 }, heatFrame()); ui.hud.update(frame); ui.hud.onEvent({ type: 'combo-fechado', points: 4500, mult: 3, count: 3 }); ui.hud.onEvent({ type: 'manobra', name: 'Rasgada de backside', points: 560, quality: 0.5, label: 'No limite' }); },
   canhoto() { MOMENTS.manobra(); },
   // aviso + nome da manobra + contador de tubo + equilíbrio + combo, tudo no máximo de largura
   tudo() {
@@ -439,7 +548,12 @@ const MOMENTS = {
     ui.hud.onEvent({ type: 'manobra', name: 'Tubo profundo', points: 12345, quality: 0.5, label: 'No limite' });
     ui.hud.onEvent({ type: 'aviso', text: AVISO_LONGO });
   },
-  'tudo-bateria'() { Object.assign(frame, { nota: 10, wavesLeft: 2, need: 9.87 }); MOMENTS.tudo(); },
+  'tudo-bateria'() { Object.assign(frame, { nota: 10, wavesLeft: 2, need: 9.87, placing: 4, heatLabel: estado === 'legado' ? '' : 'Duas somando', heatValue: estado === 'legado' ? '' : '19,87' }); MOMENTS.tudo(); },
+  // tudo ao mesmo tempo, com o aviso de última seção (a onda acaba por tempo) no lugar do aviso comum
+  'tudo-fim'() { MOMENTS.tudo(); ui.hud.onEvent({ type: 'aviso', text: 'Última seção', kind: 'ultima', in: 2.5 }); },
+  'ultima-secao'() { MOMENTS.manobra(); ui.hud.onEvent({ type: 'aviso', text: 'Última seção', kind: 'ultima', in: 2.5 }); },
+  // plano de abertura: a câmera mostra a praia; do HUD fica só a pausa
+  abertura() { Object.assign(frame, { phase: 'drop', points: 0, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 0, progress: 0, intro: 1.8 }); ui.hud.update(frame); },
   'tudo-canhoto'() { MOMENTS.tudo(); },
   // no ar, com giro, o aviso curto e a manobra anterior ainda na tela
   'tudo-ar'() {
@@ -456,15 +570,19 @@ const MOMENTS = {
   },
 };
 const AVISO_LONGO = 'A espuma te empurra: volte para a face';
-const DICA_LONGA = { title: 'Primeira onda', text: 'Não existe botão de acelerar: a velocidade vem de subir e descer a face.', icon: 'onda', progress: 0.4 };
+// a dica mais comprida que o app manda hoje (src/app/lessons.js, lição do floater no esquema Borda: 116 letras)
+const DICA_LONGA = { title: 'Floater', text: 'Saiu o aviso "Seção fechando"? Siga em frente e incline de leve para a crista: suba em diagonal para cima da espuma.', icon: 'onda', progress: 0.4 };
 function moment(name) {
   const comp = name === 'bateria' || name === 'tudo-bateria' || state.rules === 'competitivo';
-  Object.assign(frame, { tube: false, tubeTime: 0, air: false, airTime: 0, spin: 0, balance: 1, nota: comp ? 6.5 : null, wavesLeft: null, need: null });
+  Object.assign(frame, { tube: false, tubeTime: 0, air: false, airTime: 0, spin: 0, balance: 1, nota: comp ? 6.5 : null, intro: 0 }, HEAT_OFF);
   ui.overlay(null); ui.hide();
-  ui.hud.show({ mode: name === 'bateria' || name === 'tudo-bateria' ? 'bateria' : 'livre', rules: comp ? 'competitivo' : 'arcade', scheme: 'direcao', lefty: name === 'canhoto' || name === 'tudo-canhoto' });
+  ui.hud.show({ mode: name === 'bateria' || name === 'tudo-bateria' ? 'bateria' : 'livre', rules: comp ? 'competitivo' : 'arcade', scheme: 'direcao', lefty: name === 'canhoto' || name === 'tudo-canhoto', intro: name === 'abertura' });
   (MOMENTS[name] || MOMENTS.manobra)();
   // dica=1: a dica do treinador (a mais comprida de src/app/lessons.js) junto com o momento
   if (q.get('dica') === '1') ui.overlay('dica', DICA_LONGA);
+  // as dicas de verdade da primeira onda (src/app/lessons.js): &dica=primeira (61 letras) e &dica=curta (40)
+  else if (q.get('dica') === 'primeira') ui.overlay('dica', { title: 'Primeira onda', text: 'Arraste o polegar em direção à crista: a prancha sobe a onda.', icon: 'subir', progress: 0.3 });
+  else if (q.get('dica') === 'curta') ui.overlay('dica', { title: 'Primeira onda', text: 'Suba de novo e vire com força lá em cima.', icon: 'batida', progress: 0.7 });
 }
 
 // ───────────────────────────── entrada pela URL ─────────────────────────────
@@ -475,20 +593,24 @@ function open(tela) {
     case 'abertura': ui.show('abertura', { version: '2.0' }); break;
     case 'hud': moment(q.get('momento') || 'manobra'); break;
     case 'jogo': startWave(); break;
-    case 'pausa': moment('manobra'); ui.overlay('pausa', pauseData()); break;
+    case 'pausa':
+      // &modo=bateria|campeonato: o menu em bateria, com o aviso de que reiniciar gasta a onda
+      if (q.get('modo') === 'bateria' || q.get('modo') === 'campeonato') { state.mode = q.get('modo'); state.rules = 'competitivo'; moment('bateria'); } else moment('manobra');
+      ui.overlay('pausa', pauseData());
+      break;
     case 'contagem': moment('manobra'); ui.overlay('contagem', { n: 3 }); break;
     case 'dica': moment('manobra'); ui.overlay('dica', { title: 'Batida no lábio', text: 'Suba até o lábio e vire de volta na hora certa.', icon: 'batida', progress: 0.5 }); break;
     case 'replay': ui.hide(); ui.overlay('replay', { title: BEACH_BY_ID[state.beachId].name }); ui.replay.update({ t: 7.4, duration: 21.4, playing: false, speed: 0.5 }); break;
     case 'ajustes': state.fromGame = variant === 'jogo'; ui.show('ajustes', D.ajustes()); break;
     case 'praias': state.pendingMode = variant === 'bateria' ? 'bateria' : 'livre'; ui.show('praias', D.praias()); break;
     // no jogo, o resultado sempre vem depois de uma tela que já mostrou o perfil (a interface guarda o último)
-    case 'resultado': ui.show('inicio', D.inicio()); ui.show('resultado', D.resultado()); break;
+    case 'resultado': if (variant === 'bateria') state.rules = 'competitivo'; ui.show('inicio', D.inicio()); ui.show('resultado', D.resultado()); break;
     default: if (D[tela]) ui.show(tela, D[tela]()); else ui.show('abertura', { version: '2.0' });
   }
 }
 
 window.__bancada = {
-  state, frame, sim, open, moment, startWave, pause,
+  state, frame, sim, open, moment, startWave, pause, heatView, pauseData,
   toast(text, kind) { ui.toast(text, kind); },
   data: (name) => D[name](),
 };

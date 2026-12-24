@@ -24,6 +24,12 @@ const SPINS = ['', '180°', '360°', '540°', '720°', '900°', '1080°'];
 
 const BAL_TONES = ['coral', 'sol', 'agua'];
 
+// Bateria: a cor de cada situação. O rótulo vem pronto do app (`heatLabel`); a cor é da interface, e a palavra está
+// sempre escrita (a cor nunca é a única pista). Rótulo desconhecido: água para quem está na zona, sol para quem não.
+const HEAT_TONES = { 'Na frente': 'agua', Classificando: 'agua', Valem: 'espuma', Empate: 'espuma', 'Precisa de': 'sol', 'Duas somando': 'sol', Atrás: 'coral', 'Sem virada': 'coral' };
+/** Aviso de última seção: quanto tempo a onda ainda dura quando o app não diz (`in`), em segundos. */
+const LAST_SECTION_S = 2.5;
+
 export function createHud() {
   const t = (s) => document.createTextNode(s);
   const num = (cls, text) => { const node = t(text); return [h(cls, null, node), node]; };
@@ -53,7 +59,8 @@ export function createHud() {
   // ── avisos (abaixo da pausa) ──
   const tNotice = t('');
   const noticeIco = h('span.svg');
-  const notice = h('div.hud__aviso', { 'aria-hidden': 'true' }, noticeIco, h('span', null, tNotice));
+  const noticeBar = h('i.hud__aviso-tempo');      // só no aviso de última seção: o tempo que resta, esvaziando
+  const notice = h('div.hud__aviso', { 'aria-hidden': 'true' }, noticeIco, h('span', null, tNotice), noticeBar);
 
   // ── combo aberto (ao lado da pausa): pontos pendentes × multiplicador e o tempo para fechar ──
   const [elPending, tPending] = num('b.hud__combo-pts', '0');
@@ -79,7 +86,9 @@ export function createHud() {
   const L = {
     points: -1, nota: -2, speed: -1, progress: -1, comboOn: false, pending: -1, mult: -1, comboTime: -1, comboLow: false,
     tube: false, tubeT: -1, air: false, airT: -1, spin: -1, balOn: false, bal: -1, balTone: -1, heatOn: false, need: -2, waves: -1,
+    placing: -1, heatLab: null, heatVal: null, heatTone: '', intro: false,
   };
+  let root = null;          // #ui: recebe data-abertura enquanto a câmera mostra a praia
   let shown = false;
   let competitive = false;
   let timerNotice = 0;
@@ -89,6 +98,9 @@ export function createHud() {
   function reset() {
     L.points = -1; L.nota = -2; L.speed = -1; L.progress = -1; L.pending = -1; L.mult = -1; L.comboTime = -1;
     L.tubeT = -1; L.airT = -1; L.spin = -1; L.bal = -1; L.balTone = -1; L.need = -2; L.waves = -1;
+    L.placing = -1; L.heatLab = null; L.heatVal = null; L.heatTone = '';
+    heat.classList.remove('is-ultima');
+    setIntro(false);
     L.comboOn = false; L.comboLow = false; L.tube = false; L.air = false; L.balOn = false; L.heatOn = false;
     for (const n of [combo, tube, air, bal, heat, notice]) n.classList.remove('is-on');
     el.classList.remove('hud--bateria', 'hud--combo');
@@ -96,6 +108,21 @@ export function createHud() {
     for (const n of [main, sec]) stop(n);
     clearTimeout(timerNotice);
     clearTimeout(timerLost); timerLost = 0;
+  }
+
+  // Plano de abertura: enquanto a câmera mostra o marco da praia, o HUD fica reduzido ao botão de pausa. O estado
+  // vai para `#ui[data-abertura="1"]` (o CSS faz o resto); quem liga é o app, por `HudFrame.intro` (segundos que
+  // restam do plano) ou por `ui.hud.show({ intro })`. Só toca no DOM quando o estado muda.
+  function setIntro(on) {
+    if (on === L.intro) return;
+    L.intro = on;
+    if (!root) root = el.closest('.ui');
+    if (!root) return;
+    if (on) root.dataset.abertura = '1'; else delete root.dataset.abertura;
+  }
+
+  function setHeatTone(tone) {
+    if (tone !== L.heatTone) { L.heatTone = tone; heat.dataset.tom = tone; }
   }
 
   // ── animações de evento (só transform e opacity) ──
@@ -147,18 +174,39 @@ export function createHud() {
     clearTimeout(timerNotice);
     timerNotice = setTimeout(() => notice.classList.remove('is-on'), ms);
   }
+  // Última seção: a onda acaba em `secs` segundos, com o surfista em pé. O aviso fica até o fim da onda (sai no
+  // evento `fim`, numa queda ou quando o HUD some) e uma linha esvazia no tempo que resta: é a contagem para fechar a
+  // última manobra. A linha é uma animação CSS de transform (para junto com a pausa); nada roda por quadro aqui.
+  function showLastSection(text, secs) {
+    const s = secs > 0.2 && secs < 20 ? secs : LAST_SECTION_S;
+    notice.style.setProperty('--resta', `${s.toFixed(2)}s`);
+    notice.classList.remove('is-on');
+    showNotice(text, 'cronometro', 'fim', s * 1000 + 4000);
+    // recomeça a linha do zero se o aviso repetir
+    noticeBar.style.animationName = 'none';
+    void noticeBar.offsetWidth;
+    noticeBar.style.animationName = '';
+  }
+  function hideNotice() {
+    clearTimeout(timerNotice);
+    notice.classList.remove('is-on');
+  }
 
   const api = {
     el,
     pauseButton,
 
-    /** @param {{mode?:string, rules?:'arcade'|'competitivo', scheme?:string, lefty?:boolean}} [opts] */
+    /**
+     * @param {{mode?:string, rules?:'arcade'|'competitivo', scheme?:string, lefty?:boolean, intro?:boolean|number}} [opts]
+     *   `intro`: a onda abre com o plano da praia; o HUD entra reduzido até `HudFrame.intro` chegar a zero.
+     */
     show(opts = {}) {
       competitive = opts.rules === 'competitivo';
       el.classList.toggle('hud--competitivo', competitive);
       el.classList.toggle('hud--canhoto', !!opts.lefty);
       el.dataset.modo = opts.mode || '';
       reset();
+      setIntro(opts.intro === true || opts.intro > 0);
       tName.data = ''; tGain.data = ''; tLabel.data = ''; tGainSum.data = '';
       shown = true;
       el.hidden = false;
@@ -243,14 +291,39 @@ export function createHud() {
         }
       }
 
+      // plano de abertura: `intro` são os segundos que restam (ausente ou zero: acabou)
+      if (f.intro !== undefined) setIntro(f.intro > 0);
+
       // bateria
       const heatOn = f.wavesLeft != null;
       if (heatOn !== L.heatOn) { L.heatOn = heatOn; heat.classList.toggle('is-on', heatOn); el.classList.toggle('hud--bateria', heatOn); }
       if (heatOn) {
-        v = f.need == null ? -1 : (f.need * 100 + 0.5) | 0;
-        if (v !== L.need) { L.need = v; elNeedRot.data = v < 0 ? 'Na frente' : 'Precisa de'; tNeed.data = v < 0 ? '' : hundredths(v); }
+        const lab = f.heatLabel;
+        if (lab) {
+          // Situação pronta do app: rótulo + valor ("Precisa de" "6,58" · "Na frente" "" · "Duas somando" "17,35").
+          const val = f.heatValue || '';
+          if (lab !== L.heatLab || val !== L.heatVal) {
+            L.heatLab = lab; L.heatVal = val; L.need = -2; L.placing = -1;
+            elNeedRot.data = lab; tNeed.data = val;
+            setHeatTone(f.heatTone || HEAT_TONES[lab] || (f.need == null ? 'agua' : 'sol'));
+          }
+        } else {
+          // Sem texto pronto: sai de `need` (nulo SÓ para quem está na zona de classificação) e de `placing`.
+          // Quem está atrás nunca lê "Na frente": lê quanto precisa ou, se uma onda não basta, só "Atrás".
+          v = f.need == null ? -1 : (f.need * 100 + 0.5) | 0;
+          const pl = f.placing | 0;
+          if (v !== L.need || pl !== L.placing || L.heatLab !== null) {
+            L.need = v; L.placing = pl; L.heatLab = null; L.heatVal = null;
+            if (v < 0) { elNeedRot.data = pl > 1 ? 'Classificando' : 'Na frente'; tNeed.data = ''; setHeatTone('agua'); }
+            else if (v <= 1000) { elNeedRot.data = 'Precisa de'; tNeed.data = hundredths(v); setHeatTone('sol'); }
+            else { elNeedRot.data = 'Atrás'; tNeed.data = ''; setHeatTone('coral'); }
+          }
+        }
         v = f.wavesLeft | 0;
-        if (v !== L.waves) { L.waves = v; tWaves.data = v === 1 ? 'Última onda' : `${v} ondas`; }
+        if (v !== L.waves) {
+          L.waves = v; tWaves.data = v === 1 ? 'Última onda' : `${v} ondas`;
+          heat.classList.toggle('is-ultima', v === 1);
+        }
       }
     },
 
@@ -277,16 +350,25 @@ export function createHud() {
           break;
         case 'queda':
           showMain(ev.cause || 'Caiu', '', '', 'coral');
+          if (notice.dataset.tom === 'fim') hideNotice();
           break;
         case 'aviso':
-          showNotice(ev.text, 'alerta', 'aviso', 2200);
+          // Última seção (a onda termina por tempo, com o surfista em pé): `kind: 'ultima'` e `in` (segundos que
+          // restam) vêm do app; sem eles, vale o texto combinado com a física.
+          if (ev.kind === 'ultima' || ev.kind === 'fim' || ev.text === 'Última seção') showLastSection(ev.text || 'Última seção', ev.in);
+          else showNotice(ev.text, 'alerta', 'aviso', 2200);
           break;
         case 'recorde':
           showNotice(ev.text || 'Novo recorde', 'medalha', 'sol', 3200);
           break;
         case 'fim':
-          // `reason` pode vir como código da simulação; só mostra quando é frase pronta.
-          if (typeof ev.reason === 'string' && /^[A-ZÀ-Ý].*\s/.test(ev.reason)) showMain(ev.reason, '', '', 'espuma');
+          if (notice.dataset.tom === 'fim') hideNotice();
+          // `reason` pode vir como código da simulação; só mostra quando é frase pronta (`text`, se o app mandar,
+          // tem preferência). Onda que foi até o fim do tempo (`code: 'time'`) fecha em tom de acerto.
+          {
+            const frase = typeof ev.text === 'string' && ev.text ? ev.text : typeof ev.reason === 'string' && /^[A-ZÀ-Ý].*\s/.test(ev.reason) ? ev.reason : '';
+            if (frase) showMain(frase, '', '', ev.code === 'time' || ev.reason === 'time' ? 'agua' : 'espuma');
+          }
           break;
         default:
       }

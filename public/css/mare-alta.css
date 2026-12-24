@@ -2,9 +2,12 @@
    Mobile primeiro (iPhone em pé). Deitado e iPad ganham leiaute próprio mais abaixo.
    Só `transform` e `opacity` são animados. Nenhum `backdrop-filter`. */
 
-@font-face { font-family: 'Sofia Sans Extra Condensed'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/SofiaSansExtraCondensed-VF.woff2') format('woff2'); }
-@font-face { font-family: 'Sofia Sans Extra Condensed'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('../fonts/SofiaSansExtraCondensed-Italic-VF.woff2') format('woff2'); }
-@font-face { font-family: 'Sofia Sans'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/SofiaSans-VF.woff2') format('woff2'); }
+/* No caminho crítico da página fica só esta face: os títulos em itálico (a do "Toque para entrar na água", dos
+   nomes das telas e dos botões grandes). O HTML a pré-carrega; `block` faz o texto esperar por ela em vez de piscar
+   numa fonte de reserva e pular de largura. As outras duas faces (títulos retos e texto corrido) entram por
+   src/ui/fontes.js, depois do primeiro quadro, e só são aplicadas quando nenhuma caixa da tela sai do lugar.
+   Enquanto a face reta não entra, o navegador usa esta mesma (a família só tem ela); o texto usa a do sistema. */
+@font-face { font-family: 'Sofia Sans Extra Condensed'; font-style: italic; font-weight: 100 900; font-display: block; src: url('../fonts/SofiaSansExtraCondensed-Italic-VF.woff2') format('woff2'); }
 
 :root {
   --noite: #0b1418; --mar: #0f2a3a; --fundo: #0d5a6e;
@@ -114,6 +117,10 @@
 .selo--agua { background: var(--agua); color: var(--tinta); }
 .selo--sol { background: var(--sol); color: var(--tinta); }
 .selo--coral { background: var(--coral); color: var(--tinta); }
+.selo--espuma { background: rgba(244, 241, 234, 0.22); }
+/* última onda da bateria: contorno coral, palavra e relógio (a cor não é a única pista) */
+.selo--ultima { background: rgba(11, 20, 24, 0.5); box-shadow: inset 0 0 0 1.5px #ff8a6e; color: #ffc2b1; }
+.selo .svg { margin-left: -2px; }
 
 .secao { display: flex; align-items: center; gap: 8px; margin: 20px 0 10px; font: 800 25px/1 var(--titulo); letter-spacing: 0.01em; }
 .secao:first-child { margin-top: 4px; }
@@ -222,6 +229,16 @@
 .abertura__cta::before { content: ''; position: absolute; inset: 0 6px; z-index: -1; border-radius: 10px; background: var(--coral); transform: skewX(-11deg); }
 .abertura__versao { position: absolute; left: 0; right: 0; bottom: calc(var(--sb) + 12px); font: 500 12.5px/1 var(--texto); color: var(--espuma-2); text-align: center; }
 @keyframes respira { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+/* O texto corrido das duas telas de entrada espera a fonte dele (src/ui/fontes.js a busca depois do primeiro
+   quadro; em 4G lento ela leva perto de 1 s) e surge já com o desenho final, em vez de aparecer na fonte do sistema e
+   trocar na frente do jogador. O logotipo, a barra e o "Toque para entrar na água" (fonte do caminho crítico) estão lá
+   desde o primeiro quadro, e a caixa do texto já tem a altura reservada: nada anda quando ele surge. Se a fonte
+   passar de 2,4 s, o texto surge assim mesmo, na fonte do sistema. A mensagem de erro não espera nada. */
+.ui:not([data-fontes]) .carga__dica, .ui:not([data-fontes]) .abertura__lema, .ui:not([data-fontes]) .abertura__versao { animation: surge 0.3s 2.4s both; }
+.ui[data-fontes] .carga__dica, .ui[data-fontes] .abertura__lema, .ui[data-fontes] .abertura__versao { animation: surge-ja 0.3s both; }
+.ui .tela--carregando.is-erro .carga__dica { animation: none; }
+@keyframes surge { from { opacity: 0; } }
+@keyframes surge-ja { from { opacity: 0; } }
 
 /* ───────────────────────── início ───────────────────────── */
 
@@ -438,7 +455,16 @@
 .res__licao-txt b { font: 600 15px/1.25 var(--texto); color: var(--espuma); }
 .res__sessao { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 500 14px/1.2 var(--texto); color: var(--espuma-2); }
 .res__sessao b { color: var(--espuma); font: 800 19px/1 var(--titulo); font-variant-numeric: tabular-nums; }
-.res__bateria { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(57, 224, 192, 0.14); font: 600 14px/1.3 var(--texto); }
+/* A bateria numa linha: etiqueta de estado (palavra + cor) e a frase. O fundo acompanha o estado. */
+.res__bateria { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 12px; border-radius: 12px; background: rgba(57, 224, 192, 0.14); font: 600 14px/1.3 var(--texto); }
+.res__bateria--sol { background: rgba(242, 194, 48, 0.13); }
+.res__bateria--coral { background: rgba(255, 90, 54, 0.17); }
+.res__bateria--espuma { background: rgba(244, 241, 234, 0.1); }
+.res__bateria-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.res__bateria-txt { flex: 1 1 170px; min-width: 0; }
+/* onda que foi até o fim do tempo, em pé: o título do resultado fecha em tom de acerto, com a marca de feito */
+.res__fim .svg { margin-right: 6px; vertical-align: -0.08em; }
+.res__topo[data-fim='completa'] .res__fim { color: var(--agua); }
 .res__acoes {
   position: relative; z-index: 1; flex: none; display: grid; gap: 8px; margin-top: -26px; pointer-events: none;
   padding: 36px calc(var(--sr) + 14px) calc(var(--sb) + 12px) calc(var(--sl) + 14px);
@@ -467,9 +493,15 @@
 
 /* ───────────────────────── bateria ───────────────────────── */
 
+/* A chamada diz onde o jogador está: número grande, etiquetas de estado ao lado (na frente, classificando, empate,
+   atrás, sem virada; e "Última onda" quando é a última) e a frase. Cada estado tem palavra e cor. */
 .chamada { padding: 4px 0 2px; }
+.chamada__cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.chamada__selos { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .chamada__num { font: 800 96px/0.84 var(--titulo); color: var(--sol); font-variant-numeric: tabular-nums; }
 .chamada--agua .chamada__num { color: var(--agua); }
+.chamada--coral .chamada__num { color: #ff8a6e; }
+.chamada--espuma .chamada__num { color: var(--espuma); }
 .chamada__txt { margin-top: 6px; font: 600 18px/1.25 var(--texto); }
 .chamada__sub { margin-top: 4px; font: 500 14px/1.3 var(--texto); color: var(--espuma-2); }
 .ondas { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 6px; margin: 14px 0; }
@@ -479,6 +511,10 @@
 .ondas__item.is-vale { box-shadow: inset 0 0 0 2px var(--agua); }
 .ondas__item.is-vale b { color: var(--agua); }
 .ondas__item.is-vazia b { color: var(--espuma-2); }
+/* a onda que vem agora; na última, em coral */
+.ondas__item.is-agora { box-shadow: inset 0 0 0 2px rgba(244, 241, 234, 0.5); }
+.chamada[data-ultima] ~ .ondas .ondas__item.is-agora { box-shadow: inset 0 0 0 2px #ff8a6e; }
+.chamada[data-ultima] ~ .ondas .ondas__item.is-agora .ondas__n { color: #ffc2b1; }
 .placar { display: grid; gap: 4px; }
 .placar__cab, .placar__lin { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 58px; align-items: center; gap: 8px; padding: 0 10px; }
 .placar__cab { min-height: 22px; font: 500 12px/1 var(--texto); color: var(--espuma-2); }
@@ -488,6 +524,9 @@
 .placar__lin.is-eu, .ranking__lin.is-eu { background: rgba(57, 224, 192, 0.16); box-shadow: inset 0 0 0 1.5px rgba(57, 224, 192, 0.65); }
 .placar__pos, .ranking__pos { font: 800 23px/1 var(--titulo); font-variant-numeric: tabular-nums; }
 .placar__nome, .ranking__nome { display: flex; align-items: center; gap: 8px; min-width: 0; font: 600 15px/1.2 var(--texto); }
+/* o nome cede e quebra; a etiqueta "Você" nunca encolhe nem sai da própria coluna */
+.placar__quem { min-width: 0; overflow-wrap: anywhere; }
+.placar__nome > .selo, .ranking__nome > .selo { flex: none; }
 .placar__ondas { font: 500 13px/1 var(--texto); color: var(--espuma-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .placar__total, .ranking__pts { font: 800 25px/1 var(--titulo); text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -515,6 +554,29 @@
 .ranking__lin { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; border-radius: 8px; }
 .ranking__lin:nth-child(odd) { background: rgba(9, 22, 29, 0.45); }
 .ranking__pts { font-size: 22px; }
+/* Fim de temporada: a colocação final em número grande, o que a temporada rendeu e (no rodapé) a próxima.
+   Campeão em sol, pódio em água, o resto em espuma. */
+.fecho { position: relative; padding: 14px 14px 12px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, rgba(242, 194, 48, 0.24), rgba(9, 22, 29, 0.78) 64%); box-shadow: inset 0 0 0 1px rgba(242, 194, 48, 0.45); }
+.fecho--agua { background: linear-gradient(135deg, rgba(57, 224, 192, 0.22), rgba(9, 22, 29, 0.78) 64%); box-shadow: inset 0 0 0 1px rgba(57, 224, 192, 0.45); }
+.fecho--espuma { background: linear-gradient(135deg, rgba(244, 241, 234, 0.12), rgba(9, 22, 29, 0.78) 64%); box-shadow: inset 0 0 0 1px var(--linha); }
+.fecho__rot { display: flex; align-items: center; gap: 6px; font: 700 14px/1 var(--texto); color: var(--sol); }
+.fecho--agua .fecho__rot { color: var(--agua); }
+.fecho--espuma .fecho__rot { color: var(--espuma); }
+.fecho__linha { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.fecho__num { flex: none; font: italic 900 104px/0.8 var(--titulo); color: var(--sol); font-variant-numeric: tabular-nums; transform-origin: 0 60%; }
+.fecho--agua .fecho__num { color: var(--agua); }
+.fecho--espuma .fecho__num { color: var(--espuma); }
+.fecho__txt { min-width: 0; font: 600 18px/1.25 var(--texto); text-wrap: balance; }
+.fecho__ganhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(82px, 1fr)); gap: 6px; margin-top: 12px; }
+.ganho { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 9px 10px 8px; border-radius: 10px; background: rgba(11, 20, 24, 0.55); }
+.ganho b { font: 800 27px/1 var(--titulo); font-variant-numeric: tabular-nums; }
+.ganho span { font: 500 12.5px/1.2 var(--texto); color: var(--espuma-2); }
+.ganho .ganho__onde { color: var(--espuma); font-weight: 600; }
+.ganho--sol b { color: var(--sol); }
+.ganho--agua b { color: var(--agua); }
+/* "Próxima temporada" numa linha só, do iPhone de 320 px para cima; a linha de baixo diz qual temporada começa */
+.tela--campeonato.tela--fecho .base .btn--heroi { font-size: min(38px, 9vw); }
+.tela--fecho .base .btn--heroi .btn__rotulo { white-space: nowrap; }
 
 /* ───────────────────────── desafio do dia ───────────────────────── */
 
@@ -528,6 +590,8 @@
 .meta.is-feita .meta__barra i { background: var(--agua); }
 .meta__nums { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font: 500 14px/1.2 var(--texto); color: var(--espuma-2); }
 .meta__nums b { margin-left: 4px; font: 800 21px/1 var(--titulo); color: var(--espuma); font-variant-numeric: tabular-nums; }
+.desafio__aviso { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: rgba(242, 194, 48, 0.13); box-shadow: inset 0 0 0 1px rgba(242, 194, 48, 0.4); color: var(--sol); font: 600 14px/1.3 var(--texto); }
+.desafio__aviso > span:last-child { color: var(--espuma); }
 .desafio__nota { margin-top: 12px; font: 500 14px/1.4 var(--texto); color: var(--espuma-2); }
 
 /* ───────────────────────── recordes ───────────────────────── */
@@ -566,7 +630,7 @@
    A dica mora em .sobre (irmã de .hud), por isso as variáveis valem para os dois. */
 .hud, .sobre { --aviso-top: 66px; --pilha: 115px; --placar-2: 92px; --nome: clamp(36px, 11.5vw, 56px); --nome-larg: calc(100vw - var(--sl) - var(--sr) - 24px); }
 .hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 78px; --pilha: 127px; --placar-2: 116px; }
-.hud--bateria, .hud--bateria ~ .sobre { --pilha: 175px; --placar-2: 150px; }
+.hud--bateria, .hud--bateria ~ .sobre { --pilha: 175px; --placar-2: 162px; }   /* "Duas somando 19,87" é o bloco mais largo: 151 px */
 .ui[data-dica] { --dica-h: 88px; }          /* até a interface medir a dica (ela grava a altura real no próprio #ui) */
 .ui[data-dica] .hud { --dica-vao: 5px; }
 .ui[data-sobre='pausa'] .hud__pausa, .ui[data-sobre='pausa'] .hud__centro, .ui[data-sobre='pausa'] .hud__aviso { visibility: hidden; }
@@ -590,7 +654,14 @@
 .hud__bateria { display: none; gap: 4px; margin-top: 4px; padding: 7px 10px; border-radius: 8px; background: rgba(11, 20, 24, 0.66); font: 600 13px/1 var(--texto); text-shadow: none; }
 .hud__bateria.is-on { display: grid; }
 .hud__precisa b { margin-left: 5px; font: 800 21px/1 var(--titulo); color: var(--sol); font-variant-numeric: tabular-nums; }
+.hud__precisa b:empty { display: none; }
 .hud__ondas { color: var(--espuma-2); }
+/* estado da bateria: a palavra diz ("Na frente", "Classificando", "Precisa de", "Atrás", "Sem virada") e a cor repete */
+.hud__bateria[data-tom='agua'] .hud__precisa { color: var(--agua); }
+.hud__bateria[data-tom='coral'] .hud__precisa, .hud__bateria[data-tom='coral'] .hud__precisa b { color: #ff9d86; }
+.hud__bateria[data-tom='espuma'] .hud__precisa b { color: var(--espuma); }
+.hud__bateria.is-ultima { box-shadow: inset 0 0 0 1.5px #ff8a6e; }
+.hud__bateria.is-ultima .hud__ondas { color: #ffc2b1; font-weight: 700; }
 
 .hud__pausa {
   position: absolute; top: calc(var(--st) + 8px); right: calc(var(--sr) + 10px); display: grid; place-items: center; width: 52px; height: 52px; padding: 0;
@@ -624,6 +695,25 @@
 .hud__aviso.is-on { opacity: 1; visibility: visible; transform: translateX(0); transition-delay: 0s; }
 .hud__aviso[data-tom='sol'] { background: var(--sol); color: var(--tinta); box-shadow: none; }
 .hud__aviso .svg { flex: none; }
+/* Última seção: a onda termina por tempo, com o surfista em pé. Não é perigo (não é o aviso amarelo de seção
+   fechando): é a chamada para fechar a onda. Placa clara, relógio, e uma linha que esvazia no tempo que resta. */
+.hud__aviso-tempo { display: none; }
+.hud__aviso[data-tom='fim'] { background: var(--espuma); color: var(--tinta); box-shadow: none; }
+.hud__aviso[data-tom='fim'] .hud__aviso-tempo {
+  display: block; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--coral);
+  transform-origin: 0 50%; animation: esvazia var(--resta, 2.5s) linear both;
+}
+.ui[data-sobre='pausa'] .hud__aviso-tempo, .ui[data-sobre='contagem'] .hud__aviso-tempo { animation-play-state: paused; }
+@keyframes esvazia { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Plano de abertura da onda (`#ui[data-abertura="1"]`): a câmera mostra o marco da praia e o HUD não cobre nada.
+   Fica só o botão de pausa, discreto, no canto de sempre (onde o módulo de toque já o espera); placar, combo,
+   avisos, coluna do meio, véu e a dica do treinador entram juntos quando o plano acaba. Só opacity. */
+.hud__placar, .hud__veu, .hud__centro, .dica { transition: opacity 0.32s linear; }
+.hud__pausa { transition: transform 0.1s var(--solto), opacity 0.32s linear; }
+.ui[data-abertura='1'] .hud__placar, .ui[data-abertura='1'] .hud__veu, .ui[data-abertura='1'] .hud__centro,
+.ui[data-abertura='1'] .hud__combo, .ui[data-abertura='1'] .hud__aviso, .ui[data-abertura='1'] .dica { opacity: 0; }
+.ui[data-abertura='1'] .hud__pausa { opacity: 0.6; }
 
 /* canhoto: a pausa troca de canto e o placar vai para o outro lado */
 .hud--canhoto .hud__pausa { right: auto; left: calc(var(--sl) + 10px); }
@@ -677,6 +767,11 @@
 .pausa__onde { margin-top: 6px; font: 600 15px/1.25 var(--texto); color: var(--espuma-2); }
 .pausa__acoes { display: grid; gap: 8px; }
 .pausa__acoes .btn { width: 100%; }
+/* em bateria, reiniciar (e sair, no campeonato) gasta a onda: o aviso fica antes dos botões, com ícone e contorno */
+.pausa__aviso { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 9px 11px; border-radius: 10px; background: rgba(242, 194, 48, 0.13); box-shadow: inset 0 0 0 1px rgba(242, 194, 48, 0.45); color: var(--sol); font: 600 14px/1.3 var(--texto); }
+.pausa__aviso > span:last-child { display: grid; gap: 4px; min-width: 0; color: var(--espuma); }
+.pausa__aviso .svg { margin-top: 1px; }
+.pausa__acoes .btn--custa .btn__ico { color: var(--sol); }
 
 .contagem { position: absolute; inset: 0; display: grid; place-items: center; }
 .contagem__n { opacity: 0; font: italic 900 min(52vw, 52vh)/1 var(--titulo); text-shadow: 0 6px 0 rgba(11, 20, 24, 0.3), 0 0 40px rgba(11, 20, 24, 0.4); }
@@ -718,6 +813,7 @@
   display: flex; align-items: center; gap: 8px; max-width: min(100%, 440px); padding: 11px 14px 11px 12px; border-radius: 12px;
   background: rgba(11, 20, 24, 0.94); box-shadow: inset 0 0 0 1.5px rgba(244, 241, 234, 0.28), 0 8px 24px rgba(0, 0, 0, 0.35); font: 600 15px/1.25 var(--texto);
 }
+.aviso--sistema { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }   /* nasceu antes das fontes tardias: não troca de fonte no meio */
 .aviso--conquista { background: var(--sol); color: var(--tinta); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font-weight: 700; }
 .aviso--erro { box-shadow: inset 0 0 0 1.5px var(--coral), 0 8px 24px rgba(0, 0, 0, 0.35); }
 .aviso--erro .svg { color: #ff8a6e; }
@@ -730,6 +826,40 @@
   .hud--combo:not(.hud--competitivo) .hud__ganho { visibility: hidden; }
   .recorde__rot { flex-basis: 100%; font-size: 12.5px; color: var(--espuma-2); }
   .recorde__par + .recorde__par { margin-left: 10px; }
+
+  /* A dica do treinador em telefone de pé é uma LEGENDA, não um cartão: só o texto (o título continua para leitor
+     de tela), duas linhas na largura toda, o progresso como um fio na borda de baixo e vidro a 72% como os painéis.
+     Ela fica o tempo todo na tela durante a primeira onda, então é a peça que mais disputa com a faixa do horizonte
+     (de 20% a 36% da altura, onde mora o marco da praia): com 56 px no lugar de 86 ela acaba antes dessa faixa. */
+  .ui[data-dica] { --dica-h: 56px; }
+  .dica {
+    width: calc(100vw - var(--sl) - var(--sr) - 16px); margin-left: calc((100vw - var(--sl) - var(--sr) - 16px) / -2);
+    grid-template-columns: minmax(0, 1fr); gap: 0; padding: 7px 12px 12px; background: rgba(11, 20, 24, 0.72);
+  }
+  .dica:has(.dica__barra[hidden]) { padding-bottom: 8px; }
+  .dica__ico { display: none; }
+  .dica__txt b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dica__txt span { margin-top: 0; text-shadow: 0 1px 2px rgba(11, 20, 24, 0.6); text-wrap: balance; }
+  .dica__barra { position: absolute; left: 0; right: 0; bottom: 5px; height: 3px; }   /* a área da grade já desconta as margens de dentro */
+}
+/* Telefone de pé, regras de arcade (as únicas em que o jogo manda dica): a ordem da pilha troca. A dica, que é a
+   peça que FICA na tela, sobe para o lugar do aviso (ao lado da velocidade, logo abaixo da pausa: é céu); o aviso,
+   que passa, desce para depois dela e ganha a largura toda. Em 390 × 844 a dica de duas linhas vai de 66 a 123 px
+   (15% da altura; antes, de 115 a 201, 24%) e nome da manobra e medidores sobem junto. Com entalhe, some a altura
+   dele. Em 320 px de largura a dica ao lado do placar daria três linhas e empurraria a pilha para cima do
+   surfista: ali vale só a legenda mais baixa, no lugar de sempre. O mesmo para a dica comprida das lições
+   (`#ui[data-dica-longa]`, mais de 76 letras): ao lado do placar ela teria de quatro a seis linhas, então fica na
+   largura toda, abaixo do aviso, em três. */
+@media (orientation: portrait) and (min-width: 360px) and (max-width: 480px) {
+  .hud, .sobre { --dica-top: 66px; --aviso-res: 49px; }
+  .ui:not([data-dica-longa]) .hud:not(.hud--competitivo):not(.hud--bateria) ~ .sobre .dica {
+    top: calc(var(--st) + var(--dica-top)); left: calc(var(--sl) + 16px + var(--placar-2)); right: calc(var(--sr) + 10px); width: auto; margin-left: 0;
+  }
+  .ui:not([data-dica-longa]) .hud--canhoto:not(.hud--competitivo):not(.hud--bateria) ~ .sobre .dica { left: calc(var(--sl) + 10px); right: calc(var(--sr) + 16px + var(--placar-2)); }
+  .ui[data-dica]:not([data-dica-longa]) .hud:not(.hud--competitivo):not(.hud--bateria) {
+    --aviso-top: calc(var(--dica-top) + var(--dica-h) + 4px); --pilha: calc(var(--aviso-top) + var(--aviso-res)); --placar-2: 0px;
+  }
+  .ui[data-dica]:not([data-dica-longa]) .hud:not(.hud--competitivo):not(.hud--bateria) .hud__centro { top: calc(var(--st) + var(--pilha)); }
 }
 @media (max-width: 400px) {
   .inicio__conta .btn-ico__rot, .replay__controles .btn-ico__rot { display: none; }
@@ -760,16 +890,13 @@
   .hud__ganho { font-size: 22px; }
   .hud__combo-pts, .hud__combo-x { font-size: 26px; }
   .hud__combo-barra { width: 84px; }
-  /* a dica ocupa a largura toda e fica só com o texto (o título continua para leitor de tela) */
-  .dica { width: calc(100vw - var(--sl) - var(--sr) - 16px); margin-left: calc((100vw - var(--sl) - var(--sr) - 16px) / -2); grid-template-columns: minmax(0, 1fr); }
-  .dica__ico { display: none; }
-  .dica__txt b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .dica__txt span { margin-top: 0; }
   .replay__vel .chip { width: 48px; font-size: 17px; }
   .atr { grid-template-columns: 76px 1fr 26px; }
   .pausa__titulo { font-size: 54px; }
   .abertura__cta { padding: 16px 22px; font-size: 24px; white-space: nowrap; }
   .chamada__num { font-size: 80px; }
+  .fecho__num { font-size: 84px; }
+  .fecho__txt { font-size: 16px; }
   .placar__ondas { display: none; }
   .placar__cab span:nth-child(3) { display: none; }
   .placar__cab, .placar__lin { grid-template-columns: 34px minmax(0, 1fr) 58px; }
@@ -777,9 +904,10 @@
 
 /* Em pé e baixo (iPhone SE: 375 × 667): a pilha aperta para o surfista continuar à vista. */
 @media (orientation: portrait) and (max-height: 700px) {
-  .hud, .sobre { --aviso-top: 64px; --pilha: 108px; }
+  .hud, .sobre { --aviso-top: 64px; --pilha: 108px; --aviso-res: 44px; --dica-top: 64px; }
   .hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 76px; --pilha: 120px; }
   .hud--bateria, .hud--bateria ~ .sobre { --pilha: 174px; }
+  .ui[data-dica] { --dica-h: 52px; }
   .ui[data-dica] .hud { --dica-vao: 4px; }
   .hud__aviso { padding: 5px 10px 6px 8px; font-size: 12.5px; }
   .hud__manobra { gap: 3px; }
@@ -791,7 +919,7 @@
   /* equilíbrio numa linha só: rótulo e barra lado a lado; a barra cede largura se o medidor do aéreo for comprido */
   .hud__equi.is-on { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
   .hud__equi-barra { flex: 1 1 96px; width: 96px; min-width: 36px; }
-  .dica { gap: 6px 8px; padding: 7px 10px 8px; }
+  .dica { padding: 6px 10px 11px; }
   .dica__txt span { font-size: 14px; line-height: 1.2; }
 }
 /* Em pé e muito baixo (320 × 568): nome e pontos da manobra menores. */
@@ -808,6 +936,10 @@
 @media (orientation: portrait) and (max-width: 359px) {
   .hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 71px; --pilha: 114px; }
   .hud--bateria, .hud--bateria ~ .sobre { --pilha: 167px; --placar-2: 116px; }
+  /* dica comprida das lições em 320 px: um ponto menor, para as três linhas não empurrarem os medidores para a
+     faixa do surfista */
+  .ui[data-dica-longa] .dica { padding: 5px 10px 10px; }
+  .ui[data-dica-longa] .dica__txt span { font-size: 13px; line-height: 1.18; }
 }
 
 /* ───────────────────────── em pé, largo (iPad em pé) ───────────────────────── */
@@ -892,14 +1024,21 @@
   .tela--bateria .base--dupla > .btn--heroi { order: 2; min-height: 64px; font-size: 34px; }
   .tela--bateria .base--dupla > .btn--heroi:only-child { grid-column: 2; }
   .chamada__num { font-size: clamp(64px, 22vh, 120px); }
+  .fecho__num { font-size: clamp(64px, 24vh, 128px); }
 
   .campeonato, .recordes, .desafio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 26px; align-items: start; }
   .campeonato__col + .campeonato__col, .recordes__col + .recordes__col { margin-top: 0; }
   .campeonato .secao:first-child, .recordes .secao { margin-top: 4px; }
+  /* fim de temporada: o fecho e as etapas à esquerda, a classificação final inteira à direita */
+  .tela--fecho .campeonato { grid-template-rows: auto 1fr; }
+  .tela--fecho .campeonato__col--final { grid-column: 2; grid-row: 1 / span 2; }
+  .tela--fecho .campeonato__col--etapas { grid-column: 1; grid-row: 2; }
+  .tela--fecho .campeonato__col--etapas .secao:first-child { margin-top: 14px; }
   .desafio .meta { margin-top: 0; }
   .desafio__nota { grid-column: 1 / -1; }
   .tela--campeonato .base, .tela--desafio .base { display: flex; justify-content: flex-end; margin-top: -18px; padding-top: 26px; background: linear-gradient(0deg, rgba(11, 20, 24, 0.98) calc(100% - 22px), rgba(11, 20, 24, 0)); }
   .tela--campeonato .base .btn--heroi, .tela--desafio .base .btn--heroi { width: min(100%, 380px); min-height: 64px; font-size: 34px; }
+  .tela--campeonato.tela--fecho .base .btn--heroi { width: min(100%, 420px); font-size: 34px; }
 
   /* HUD: uma faixa no alto. A coluna do meio é estreita e baixa; placar e bateria descem pela esquerda. */
   .hud__veu { height: 150px; }
@@ -913,6 +1052,8 @@
   .pausa { justify-content: center; }
   .pausa__caixa { width: min(100%, 700px); grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: 24px; }
   .pausa__acoes { grid-template-columns: 1fr 1fr; }
+  /* em bateria o botão de reiniciar leva o aviso no rótulo: ocupa a linha inteira, Ajustes e Sair dividem a de baixo */
+  .pausa__acoes .btn--custa { grid-column: 1 / -1; }
   .pausa__acoes .btn--heroi { grid-column: 1 / -1; min-height: 64px; }
 
   .replay__base { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding-top: 24px; }
@@ -999,6 +1140,119 @@
   .res__acoes > .btn--heroi { font-size: 30px; }       /* "Mais uma onda" numa linha só */
 }
 
+/* Deitado e estreito (iPhone SE de 1ª geração, 568 px; QA-24): no placar da bateria a coluna "Duas melhores" sai
+   (as notas de cada onda estão na faixa ao lado), e o nome fica com a largura dela. */
+@media (orientation: landscape) and (max-width: 620px) {
+  .placar__ondas { display: none; }
+  .placar__cab span:nth-child(3) { display: none; }
+  .placar__cab, .placar__lin { grid-template-columns: 30px minmax(0, 1fr) 58px; }
+  .placar__lin { min-height: 44px; }
+  .bateria { gap: 0 18px; }
+  .chamada__txt { font-size: 16px; }
+  .ondas { margin: 10px 0 8px; gap: 4px; }
+  .ondas__item { padding: 6px 1px; }
+  .tela--bateria .base--dupla { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .fecho__ganhos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fecho__txt { font-size: 16px; }
+  .ganho .ganho__onde { display: none; }
+  /* pausa: os dois botões de meia largura ficam só com a palavra, numa linha */
+  .pausa__caixa { gap: 16px; }
+  .pausa__acoes .btn:not(.btn--heroi):not(.btn--custa) { padding: 0 8px; font-size: 20px; }
+  .pausa__acoes .btn:not(.btn--heroi):not(.btn--custa) .btn__ico { display: none; }
+  /* praias (QA-24): o SURFAR fica sem a seta, que caía por cima de "Arpoador, mar médio"; as quatro ajudas da
+     prancha vão em duas linhas de duas ("Intermediário" e "Profissional" não cabem em 66 px) */
+  .base--praias .btn--heroi { padding: 0 14px; }
+  .base--praias .btn--heroi .btn__ico--fim, .base__cond .btn__ico { display: none; }
+  .condicoes__dif .chips[data-n='4'] { --n: 2; }
+}
+
+/* Deitado e baixo (320 px de altura; QA-24): a ficha da praia cabe inteira na área visível, sem corte na lateral
+   nem linha partida na dobra. Capa em cima; embaixo, duas colunas: fatos e recorde à esquerda, os seis medidores
+   numa coluna só à direita (rótulo e marcas sempre na mesma linha, as marcas nunca saem da ficha).
+   Por media query, não por container query: os aparelhos desta altura rodam iOS 15 ou anterior. */
+@media (orientation: landscape) and (max-height: 340px) {
+  .praias__detalhe { padding-top: 0; padding-bottom: 6px; }
+  .ficha--pico { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-rows: minmax(40px, 1fr) auto auto; column-gap: 14px; padding: 0 10px 8px; }
+  .capa { grid-column: 1 / -1; grid-row: 1; min-height: 40px; margin: 0 -10px; }
+  .capa__txt { padding: 6px 10px 5px; }
+  .ficha--pico .ficha__nome { font-size: 25px; }
+  .capa__txt .ficha__lema { display: none; }
+  .ficha--pico .ficha__fatos { grid-column: 1; grid-row: 2; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 3px; margin-top: 7px; }
+  .ficha--pico .fato { font-size: 13px; }
+  .ficha--pico .fato .svg svg { width: 16px; height: 16px; }
+  .ficha--pico .medidores { grid-column: 2; grid-row: 2 / 4; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 7px; align-content: space-between; }
+  .ficha--pico .med { min-height: 17px; gap: 6px; }
+  .ficha--pico .med__rot { min-width: 0; font-size: 12.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 1,3: o corte não come acento nem cedilha */
+  .ficha--pico .med__pips { gap: 2px; }
+  .ficha--pico .med__pips i { width: 11px; height: 8px; }
+  .ficha--pico .recorde { grid-column: 1; grid-row: 3; align-self: end; margin-top: 6px; padding: 4px 8px; gap: 6px; border-radius: 9px; }
+  .ficha--pico .recorde .svg svg { width: 18px; height: 18px; }
+  .ficha--pico .recorde__txt { gap: 0 6px; font-size: 12.5px; }
+  .ficha--pico .recorde__rot { flex-basis: 100%; font-size: 11.5px; color: var(--espuma-2); }
+  .ficha--pico .recorde__num { font-size: 19px; }
+  .ficha--pico .recorde__par + .recorde__par { margin-left: 2px; }
+  .ficha--pico .recorde__uni { font-size: 11.5px; }
+  /* HUD em 568 × 320: as mesmas peças um ponto menores, para valerem as mesmas regras dos outros tamanhos (nada
+     na faixa do surfista, que começa em 20% da altura; nada nos cantos da metade de baixo, que são dos polegares).
+     O placar menor acaba em 167 px e o combo aberto começa a 205 px da outra borda: o vão do meio tem 176 px;
+     o nome encolhe até 19 px e os pontos da manobra ficam numa linha. */
+  .hud__placar { gap: 3px; }
+  .hud__num { font-size: 34px; }
+  .hud__ganho, .hud--competitivo .hud__ganho { font-size: 18px; }
+  .hud--competitivo .hud__pontos { gap: 4px; }
+  .hud--competitivo .hud__pontos .hud__num { font-size: 22px; }
+  .hud--competitivo .hud__pontos .hud__rot { font-size: 11.5px; }
+  .hud__bateria { margin-top: 1px; padding: 5px 9px; gap: 3px; }
+  .hud, .sobre { --nome-larg: calc(100vw - var(--sl) - var(--sr) - 392px); }
+  .hud__manobra { left: calc(var(--sl) + 176px); right: calc(var(--sr) + 216px); gap: 2px; }
+  .hud--canhoto .hud__manobra { left: calc(var(--sl) + 216px); right: calc(var(--sr) + 176px); }
+  .hud__manobra-nome { font-size: clamp(19px, calc(var(--nome-larg) / (var(--n, 12) * 0.47)), var(--nome)); }
+  .hud__manobra-sub { gap: 6px; padding: 2px 8px; white-space: nowrap; }
+  .hud__manobra-sub b { font-size: 18px; }
+  .hud__manobra-sub i { font-size: 12px; }
+  .hud__ctx { gap: 2px; }
+  .hud__tubo, .hud__ar { padding: 2px 9px 3px; }
+  .hud__tubo b, .hud__ar b { font-size: 22px; }
+  .hud__equi.is-on { display: flex; align-items: center; gap: 8px; padding: 6px 10px; }
+  .hud__equi-barra { width: 84px; }
+  /* A dica em 320 px de altura é legenda, como no telefone de pé: só o texto (o título fica para leitor de tela) e o
+     progresso num fio. Com ícone e título, a dica mais comprida das lições (116 letras) passava de 160 px de altura
+     e subia para cima do surfista. */
+  .dica { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 6px 10px 11px; background: rgba(11, 20, 24, 0.72); }
+  .dica:has(.dica__barra[hidden]) { padding-bottom: 7px; }
+  .dica__ico { display: none; }
+  .dica__txt b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dica__txt span { margin-top: 0; font-size: 14px; line-height: 1.2; text-shadow: 0 1px 2px rgba(11, 20, 24, 0.6); text-wrap: balance; }
+  .dica__barra { position: absolute; left: 0; right: 0; bottom: 5px; height: 3px; }
+  /* o SURFAR diz a praia e o mar numa linha só */
+  .base--praias { padding-top: 6px; padding-bottom: calc(var(--sb) + 8px); }
+  .base--praias .btn--heroi { font-size: 30px; }
+  .base--praias .btn__sub { white-space: nowrap; }
+  /* bateria e fim de temporada: os números grandes cedem altura para o que vem embaixo deles */
+  .chamada__num { font-size: 60px; }
+  .chamada__cab { gap: 6px 10px; }
+  .chamada__txt { margin-top: 4px; font-size: 15px; line-height: 1.2; }
+  .chamada__sub { margin-top: 2px; font-size: 13px; }
+  .chamada__regra { display: none; }
+  .ondas { grid-template-columns: repeat(auto-fit, minmax(40px, 1fr)); margin: 8px 0 0; }
+  .ondas__item { padding: 4px 0; gap: 2px; }
+  .ondas__n { font-size: 11px; }
+  .ondas__item b { font-size: 21px; }
+  .placar { gap: 3px; }
+  .placar__cab { min-height: 16px; }
+  .placar__lin { min-height: 34px; }
+  .placar__pos { font-size: 21px; }
+  .placar__total { font-size: 23px; }
+  .fecho { padding: 10px 12px; }
+  .fecho__linha { margin-top: 6px; gap: 10px; }
+  .fecho__num { font-size: 60px; }
+  .fecho__ganhos { margin-top: 8px; }
+  .ganho { padding: 6px 8px; gap: 2px; }
+  .ganho b { font-size: 22px; }
+  .pausa__titulo { font-size: 44px; }
+  .pausa__aviso { margin-top: 8px; padding: 7px 9px; font-size: 13px; }
+}
+
 /* iPad deitado e telas grandes */
 @media (orientation: landscape) and (min-height: 600px) {
   .ui { font-size: 16px; }
@@ -1032,6 +1286,11 @@
   .res__fim { font-size: 36px; }
   .res__acoes, .base { padding-left: calc(var(--sl) + 26px); padding-right: calc(var(--sr) + 26px); padding-bottom: calc(var(--sb) + 22px); }
   .res__acoes > .btn--heroi, .tela--bateria .base--dupla > .btn--heroi, .tela--campeonato .base .btn--heroi, .tela--desafio .base .btn--heroi { min-height: 76px; font-size: 42px; }
+  .tela--campeonato.tela--fecho .base .btn--heroi { width: min(100%, 480px); font-size: 42px; }
+  .fecho { padding: 20px 20px 18px; }
+  .fecho__txt { font-size: 22px; }
+  .ganho b { font-size: 32px; }
+  .ganho span { font-size: 14px; }
   .hud__veu { height: 230px; }
   .hud__placar { top: calc(var(--st) + 18px); left: calc(var(--sl) + 24px); }
   .hud__pausa { top: calc(var(--st) + 16px); right: calc(var(--sr) + 20px); width: 60px; height: 60px; }

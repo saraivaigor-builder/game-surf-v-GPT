@@ -3,7 +3,7 @@
 import { h, clear, svg, reducedMotion } from '../dom.js';
 import { icon } from '../icons.js';
 import { botao, estrelas } from '../pecas.js';
-import { int, dec, nota, secs, meters, qualityLabel, beachName } from '../formato.js';
+import { int, dec, nota, secs, meters, quanto, qualityLabel, QUALITY_TONES, heatRead, heatLine, beachName } from '../formato.js';
 
 export function resultado(ctx) {
   const el = h('section.tela.tela--resultado', { 'data-tela': 'resultado' });
@@ -78,11 +78,11 @@ export function resultado(ctx) {
       placar.appendChild(h('div.res__linha', null, num, w.label ? h(`span.res__selo`, { text: w.label }) : null));
       placar.appendChild(h('p.sr', { text: `Nota ${nota(w.nota)}${w.label ? ', ' + w.label : ''}` }));
       placar.appendChild(juizes);
-      placar.appendChild(h('p.res__sub', { text: `Média das três do meio. ${int(w.points)} pontos de manobra.` }));
+      placar.appendChild(h('p.res__sub', { text: `Média das três do meio. ${quanto(w.points, 'ponto')} de manobra.` }));
     } else {
       placar.appendChild(h('p.res__rot', { text: 'Pontos da onda' }));
       placar.appendChild(h('div.res__linha', null, num));
-      placar.appendChild(h('p.sr', { text: `${int(w.points)} pontos` }));
+      placar.appendChild(h('p.sr', { text: quanto(w.points, 'ponto') }));
     }
     if (info.first) countUp(num, comp ? Number(w.nota) || 0 : Number(w.points) || 0, comp ? nota : int);
     else num.textContent = comp ? nota(w.nota) : int(w.points);
@@ -92,18 +92,20 @@ export function resultado(ctx) {
     const bc = w.bestCombo;
     // multiplicador com vírgula ("×2,5"); inteiro sem casa ("×3")
     const bm = bc ? (Number.isInteger(Number(bc.mult)) ? String(bc.mult) : dec(bc.mult, 1)) : '';
-    if (bc) stats.appendChild(stat('Melhor combo', int(bc.points), `×${bm}`, 'sol', `Melhor combo: ${int(bc.points)} pontos, ${bc.count} manobras, multiplicador ${bm}`));
-    if (w.tubeTime > 0) stats.appendChild(stat('No tubo', dec(w.tubeTime, 1), 's', 'agua', `Tempo de tubo: ${dec(w.tubeTime, 1)} segundos`));
-    stats.appendChild(stat('Velocidade', String(Math.round(w.maxSpeed || 0)), 'km/h', null, `Velocidade máxima: ${Math.round(w.maxSpeed || 0)} quilômetros por hora`));
-    if (w.airMax > 0) stats.appendChild(stat('No ar', dec(w.airMax, 1), 'm', null, `Aéreo mais alto: ${dec(w.airMax, 1)} metros`));
+    if (bc) stats.appendChild(stat('Melhor combo', int(bc.points), `×${bm}`, 'sol', `Melhor combo: ${quanto(bc.points, 'ponto')}, ${quanto(bc.count, 'manobra')}, multiplicador ${bm}`));
+    if (w.tubeTime > 0) stats.appendChild(stat('No tubo', dec(w.tubeTime, 1), 's', 'agua', `Tempo de tubo: ${dec(w.tubeTime, 1)} ${Number(w.tubeTime) === 1 ? 'segundo' : 'segundos'}`));
+    stats.appendChild(stat('Velocidade', String(Math.round(w.maxSpeed || 0)), 'km/h', null, `Velocidade máxima: ${Math.round(w.maxSpeed || 0)} ${Math.round(w.maxSpeed || 0) === 1 ? 'quilômetro' : 'quilômetros'} por hora`));
+    if (w.airMax > 0) stats.appendChild(stat('No ar', dec(w.airMax, 1), 'm', null, `Aéreo mais alto: ${dec(w.airMax, 1)} ${Number(w.airMax) === 1 ? 'metro' : 'metros'}`));
 
     // ── manobras ──
     const tricks = w.tricks || [];
     const lista = h('ul.manobras');
     for (const t of tricks) {
-      const q = qualityLabel(t.quality);
+      // o rótulo é o que o app mandou durante a onda (`label`), quando vier; senão sai da qualidade, com os mesmos cortes
+      const q = typeof t.label === 'string' && QUALITY_TONES[t.label] ? { text: t.label, tone: QUALITY_TONES[t.label] } : qualityLabel(t.quality);
       lista.appendChild(h('li.manobra', null,
-        h('span.manobra__nome', null, h('span', { text: t.name }), t.count > 1 ? h('span.manobra__vezes', { text: `${t.count}×` }) : null),
+        h('span.manobra__nome', null, h('span', { text: t.name }),
+          t.count > 1 ? h('span.manobra__vezes', { 'aria-label': `${t.count} vezes`, text: `${t.count}×` }) : null),
         h(`span.manobra__qual.tom--${q.tone}`, { text: q.text }),
         h('b.manobra__pts', { text: int(t.points) })));
     }
@@ -151,17 +153,34 @@ export function resultado(ctx) {
       h('span', null, 'Onda ', h('b', { text: String(s.waves) }), ' da sessão'),
       h('span', null, 'Melhor ', h('b', { text: comp && s.bestNota != null ? nota(s.bestNota) : int(s.best) })),
       h('span', null, 'Total ', h('b', { text: int(s.total) }))) : null;
-    const bateria = heat ? h('p.res__bateria', null, svg(icon('cronometro', { size: 18 })),
-      h('span', { text: heat.need != null ? `Precisa de ${nota(heat.need)} para virar. ${heat.wavesLeft === 1 ? 'Falta 1 onda.' : `Faltam ${heat.wavesLeft} ondas.`}` : `Você está na frente. ${heat.wavesLeft === 1 ? 'Falta 1 onda.' : `Faltam ${heat.wavesLeft} ondas.`}` })) : null;
+    // A bateria numa linha, com estado visível: etiqueta (na frente, classificando, empate, atrás, sem virada,
+    // vitória, eliminado) + a frase. Na última onda entra a etiqueta "Última onda"; com a bateria encerrada a
+    // linha diz que acabou e o botão principal deixa de prometer "mais uma onda".
+    const hr = heat ? heatRead(heat) : null;
+    const bateria = heat ? h(`div.res__bateria.res__bateria--${hr.tom}`, { 'data-estado': hr.estado, 'data-ultima': hr.ultima ? '1' : null },
+      h('p.res__bateria-selos', null,
+        h(`span.selo.selo--${hr.tom}`, { text: hr.rotulo }),
+        hr.ultima ? h('span.selo.selo--ultima', null, svg(icon('cronometro', { size: 16 })), h('span', { text: 'Última onda' })) : null),
+      h('p.res__bateria-txt', { text: heatLine(heat, hr) })) : null;
+    const fimBateria = !!(heat && heat.finished);
 
-    el.appendChild(h('header.res__topo', null,
+    // Como a onda acabou (frase do app). `endCode: 'time'` é a onda que foi até o fim do tempo, em pé: o melhor fim
+    // que existe, e o título diz isso com a marca de feito e a cor de acerto.
+    const completa = w.endCode === 'time' && !w.wipeout;
+    el.appendChild(h('header.res__topo', { 'data-fim': completa ? 'completa' : w.wipeout ? 'queda' : null },
       h('p.res__pico', { text: w.duration > 0 ? `${beachName(d.beach)}, onda de ${dec(w.duration, 1)} s` : beachName(d.beach) }),
-      h('h1.res__fim', { text: w.endReason || 'Fim da onda' })));
+      h('h1.res__fim', null, completa ? svg(icon('check', { size: 22 })) : null, h('span', { text: w.endReason || 'Fim da onda' }))));
     el.appendChild(h('div.res__corpo', { 'data-rolagem': 'resultado' },
-      h('div.res__col', null, placar, stats, bateria),
-      h('div.res__col', null, extra, manobras, xpBox, sessao)));
+      // A linha da bateria abre a segunda coluna: em pé ela segue os números da onda (as colunas empilham); deitado
+      // fica no alto da coluna da direita, à vista sem rolar (na primeira coluna ela caía abaixo da dobra).
+      h('div.res__col', null, placar, stats),
+      h('div.res__col', null, bateria, extra, manobras, xpBox, sessao)));
     el.appendChild(h('footer.res__acoes', null,
-      botao({ label: 'Mais uma onda', kind: 'primario', cls: 'btn--heroi', k: 'outra-onda', icoEnd: 'avancar', onClick: () => ctx.act('outra-onda') }),
+      // mesma ação do contrato (`outra-onda`); com a bateria encerrada ela leva ao placar final, e o botão diz isso
+      botao({
+        label: fimBateria ? 'Ver o placar final' : 'Mais uma onda',
+        kind: 'primario', cls: 'btn--heroi', k: 'outra-onda', icoEnd: 'avancar', onClick: () => ctx.act('outra-onda'),
+      }),
       h('div.res__sec', null,
         botao({ label: 'Replay', ico: 'replay', k: 'replay', onClick: () => ctx.act('replay') }),
         botao({ label: 'Trocar praia', ico: 'onda', k: 'trocar-praia', onClick: () => ctx.act('trocar-praia') }),

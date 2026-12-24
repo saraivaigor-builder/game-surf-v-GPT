@@ -1,12 +1,15 @@
 'use strict';
 // Interface do MARÉ ALTA: todas as telas e sobreposições em cinco tamanhos de tela
-// (390×844, 844×390, 667×375, 320×568 e 1024×768, todos com densidade 2).
+// (390×844, 844×390, 667×375, 320×568 e 1024×768, todos com densidade 2), mais 568×320 (o iPhone SE de 1ª geração
+// deitado, a menor tela que o QA mede) nas telas em que ele aperta: praias, bateria, fim de temporada, pausa,
+// resultado de bateria e todos os quadros do HUD.
 //
 //   node tests/e2e/ui-telas.cjs                 tudo (capturas + verificações + fluxo + HUD)
 //   node tests/e2e/ui-telas.cjs --so=telas      só capturas e verificações de leiaute
 //   node tests/e2e/ui-telas.cjs --so=fluxo      só navegação, HUD e regras do contrato
 //   node tests/e2e/ui-telas.cjs --tela=praias   só as capturas cujo nome começa assim
 //   node tests/e2e/ui-telas.cjs --vp=iphone-se  só os tamanhos de tela cujo nome começa assim
+//   node tests/e2e/ui-telas.cjs --vp=iphone-se1 --todas   todas as capturas em 568×320 (sem o recorte de telas)
 //   node tests/e2e/ui-telas.cjs --sem-capturas  verifica sem regravar os PNGs
 //   node tests/e2e/ui-telas.cjs --so=fluxo --freio=6   fluxo com a CPU 6× mais lenta (prova que máquina lenta
 //                                                não vira falha falsa: o toque que chega tarde repete o cenário)
@@ -24,6 +27,11 @@
 //      (cada número e rótulo da faixa de estatísticas, com "99.999 ×9,9" de melhor combo);
 //   7. fotos das praias: nenhum pedido de foto para praia sem `thumb`, nenhum 404 quando há `thumb`, e o
 //      recorte de cada quadro parte do topo da foto e mostra pelo menos os 62% de cima (o marco da praia).
+// Mais, à parte: os estados da bateria (quem está atrás nunca lê "na frente", a última onda e a bateria encerrada
+// têm rótulo próprio, a pausa avisa que reiniciar gasta a onda), o fim de temporada (botão da próxima temporada),
+// o plano de abertura (só a pausa à vista), a dica do treinador em telefone de pé (legenda ao lado da velocidade,
+// antes do aviso, acabando antes da faixa do horizonte) e as fontes tardias (chegam depois do primeiro quadro e
+// só entram em momento seguro: nenhuma caixa anda numa tela aberta).
 // Mais as regras do contrato: nada de listener em document/window/body, tela escondida com
 // display:none + inert, zona do polegar livre no HUD, HUD sem mexer no DOM quando o texto não
 // muda, recomeço em menos de 2 s, nenhuma requisição para fora, nenhum erro no console.
@@ -45,6 +53,7 @@ const ONLY = arg('so');
 const FILTER = arg('tela');
 const VP_FILTER = arg('vp');
 const NO_SHOTS = process.argv.includes('--sem-capturas');
+const EVERY_SHOT = process.argv.includes('--todas');   // ignora o recorte de telas dos tamanhos parciais (568×320)
 const FREIO = Number(arg('freio')) || 0;   // só no fluxo: CPU N vezes mais lenta, para exercitar a repetição do toque cedo demais
 
 const VIEWPORTS = [
@@ -53,15 +62,21 @@ const VIEWPORTS = [
   { id: 'iphone-se-paisagem', width: 667, height: 375 },
   { id: 'iphone-pequeno', width: 320, height: 568 },
   { id: 'ipad-paisagem', width: 1024, height: 768 },
+  // iPhone SE de 1ª geração / iPod touch deitado. Só nas telas em que 320 px de altura e 568 de largura apertam
+  // (QA-24: placar da bateria e ficha da praia), nas que nasceram nesta rodada e em todos os quadros do HUD.
+  { id: 'iphone-se1-paisagem', width: 568, height: 320, only: /^(praias|bateria|campeonato-fim|desafio-aviso|pausa|resultado-bateria|resultado-tempo|hud|dica)/ },
 ].filter((v) => !VP_FILTER || v.id.startsWith(VP_FILTER));
 
 // Cada captura: consulta da bancada + preparo opcional dentro da página.
 const SHOTS = [
-  { id: 'carregando', q: 'tela=carregando' },
-  { id: 'carregando-erro', q: 'tela=carregando&variante=erro' },
-  { id: 'abertura', q: 'tela=abertura' },
+  // (450 ms: o texto corrido das telas de entrada surge em 0,3 s quando a fonte dele entra)
+  { id: 'carregando', q: 'tela=carregando', wait: 450 },
+  { id: 'carregando-erro', q: 'tela=carregando&variante=erro', wait: 450 },
+  { id: 'abertura', q: 'tela=abertura', wait: 450 },
   { id: 'inicio', q: 'tela=inicio', notch: true },
   { id: 'inicio-avisos', q: 'tela=inicio', prep: () => { window.__bancada.toast('Nova prancha no quiver: Gun', 'conquista'); window.__bancada.toast('Não deu para salvar o replay desta onda', 'erro'); } },
+  // o aviso mais comprido que o app manda (navegador que não deixa gravar): cabe em qualquer tela, sem cobrir botão
+  { id: 'abertura-aviso-longo', q: 'tela=abertura', prep: () => { window.__bancada.toast('O progresso não está sendo salvo: este navegador não deixa gravar. O jogo segue só nesta sessão.', 'erro'); }, wait: 500 },
   { id: 'praias', q: 'tela=praias', notch: true },
   { id: 'praias-condicoes', q: 'tela=praias', prep: () => { for (const s of document.querySelectorAll('#ui .tela:not([hidden]) [data-rolagem]')) if (s.dataset.rolagem !== 'trilho') s.scrollTop = s.scrollHeight; } },
   { id: 'praias-noronha', q: 'tela=praias&praia=cacimba' },
@@ -87,6 +102,11 @@ const SHOTS = [
   { id: 'resultado-recorde', q: 'tela=resultado&variante=recorde', wait: 1300 },
   { id: 'resultado-queda', q: 'tela=resultado&variante=vazio', wait: 950 },
   { id: 'resultado-bateria', q: 'tela=resultado&regras=competitivo&variante=bateria', wait: 950 },
+  // bateria: última onda (etiqueta própria) e bateria encerrada com derrota (o botão leva ao placar final)
+  { id: 'resultado-bateria-ultima', q: 'tela=resultado&regras=competitivo&variante=bateria&estado=ultima', wait: 950 },
+  { id: 'resultado-bateria-fim', q: 'tela=resultado&regras=competitivo&variante=bateria&estado=eliminado&fim=tempo', wait: 950 },
+  // a onda que foi até o fim do tempo (30 s): título com a marca de feito
+  { id: 'resultado-tempo', q: 'tela=resultado&fim=tempo', wait: 950 },
   // números no limite: melhor combo "99.999 ×9,9", cinco dígitos em tudo, a frase de fim mais comprida
   { id: 'resultado-extremo', q: 'tela=resultado&variante=extremo', wait: 950 },
   { id: 'resultado-extremo-competitivo', q: 'tela=resultado&regras=competitivo&variante=extremo', wait: 950 },
@@ -94,8 +114,20 @@ const SHOTS = [
   { id: 'resultado-chegando', q: 'tela=hud&momento=manobra', prep: () => { const ui = window.__ui; ui.hud.hide(); ui.show('resultado', window.__bancada.data('resultado')); }, wait: 200, armando: true },
   { id: 'bateria', q: 'tela=bateria' },
   { id: 'bateria-fim', q: 'tela=bateria&variante=fim' },
+  // estados da bateria: placar zerado, última onda (atrás), uma onda não vira (o texto mais comprido), empate em
+  // que o rival leva, e a bateria encerrada com derrota
+  { id: 'bateria-inicio', q: 'tela=bateria&estado=inicio' },
+  { id: 'bateria-ultima', q: 'tela=bateria&estado=ultima', notch: true },
+  { id: 'bateria-duas', q: 'tela=bateria&estado=duas' },
+  { id: 'bateria-empate', q: 'tela=bateria&estado=empate-fora' },
+  { id: 'bateria-eliminado', q: 'tela=bateria&variante=fim&estado=eliminado' },
   { id: 'campeonato', q: 'tela=campeonato' },
+  // fim de temporada: pódio, título e fora do pódio (12º)
+  { id: 'campeonato-fim', q: 'tela=campeonato&variante=fim', notch: true },
+  { id: 'campeonato-fim-titulo', q: 'tela=campeonato&variante=fim&lugar=1' },
+  { id: 'campeonato-fim-12', q: 'tela=campeonato&variante=fim&lugar=12' },
   { id: 'desafio', q: 'tela=desafio' },
+  { id: 'desafio-aviso', q: 'tela=desafio&variante=aviso' },
   { id: 'desafio-feito', q: 'tela=desafio&variante=feito' },
   { id: 'recordes', q: 'tela=recordes' },
   { id: 'recordes-vazio', q: 'tela=recordes&variante=vazio' },
@@ -105,9 +137,19 @@ const SHOTS = [
   { id: 'hud-queda', q: 'tela=hud&momento=queda', hud: 'queda' },
   { id: 'hud-bateria', q: 'tela=hud&momento=bateria&hora=manha', hud: 'bateria' },
   { id: 'hud-canhoto', q: 'tela=hud&momento=canhoto', hud: 'canhoto' },
+  { id: 'hud-bateria-ultima', q: 'tela=hud&momento=bateria&estado=ultima', hud: 'bateria' },
+  // a onda acaba por tempo: o aviso "Última seção" com a barra que esvazia, sozinho e com tudo ligado
+  { id: 'hud-ultima-secao', q: 'tela=hud&momento=ultima-secao', hud: 'ultima-secao' },
+  { id: 'hud-tudo-fim', q: 'tela=hud&momento=tudo-fim', hud: 'tudo-fim', notch: true },
+  // plano de abertura (#ui[data-abertura="1"]): a câmera mostra a praia e do HUD fica só a pausa
+  { id: 'hud-abertura', q: 'tela=hud&momento=abertura', hud: 'abertura', abertura: true, wait: 650 },
   // tudo ao mesmo tempo, com os textos mais longos que o jogo manda: nada pode ficar por cima de nada
   { id: 'hud-tudo', q: 'tela=hud&momento=tudo', hud: 'tudo', notch: true },
   { id: 'hud-tudo-dica', q: 'tela=hud&momento=tudo&dica=1', hud: 'tudo', notch: true },
+  // as dicas de verdade da primeira onda, com o HUD do começo da onda: em telefone de pé a dica é uma legenda ao
+  // lado da velocidade e acaba antes da faixa do horizonte, onde mora o marco da praia
+  { id: 'hud-dica-primeira', q: 'tela=hud&momento=manobra&dica=primeira', hud: 'manobra', notch: true },
+  { id: 'hud-dica-curta', q: 'tela=hud&momento=tudo&dica=curta', hud: 'tudo' },
   // (sem dica: o treinador só existe no treino, que é sempre arcade; ver src/app/game.js)
   { id: 'hud-tudo-competitivo', q: 'tela=hud&momento=tudo&regras=competitivo', hud: 'tudo' },
   { id: 'hud-tudo-bateria', q: 'tela=hud&momento=tudo-bateria', hud: 'tudo-bateria' },
@@ -116,6 +158,9 @@ const SHOTS = [
   { id: 'hud-queda-longa', q: 'tela=hud&momento=queda-longa&dica=1', hud: 'queda-longa' },
   { id: 'dica', q: 'tela=dica', hud: 'dica' },
   { id: 'pausa', q: 'tela=pausa', notch: true },
+  // em bateria reiniciar gasta a onda; no campeonato sair também (dois avisos)
+  { id: 'pausa-bateria', q: 'tela=pausa&modo=bateria&estado=ultima' },
+  { id: 'pausa-campeonato', q: 'tela=pausa&modo=campeonato', notch: true },
   { id: 'contagem', q: 'tela=contagem', prep: () => { window.__ui.overlay('contagem', { n: 3 }); }, wait: 300 },
   { id: 'replay', q: 'tela=replay', notch: true },
 ];
@@ -378,7 +423,7 @@ function overlapAudit(opt) {
   }
   // cada peça inteira dentro da tela (HUD; nas telas que rolam, o que está abaixo da dobra não conta)
   if (opt.onScreen) for (const { el, r } of items) if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`${name(el)} sai da tela (${px(r.left)},${px(r.top)} a ${px(r.right)},${px(r.bottom)})`);
-  return { n: items.length, out };
+  return { n: items.length, out, names: items.map((i) => name(i.el)) };
 }
 // HUD: placar (linha a linha), combo, pausa, aviso, manobra, medidores e a dica do treinador.
 const HUD_PIECES = { pieces: ['.hud__pontos > .hud__num', '.hud__pontos > .hud__rot', '.hud__ganho', '.hud__nota', '.hud__onda', '.hud__vel', '.hud__bateria.is-on', '.hud__pausa', '.hud__combo.is-on, .hud__combo.is-perdido', '.hud__aviso.is-on', '.hud__manobra-nome', '.hud__manobra-sub', '.hud__tubo.is-on', '.hud__ar.is-on', '.hud__equi.is-on', '.sobre .dica'], needsText: '.hud__manobra-nome, .hud__manobra-sub, .hud__ganho', inkX: true, onScreen: true };
@@ -465,6 +510,11 @@ async function newPage(browser, vp, extra = {}) {
 async function open(page, q) {
   await page.goto(`${BASE}?${q}`, { waitUntil: 'load' });
   await page.waitForFunction(() => !!window.__ui);
+  // as duas fontes tardias (texto e títulos retos): a bancada pede e aplica já; as capturas saem com a fonte final
+  if (!/(^|&)fontes=jogo/.test(q)) {
+    await page.waitForFunction(() => !!document.getElementById('ui').dataset.fontes, null, { timeout: 15000 });
+    if (await page.evaluate(() => document.getElementById('ui').dataset.fontes !== '1')) throw new Error('as fontes da interface não carregaram (#ui[data-fontes] diferente de "1")');
+  }
   await page.evaluate(() => document.fonts.ready);
   // a primeira tela da bancada nasce "vinda do jogo": espera armar (botões acesos) antes de mexer ou fotografar
   await page.waitForFunction(() => !document.getElementById('ui').dataset.armando, null, { timeout: 4000 });
@@ -531,10 +581,46 @@ function praiasAudit(opt) {
     if (det.scrollTop !== 0) out.push('a ficha não devia abrir rolada');
     for (const sel of ['.ficha__nome', '.ficha__lema', '.ficha__fatos', '.medidores', '.recorde']) {
       const el = tela.querySelector(`.ficha--pico ${sel}`); if (!el) { out.push(`ficha sem ${sel}`); continue; }
+      // com 340 px de altura ou menos o lema sai (é a frase de efeito; nome, fatos, medidores e recorde ficam)
+      if (!el.checkVisibility()) { if (sel !== '.ficha__lema' || H > 340) out.push(`ficha: ${sel} escondido`); continue; }
       const r = el.getBoundingClientRect();
       if (r.top < dr.top - 0.5 || r.bottom > dr.bottom + 0.5) out.push(`ficha: ${sel} pede rolagem (${px(r.top)} a ${px(r.bottom)}, área ${px(dr.top)} a ${px(dr.bottom)})`);
     }
+    // QA-24: nada da ficha passa da largura dela (as barras da coluna da direita ficavam cortadas em 568×320)
+    const ficha = tela.querySelector('.ficha--pico'); const fr = ficha.getBoundingClientRect();
+    if (det.scrollWidth > det.clientWidth + 1 || ficha.scrollWidth > ficha.clientWidth + 1) out.push(`ficha mais larga que a caixa: ${ficha.scrollWidth} px de conteúdo em ${ficha.clientWidth} px`);
+    const bars = [...ficha.querySelectorAll('.medidores > *')].filter((m) => m.checkVisibility());
+    if (bars.length !== 6) out.push(`a ficha devia mostrar 6 medidores (mostra ${bars.length})`);
+    for (const m of ficha.querySelectorAll('.medidores *, .ficha__fatos *, .recorde *')) {
+      if (!m.checkVisibility()) continue;
+      const r = m.getBoundingClientRect();
+      if (r.width > 0 && (r.left < fr.left - 0.5 || r.right > fr.right + 0.5)) { out.push(`ficha: ${m.className || m.tagName} sai pela lateral (${px(r.left)} a ${px(r.right)}, ficha ${px(fr.left)} a ${px(fr.right)})`); break; }
+    }
   }
+  return out;
+}
+
+// Conferência própria da tela de bateria (QA-24): no placar, nome, etiqueta "Você", as duas melhores e a soma de
+// cada linha não se encostam, e tudo fica dentro da linha.
+function placarAudit() {
+  const out = [];
+  const tela = document.querySelector('#ui .tela:not([hidden])');
+  const px = (n) => Math.round(n * 10) / 10;
+  const ink = (el) => { const r = document.createRange(); r.selectNodeContents(el); let b = null; for (const c of r.getClientRects()) { if (c.width < 0.5 || c.height < 0.5) continue; b = b ? { left: Math.min(b.left, c.left), top: Math.min(b.top, c.top), right: Math.max(b.right, c.right), bottom: Math.max(b.bottom, c.bottom) } : { left: c.left, top: c.top, right: c.right, bottom: c.bottom }; } return b; };
+  let n = 0;
+  for (const lin of tela.querySelectorAll('.placar__lin, .ranking__lin')) {
+    const lr = lin.getBoundingClientRect();
+    const parts = [...lin.querySelectorAll('.placar__pos, .ranking__pos, .placar__quem, .selo, .placar__ondas, .placar__total, .ranking__pts')].filter((e) => e.checkVisibility()).map((e) => ({ e, r: ink(e) })).filter((x) => x.r);
+    n += 1;
+    for (const { e, r } of parts) if (r.left < lr.left - 0.5 || r.right > lr.right + 0.5) out.push(`placar: ${e.className} "${e.textContent.trim().slice(0, 16)}" sai da linha (${px(r.left)} a ${px(r.right)}, linha ${px(lr.left)} a ${px(lr.right)})`);
+    for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+      const a = parts[i], b = parts[j];
+      if (a.e.contains(b.e) || b.e.contains(a.e)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), hh = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 0.75 && hh > 0.75) out.push(`placar: "${a.e.textContent.trim().slice(0, 16)}" por cima de "${b.e.textContent.trim().slice(0, 16)}" (${px(w)}×${px(hh)} px)`);
+    }
+  }
+  if (!n) out.push('placar sem linhas');
   return out;
 }
 
@@ -559,6 +645,7 @@ async function runShots(browser) {
     const { context, page, log } = await newPage(browser, vp);
     for (const shot of SHOTS) {
       if (FILTER && !shot.id.startsWith(FILTER)) continue;
+      if (vp.only && !EVERY_SHOT && !vp.only.test(shot.id)) continue;
       const variants = [{ suffix: '', notch: null }];
       if (shot.notch && vp.notch) variants.push({ suffix: '-entalhe', notch: vp.notch });
       for (const v of variants) {
@@ -594,10 +681,46 @@ async function runShots(browser) {
         } else if (!NO_SHOTS) { await page.screenshot({ path: png }); shots += 1; }
         const found = await page.evaluate(audit, { zone: !!shot.hud });
         ok(found.length === 0, where, found.join(' | '));
-        if (shot.hud) {
+        if (shot.abertura) {
+          // plano de abertura: do HUD inteiro, só o botão de pausa à vista (e ele continua tocável)
+          const ov = await page.evaluate(overlapAudit, HUD_PIECES);
+          ok(ov.n === 1 && /^hud__pausa/.test(ov.names[0] || ''), `${where} (abertura)`, `no plano de abertura só a pausa devia estar à vista; à vista: ${ov.names.join(', ') || 'nada'}`);
+          ok(await page.evaluate(() => document.getElementById('ui').dataset.abertura === '1'), `${where} (abertura)`, '#ui devia estar com data-abertura="1"');
+        } else if (shot.hud) {
           const ov = await page.evaluate(overlapAudit, HUD_PIECES);
           ok(ov.n >= 4 && ov.out.length === 0, `${where} (sobreposição)`, ov.out.join(' | ') || `só ${ov.n} peças do HUD à vista`);
           if (shot.id.startsWith('hud-tudo') || shot.id.startsWith('hud-queda-longa')) hudWorst.push(`${shot.id}${v.suffix} @ ${vp.id}: ${ov.n} peças`);
+        }
+        if (shot.hud && (shot.id === 'dica' || /&dica=/.test(shot.q)) && vp.height > vp.width && vp.width <= 480) {
+          // Telefone de pé: a dica é uma legenda (só o texto; o título fica para leitor de tela) e, de 360 px de
+          // largura para cima, mora ao lado da velocidade, antes do aviso, e acaba antes da faixa do horizonte
+          // (20% da altura, contados depois do entalhe). A dica comprida (mais de 76 letras) é outra regra, abaixo.
+          const t = await page.evaluate(() => {
+            const ui = document.getElementById('ui'); const d = ui.querySelector('.sobre .dica');
+            const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+            const b = d.querySelector('.dica__txt b'); const ico = d.querySelector('.dica__ico'); const bar = d.querySelector('.dica__barra');
+            return {
+              d: box(d), st: parseFloat(getComputedStyle(ui).getPropertyValue('--st')) || 0, ico: getComputedStyle(ico).display !== 'none', titulo: box(b), tituloTxt: b.textContent,
+              txt: box(d.querySelector('.dica__txt span')), bar: bar.hidden ? null : box(bar), vel: box(ui.querySelector('.hud__vel')), pausa: box(ui.querySelector('.hud__pausa')),
+              aviso: ui.querySelector('.hud__aviso.is-on') ? box(ui.querySelector('.hud__aviso')) : null, comp: ui.querySelector('.hud').matches('.hud--competitivo, .hud--bateria'),
+              longa: ui.dataset.dicaLonga === '1', letras: d.querySelector('.dica__txt span').textContent.length,
+              linha: parseFloat(getComputedStyle(d.querySelector('.dica__txt span')).lineHeight) || 19,
+            };
+          });
+          const wd = `${where} (dica)`;
+          ok(!t.ico && t.titulo.w <= 2 && t.titulo.h <= 2 && t.tituloTxt.length > 0, wd, 'em telefone de pé a dica devia ser só o texto, com o título guardado para leitor de tela');
+          ok(!t.bar || (t.bar.t >= t.txt.b - 0.5 && t.bar.b <= t.d.b && t.bar.l >= t.d.l && t.bar.r <= t.d.r), wd, `o fio do progresso devia ficar abaixo do texto, dentro da dica (texto até ${Math.round(t.txt.b)}, fio ${t.bar && Math.round(t.bar.t)}..${t.bar && Math.round(t.bar.b)}, dica até ${Math.round(t.d.b)})`);
+          ok(t.longa === (t.letras > 76), wd, `dica de ${t.letras} letras devia ${t.letras > 76 ? '' : 'não '}marcar #ui[data-dica-longa]`);
+          if (t.longa) {
+            // dica comprida das lições: na largura toda, depois do aviso, em três linhas no máximo
+            ok(t.d.w >= vp.width - 40, wd, `a dica comprida devia usar a largura toda (${Math.round(t.d.w)} de ${vp.width} px)`);
+            ok(t.txt.h <= t.linha * 3 + 1, wd, `a dica comprida devia caber em três linhas (${Math.round(t.txt.h / t.linha)} linhas, ${t.letras} letras)`);
+            ok(!t.aviso || t.d.t >= t.aviso.t, wd, `a dica comprida devia vir depois do aviso (dica em ${Math.round(t.d.t)}, aviso em ${t.aviso && Math.round(t.aviso.t)})`);
+          } else if (vp.width >= 360 && !t.comp) {
+            ok(t.d.b - t.st <= vp.height * 0.2 + 0.5, wd, `a dica devia acabar antes da faixa do horizonte (20% de ${vp.height} = ${Math.round(vp.height * 0.2)} px depois do entalhe); acaba em ${Math.round(t.d.b - t.st)}`);
+            ok(t.d.t >= t.pausa.b - 0.5 && (t.d.l >= t.vel.r || t.d.r <= t.vel.l), wd, `a dica devia ficar abaixo da pausa e ao lado da velocidade (dica ${Math.round(t.d.l)},${Math.round(t.d.t)}; pausa até ${Math.round(t.pausa.b)}; velocidade ${Math.round(t.vel.l)}..${Math.round(t.vel.r)})`);
+            ok(!t.aviso || t.aviso.t >= t.d.b, wd, `o aviso devia vir depois da dica (aviso em ${t.aviso && Math.round(t.aviso.t)}, dica até ${Math.round(t.d.b)})`);
+          }
         }
         if (shot.id.startsWith('resultado')) {
           const ov = await page.evaluate(overlapAudit, RES_PIECES);
@@ -614,6 +737,10 @@ async function runShots(browser) {
         if (shot.id.startsWith('praias')) {
           const pf = await page.evaluate(praiasAudit, { scrolled: shot.id.endsWith('condicoes') });
           ok(pf.length === 0, `${where} (praias)`, pf.join(' | '));
+        }
+        if (shot.id.startsWith('bateria') || shot.id.startsWith('campeonato')) {
+          const pl = await page.evaluate(placarAudit);
+          ok(pl.length === 0, `${where} (placar)`, pl.join(' | '));
         }
         if (shot.fotos) {
           const ph = await page.evaluate(photoState);
@@ -852,8 +979,17 @@ async function flowTest(browser, vp) {
   const beforeLefty = (await actions(page)).length;
   await tap(page, 'chave:lefty'); await page.waitForTimeout(80);
   ok((await actions(page)).length === beforeLefty, where, 'Canhoto desabilitado emitiu ação');
-  await tap(page, 'scheme:umtoque'); await page.waitForTimeout(120);
+  // "Inverter vertical" liga nos esquemas de arrastar…
   await tap(page, 'chave:invertY'); await page.waitForTimeout(120);
+  ok(await page.evaluate(() => window.__bancada.state.settings.invertY === true && document.querySelector('#ui [data-k="chave:invertY"]').getAttribute('aria-checked') === 'true'), where, 'Inverter vertical devia ligar no esquema de arrastar');
+  // …e fica apagado no Um toque, onde não vale (QA-52): mostra desligado, diz por quê e não emite ação
+  await tap(page, 'scheme:umtoque'); await page.waitForTimeout(120);
+  const inv = await page.evaluate(() => { const b = document.querySelector('#ui [data-k="chave:invertY"]'); return { off: b.getAttribute('aria-disabled'), on: b.getAttribute('aria-checked'), txt: (b.closest('.chave, .linha, li, div') || b).textContent }; });
+  ok(inv.off === 'true' && inv.on === 'false', where, `Inverter vertical devia ficar desabilitado e desligado no Um toque (aria-disabled=${inv.off}, aria-checked=${inv.on})`);
+  ok(/Um toque/.test(inv.txt), where, `Inverter vertical desabilitado devia dizer por quê (texto: "${inv.txt.replace(/\s+/g, ' ').trim().slice(0, 80)}")`);
+  const beforeInv = (await actions(page)).length;
+  await tap(page, 'chave:invertY'); await page.waitForTimeout(80);
+  ok((await actions(page)).length === beforeInv, where, 'Inverter vertical desabilitado emitiu ação');
   const st = await page.evaluate(() => ({ ...window.__bancada.state.settings }));
   ok(st.grip === 'livre' && st.scheme === 'umtoque' && st.invertY === true, where, `ajustes não chegaram ao app: ${JSON.stringify(st)}`);
   // o controle deslizante emite o próprio valor, dentro dos limites
@@ -1053,7 +1189,296 @@ async function indexTest(browser) {
     const res = await page.request.get(`${origin}/${f}`);
     ok(res.status() === 200, where, `${f} respondeu ${res.status()}`);
   }
+  // carga: só a fonte dos títulos em itálico é pré-carregada e declarada no CSS; as outras duas chegam por
+  // src/ui/fontes.js depois do primeiro quadro (docs/relatorios/desempenho.md, seção de carga)
+  const fonts = await page.evaluate(async () => {
+    const pre = [...document.querySelectorAll('link[rel=preload][as=font]')].map((l) => ({ href: l.getAttribute('href'), cross: l.hasAttribute('crossorigin'), type: l.type }));
+    const css = await (await fetch(document.querySelector('link[rel=stylesheet][href*="mare-alta"]').href)).text();
+    const faces = css.match(/@font-face\s*{[^}]*}/g) || [];
+    return { pre, faces: faces.length, display: (faces[0] || '').match(/font-display:\s*([a-z]+)/)?.[1], italic: /font-style:\s*italic/.test(faces[0] || '') && /Italic-VF\.woff2/.test(faces[0] || '') };
+  });
+  ok(fonts.pre.length === 1 && /SofiaSansExtraCondensed-Italic-VF\.woff2$/.test(fonts.pre[0].href) && fonts.pre[0].cross && fonts.pre[0].type === 'font/woff2', where, `devia pré-carregar só a fonte do título em itálico (pré-cargas de fonte: ${JSON.stringify(fonts.pre)})`);
+  ok(fonts.faces === 1 && fonts.italic && fonts.display === 'block', where, `o CSS devia declarar só a fonte do título em itálico, com font-display: block (achou ${fonts.faces} @font-face, font-display ${fonts.display})`);
   ok(errors.length === 0, where, errors.join(' | '));
+  await context.close();
+}
+
+// ───────────────────────────── bateria, pausa e temporada ─────────────────────────────
+
+// O que a interface diz em cada situação da bateria, com os dados no formato do app (statusText, ahead, hudLabel…)
+// e no formato antigo (só need/placing). Três lugares por estado: resultado da onda, tela da bateria e HUD.
+const HEAT_CASES = [
+  // estado, quem está atrás?, última onda?, encerrada?, etiqueta esperada (resultado e tela), rótulo do HUD
+  ['inicio', false, false, false, /Placar zerado/, /Valem/],
+  ['atras', true, false, false, /Atrás/, /Precisa de/],
+  ['frente', false, false, false, /Na frente/, /Na frente/],
+  ['zona', false, false, false, /Classificando/, /Na frente/],
+  ['empate', false, false, false, /Empate/, /Na frente/],
+  ['empate-fora', true, false, false, /Empate/, /Precisa de/],
+  ['duas', true, false, false, /Atrás/, /Duas somando/],
+  ['sem-virada', true, true, false, /Sem virada/, /Sem virada/],
+  ['ultima', true, true, false, /Atrás/, /Precisa de/],
+  ['ultima-frente', false, true, false, /Na frente/, /Na frente/],
+  ['venceu', false, false, true, /Vitória/, null],
+  ['avancou', false, false, true, /Classificado/, null],
+  ['eliminado', true, false, true, /Eliminado/, null],
+  ['legado', true, false, false, /Atrás/, /Precisa de/],
+];
+async function heatTest(browser, vp) {
+  const { context, page, log } = await newPage(browser, vp);
+  const AHEAD = /Você está na frente|Na frente|Classificando|zona de classificação|Vitória|Você venceu|Você avançou|Classificado/;
+  for (const [estado, behind, last, finished, label, hudLabel] of HEAT_CASES) {
+    const where = `bateria/${estado} @ ${vp.id}`;
+    await open(page, `tela=resultado&regras=competitivo&variante=bateria&estado=${estado}&parado=1`);
+    const r = await page.evaluate(async () => {
+      const txt = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
+      const ui = window.__ui; const B = window.__bancada;
+      const out = { view: B.heatView(false) };
+      const res = document.querySelector('#ui .tela--resultado:not([hidden])');
+      out.res = { line: txt(res.querySelector('.res__bateria')), estado: (res.querySelector('.res__bateria') || {}).dataset?.estado, ultima: !!res.querySelector('.res__bateria .selo--ultima'), hero: txt(res.querySelector('[data-k="outra-onda"]')) };
+      ui.show('bateria', B.data('bateria'));
+      const bat = document.querySelector('#ui .tela--bateria:not([hidden])');
+      out.bat = { all: txt(bat), call: txt(bat.querySelector('.chamada')), estado: (bat.querySelector('.chamada') || {}).dataset?.estado, ultima: !!bat.querySelector('.chamada .selo--ultima'), keys: [...bat.querySelectorAll('[data-k]')].map((b) => b.dataset.k), title: txt(bat.querySelector('h1')) };
+      if (!out.view.finished) {
+        B.moment('bateria');
+        const hb = document.querySelector('#ui .hud__bateria');
+        out.hud = { txt: txt(hb), on: hb.classList.contains('is-on'), ultima: hb.classList.contains('is-ultima'), tom: hb.dataset.tom };
+      }
+      return out;
+    });
+    const both = `${r.res.line} || ${r.bat.call}`;
+    ok(label.test(r.res.line) && label.test(r.bat.call), where, `etiqueta esperada ${label} no resultado e na tela (resultado: "${r.res.line}"; tela: "${r.bat.call}")`);
+    ok(r.res.estado === r.bat.estado && !!r.res.estado, where, `resultado e tela discordam do estado (${r.res.estado} × ${r.bat.estado})`);
+    // QA-11: quem está atrás nunca lê que está na frente (nem no rótulo do HUD)
+    if (behind) ok(!AHEAD.test(both) && !(r.hud && AHEAD.test(r.hud.txt)), where, `atrás no placar (${r.view.placing}º) e a interface diz que está na frente: "${both}"${r.hud ? ` / HUD "${r.hud.txt}"` : ''}`);
+    else if (estado !== 'inicio') ok(!/Precisa de|Atrás|Sem virada|Eliminado/.test(both), where, `na zona de classificação e a interface diz que está atrás: "${both}"`);
+    // QA-12: bateria encerrada diz que acabou e não conta ondas; a última onda tem etiqueta própria
+    if (finished) {
+      ok(/Bateria encerrada/.test(r.res.line) && !/Faltam? \d|Restam? \d/.test(both), where, `bateria encerrada devia dizer que acabou, sem contar ondas: "${both}"`);
+      ok(/placar final/i.test(r.res.hero), where, `com a bateria encerrada o botão principal do resultado não pode prometer mais uma onda ("${r.res.hero}")`);
+      ok(/Fim da bateria/i.test(r.bat.title) && r.bat.keys.includes('sair') && !r.bat.keys.includes('proxima-onda'), where, `tela de fim de bateria: título "${r.bat.title}", botões ${r.bat.keys.join(',')}`);
+    } else {
+      ok(/Mais uma onda/i.test(r.res.hero), where, `botão principal do resultado: "${r.res.hero}"`);
+      ok(new RegExp(`Resta(m)? ${r.view.wavesLeft} onda(s)? de ${r.view.wavesTotal}`).test(r.bat.all), where, `a tela devia dizer quantas ondas restam ("${r.bat.call}")`);
+      ok(r.bat.keys.includes('proxima-onda'), where, `tela de bateria sem "Próxima onda" (${r.bat.keys.join(',')})`);
+      ok(r.hud.on && hudLabel.test(r.hud.txt), where, `HUD devia dizer ${hudLabel} (diz "${r.hud.txt}")`);
+    }
+    ok(r.res.ultima === last && r.bat.ultima === last && (finished || r.hud.ultima === last), where, `etiqueta de última onda: esperado ${last}; resultado ${r.res.ultima}, tela ${r.bat.ultima}, HUD ${r.hud ? r.hud.ultima : '-'}`);
+    // português: nada de "1 ondas", "Faltam 0 ondas" ou ponto decimal
+    ok(!/\b1 ondas\b|\b0 ondas?\b|\d\.\d{2}\b/.test(`${both} ${r.bat.all} ${r.hud ? r.hud.txt : ''}`), where, `plural ou número fora do padrão: "${both}"`);
+  }
+
+  // Pausa. Em bateria o menu avisa que reiniciar gasta a onda (QA-29); no surfe livre, não.
+  for (const [modo, estado, expect] of [['', '', 0], ['bateria', '', 1], ['campeonato', '', 2], ['bateria', 'legado', 1]]) {
+    const where = `pausa ${modo || 'livre'}${estado ? '/' + estado : ''} @ ${vp.id}`;
+    await open(page, `tela=pausa${modo ? `&modo=${modo}` : ''}${estado ? `&estado=${estado}` : ''}&parado=1`);
+    await page.waitForTimeout(ARM);
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('#ui .sobre .pausa');
+      const txt = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
+      const note = box.querySelector('.pausa__aviso');
+      return { all: txt(box), notes: note ? [...note.querySelectorAll(':scope > span:not(.svg) > span')].map(txt).filter(Boolean) : [], restart: txt(box.querySelector('[data-k="reiniciar"]')), role: note ? note.getAttribute('role') : null };
+    });
+    ok(r.notes.length === expect, where, `esperava ${expect} aviso(s) no menu de pausa, achou ${r.notes.length}: ${r.notes.join(' / ')}`);
+    if (expect) ok(/nota zero/.test(r.all) && /gasta a onda/.test(r.all), where, `o menu de pausa devia avisar que reiniciar gasta a onda: "${r.all}"`);
+    else ok(!/gasta|nota zero/.test(r.all) && /Reiniciar a onda/.test(r.restart), where, `no surfe livre a pausa não devia falar em onda gasta: "${r.all}"`);
+  }
+
+  // Fim de temporada (QA-01): o que o jogador fez, a classificação final e o botão da próxima temporada.
+  for (const lugar of [1, 3, 12]) {
+    const where = `fim de temporada ${lugar}º @ ${vp.id}`;
+    await open(page, `tela=campeonato&variante=fim&lugar=${lugar}&parado=1`);
+    await page.waitForTimeout(ARM);
+    const r = await page.evaluate(() => {
+      const tela = document.querySelector('#ui .tela--campeonato:not([hidden])');
+      const txt = (el) => (el ? el.innerText.replace(/\s+/g, ' ').trim() : '');
+      const hero = tela.querySelector('.btn--heroi'); const hr = hero ? hero.getBoundingClientRect() : null;
+      return { all: txt(tela), fecho: txt(tela.querySelector('.fecho')), num: txt(tela.querySelector('.fecho__num')), keys: [...tela.querySelectorAll('[data-k]')].map((b) => b.dataset.k), hero: hero ? { k: hero.dataset.k, txt: txt(hero), h: hr.height, bottom: hr.bottom, lines: Math.round(hero.querySelector('.btn__rotulo').getBoundingClientRect().height / parseFloat(getComputedStyle(hero.querySelector('.btn__rotulo')).lineHeight)) } : null, eu: txt(tela.querySelector('.ranking__lin.is-eu')), ganhos: tela.querySelectorAll('.fecho .ganho').length };
+    });
+    ok(/Temporada encerrada/i.test(r.fecho) && r.num === `${lugar}º`, where, `o fecho devia dizer "Temporada encerrada" e a colocação final ${lugar}º ("${r.fecho}")`);
+    ok(r.hero && r.hero.k === 'disputar' && /Próxima temporada/i.test(r.hero.txt) && /Temporada 2/.test(r.hero.txt), where, `o botão principal devia abrir a próxima temporada (${JSON.stringify(r.hero)})`);
+    ok(r.hero && r.hero.h >= 64 && r.hero.bottom <= vp.height + 0.5 && r.hero.lines === 1, where, `"Próxima temporada" com ${r.hero ? r.hero.h : '?'} px de altura, em ${r.hero ? r.hero.lines : '?'} linha(s)`);
+    ok(r.keys.includes('voltar'), where, 'fim de temporada sem o botão de voltar');
+    ok(r.ganhos >= 3 && /Classificação final/.test(r.all) && r.eu.startsWith(`${lugar}º`), where, `o fecho devia mostrar o que o jogador ganhou e a classificação final (ganhos: ${r.ganhos}; linha do jogador: "${r.eu}")`);
+    ok(!/\b0 (pódios?|etapas?)\b|\b1 (pódios|etapas)\b/.test(r.fecho), where, `plural ou "0" de consolo no fecho: "${r.fecho}"`);
+    const before = (await actions(page)).length;
+    await tap(page, 'disputar'); await page.waitForTimeout(120);
+    const acts = await actions(page);
+    ok(acts.length === before + 1 && acts[acts.length - 1] === 'disputar', where, `tocar em "Próxima temporada" devia emitir "disputar" uma vez (emitiu: ${acts.slice(before).join(',') || 'nada'})`);
+  }
+  // início com a temporada encerrada: o atalho do campeonato chama para a nova temporada
+  await open(page, 'tela=inicio&variante=fim&parado=1');
+  // (a linha de baixo do atalho só aparece no iPad; o texto está no DOM em qualquer tamanho)
+  ok(await page.evaluate(() => /Nova temporada/.test(document.querySelector('#ui .tela--inicio:not([hidden]) [data-k="ir:campeonato"]').textContent)), `início @ ${vp.id}`, 'com a temporada encerrada o atalho do campeonato devia dizer "Nova temporada"');
+
+  ok(log.errors.length === 0, `bateria @ ${vp.id}`, log.errors.join(' | '));
+  await context.close();
+}
+
+// Plano de abertura e fim por tempo, numa partida simulada inteira.
+async function waveTest(browser, vp) {
+  const where = `abertura e fim por tempo @ ${vp.id}`;
+  const { context, page, log } = await newPage(browser, vp);
+  await open(page, 'tela=hud&momento=abertura&parado=1');
+  await page.waitForTimeout(500);
+  const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.checkVisibility({ checkOpacity: true, opacityProperty: true, visibilityProperty: true, checkVisibilityCSS: true }); }, sel);
+  ok(await page.evaluate(() => document.getElementById('ui').dataset.abertura === '1'), where, 'hud.show({ intro: true }) devia marcar #ui[data-abertura="1"]');
+  ok(!(await shown('#ui .hud__placar')) && (await shown('#ui .hud__pausa')), where, 'no plano de abertura o placar some e a pausa fica');
+  // o botão de pausa continua valendo durante o plano de abertura
+  const pb = await page.evaluate(() => { const r = window.__ui.hud.pauseButton.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, p: window.__pausas }; });
+  await page.touchscreen.tap(pb.x, pb.y); await page.waitForTimeout(80);
+  ok(await page.evaluate((p) => window.__pausas === p + 1, pb.p), where, 'a pausa devia responder durante o plano de abertura');
+  await page.evaluate(() => { window.__ui.overlay(null); const f = window.__bancada.frame; f.intro = 0; window.__ui.hud.update(f); });
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(() => !('abertura' in document.getElementById('ui').dataset)), where, 'com intro em 0 o atributo data-abertura devia sair');
+  ok(await shown('#ui .hud__placar'), where, 'depois do plano de abertura o placar devia aparecer');
+  await page.evaluate(() => { window.__ui.hud.show({ mode: 'livre', rules: 'arcade', intro: true }); window.__ui.hud.hide(); });
+  ok(await page.evaluate(() => !('abertura' in document.getElementById('ui').dataset)), where, 'hud.hide() devia limpar data-abertura');
+
+  // partida simulada que acaba por tempo: o aviso "Última seção" fica até o fim e o resultado diz que a onda foi completa
+  await open(page, 'tela=jogo&fim=tempo&abertura=1');
+  await page.waitForFunction(() => window.__bancada.sim.active, null, { timeout: 5000 });
+  ok(await page.evaluate(() => document.getElementById('ui').dataset.abertura === '1'), where, 'a onda devia começar no plano de abertura (HudFrame.intro > 0)');
+  await page.evaluate(() => { window.__bancada.sim.t = 12.6; });
+  await page.waitForFunction(() => { const a = document.querySelector('#ui .hud__aviso'); return a && a.classList.contains('is-on') && a.dataset.tom === 'fim'; }, null, { timeout: 4000 }).catch(() => {});
+  const warn = await page.evaluate(() => { const a = document.querySelector('#ui .hud__aviso'); return { on: a.classList.contains('is-on'), tom: a.dataset.tom, txt: a.innerText.trim(), live: (a.closest('[aria-live]') || a).getAttribute('aria-live'), abertura: document.getElementById('ui').dataset.abertura, bar: !!a.querySelector('.hud__aviso-tempo') && a.querySelector('.hud__aviso-tempo').checkVisibility() }; });
+  ok(warn.on && warn.tom === 'fim' && /Última seção/.test(warn.txt) && warn.bar, where, `o aviso de última seção devia aparecer com a barra de tempo (${JSON.stringify(warn)})`);
+  ok(!warn.abertura, where, 'o plano de abertura devia ter acabado antes do meio da onda');
+  await page.waitForTimeout(1300);
+  ok(await page.evaluate(() => { const a = document.querySelector('#ui .hud__aviso'); return window.__bancada.sim.active ? a.classList.contains('is-on') && a.dataset.tom === 'fim' : true; }), where, 'o aviso de última seção devia ficar na tela até a onda acabar');
+  await page.waitForFunction(() => window.__ui.current === 'resultado', null, { timeout: 6000 });
+  const end = await page.evaluate(() => { const t = document.querySelector('#ui .res__topo'); return { fim: t.dataset.fim, txt: t.querySelector('.res__fim').innerText.trim(), check: !!t.querySelector('.res__fim svg'), hidden: [...t.querySelectorAll('svg')].every((x) => x.getAttribute('aria-hidden') === 'true') }; });
+  ok(end.fim === 'completa' && /surfou até o fim/i.test(end.txt) && end.check && end.hidden, where, `o resultado da onda que acabou por tempo devia sair com o título de onda completa (${JSON.stringify(end)})`);
+  ok(log.errors.length === 0, where, log.errors.join(' | '));
+  await context.close();
+}
+
+// ───────────────────────────── fontes tardias ─────────────────────────────
+
+// As duas fontes que saíram do caminho crítico (texto corrido e títulos retos). Com a rede atrasada de propósito:
+//   1. o pedido delas só sai depois do primeiro quadro da interface;
+//   2. numa tela comum, a fonte que chega NÃO entra: nenhuma caixa anda; ela entra na troca de tela seguinte;
+//   3. na abertura (e no carregando), a fonte entra na hora e mesmo assim nenhuma caixa anda.
+async function fontsTest(browser, vp) {
+  const { context, page, log } = await newPage(browser, vp);
+  const LATE = /fonts\/(SofiaSans-VF|SofiaSansExtraCondensed-VF)\.woff2/;
+  const seen = [];
+  // as fontes tardias ficam presas na rede até o teste soltar: assim a tela é medida, com certeza, antes de elas chegarem
+  let hold = null; let release = () => {};
+  const grab = () => { hold = new Promise((res) => { release = () => { hold = null; res(); }; }); };
+  await context.route('**/fonts/*.woff2', async (route) => {
+    const url = route.request().url();
+    if (LATE.test(url)) { seen.push({ url, first: await page.evaluate(() => window.__primeiroQuadro || 0).catch(() => 0) }); if (hold) await hold; }
+    await route.continue().catch(() => {});
+  });
+  await page.addInitScript(() => { requestAnimationFrame(() => { window.__primeiroQuadro = performance.now(); }); });
+  // caixas de tudo o que está pintado (opacidade conta): topo, altura e, para blocos, esquerda e largura.
+  // A chave é a posição do elemento no DOM, para a comparação não depender de quantos estão à vista.
+  const boxes = () => page.evaluate(() => {
+    const out = {};
+    const ui = document.getElementById('ui'); let i = 0;
+    for (const el of ui.querySelectorAll('.tela:not([hidden]) *')) {
+      i += 1;
+      if (el instanceof SVGElement && el.tagName !== 'svg') continue;
+      if (!el.checkVisibility({ checkOpacity: true, opacityProperty: true, visibilityProperty: true, checkVisibilityCSS: true })) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+      const inline = getComputedStyle(el).display.startsWith('inline');
+      out[`${i}:${el.tagName.toLowerCase()}.${(typeof el.className === 'string' ? el.className : '').split(' ')[0]}`] = [Math.round(r.top * 2) / 2, Math.round(r.height * 2) / 2, inline ? null : Math.round(r.left * 2) / 2, inline ? null : Math.round(r.width * 2) / 2, Math.round((r.left + r.right))];
+    }
+    return out;
+  });
+  // abre sem esperar o `load` da página (com as fontes presas na rede ele pode não vir) nem as fontes
+  const openHeld = async (q) => {
+    await page.goto(`${BASE}?${q}`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !!window.__ui && !!window.__primeiroQuadro);
+    await page.waitForFunction(() => !document.getElementById('ui').dataset.armando, null, { timeout: 4000 });
+  };
+  const lateFaces = () => page.evaluate(() => [...document.fonts].filter((f) => f.style === 'normal' && /Sofia Sans/.test(f.family)).length);
+  // `entry`: tela de entrada, onde o texto corrido só surge quando a fonte dele chega (pode aparecer caixa nova;
+  // as que já estavam à vista não podem andar nem sumir)
+  const diff = (a, b, entry) => {
+    const out = []; const centre = entry;
+    const gone = Object.keys(a).filter((k) => !b[k]); const born = Object.keys(b).filter((k) => !a[k]);
+    if (gone.length) out.push(`sumiu da tela: ${gone.slice(0, 3).join(', ')}`);
+    if (born.length && !entry) out.push(`apareceu na tela: ${born.slice(0, 3).join(', ')}`);
+    for (const k of Object.keys(a)) {
+      const x = a[k], y = b[k]; if (!y) continue;
+      if (Math.abs(x[0] - y[0]) > 0.5 || Math.abs(x[1] - y[1]) > 0.5) out.push(`${k}: topo/altura ${x[0]}/${x[1]} → ${y[0]}/${y[1]}`);
+      else if (x[2] !== null && y[2] !== null && (Math.abs(x[2] - y[2]) > 0.5 || Math.abs(x[3] - y[3]) > 0.5)) out.push(`${k}: esquerda/largura ${x[2]}/${x[3]} → ${y[2]}/${y[3]}`);
+      else if (centre && Math.abs(x[4] - y[4]) > 2) out.push(`${k}: saiu do centro (${x[4] / 2} → ${y[4] / 2})`);
+    }
+    return out;
+  };
+
+  // 2. tela comum (início): a fonte chega e espera
+  let where = `fontes numa tela aberta @ ${vp.id}`;
+  grab();
+  await openHeld('tela=inicio&fontes=jogo&parado=1');
+  await page.waitForTimeout(250);
+  const before = await boxes();
+  ok((await lateFaces()) === 0, where, 'as fontes tardias não deviam estar valendo no primeiro quadro');
+  release();
+  await page.waitForFunction((n) => performance.getEntriesByType('resource').filter((e) => /fonts\/SofiaSans(ExtraCondensed)?-VF\.woff2/.test(e.name) && e.responseEnd > 0).length >= n, 2, { timeout: 15000 });
+  await page.waitForTimeout(350);
+  ok(seen.length === 2 && seen.every((x) => x.first > 0), where, `as duas fontes tardias deviam ser pedidas depois do primeiro quadro (pedidos: ${seen.length}; primeiro quadro já desenhado em cada pedido: ${seen.map((x) => x.first > 0).join(',')})`);
+  ok(/SofiaSans-VF/.test((seen[0] || {}).url || ''), where, 'a fonte do texto corrido devia ser pedida primeiro');
+  const held = await boxes();
+  const moved = diff(before, held, false);
+  ok((await lateFaces()) === 0 && !(await page.evaluate(() => document.getElementById('ui').dataset.fontes)), where, 'a fonte que chegou com uma tela aberta devia esperar a troca de tela');
+  ok(moved.length === 0, where, `a chegada da fonte mexeu na tela aberta: ${moved.slice(0, 4).join(' | ')}`);
+  await page.waitForTimeout(ARM);
+  await tap(page, 'ir:praias'); await page.waitForTimeout(200);
+  ok((await lateFaces()) === 2 && (await page.evaluate(() => document.getElementById('ui').dataset.fontes === '1')), where, 'na troca de tela as duas fontes deviam entrar (#ui[data-fontes="1"])');
+  ok(await page.evaluate(() => { const p = document.querySelector('#ui .tela--praias:not([hidden]) .ficha__lema, #ui .tela--praias:not([hidden]) .fato'); return !!p && document.fonts.check(getComputedStyle(p).font); }), where, 'a tela nova devia desenhar com a fonte do texto já carregada');
+  ok(await page.evaluate(() => window.__ui.fonts.ready.then((v) => v === true)), where, 'ui.fonts.ready devia resolver true');
+
+  // 3. abertura e carregando: a fonte entra na hora, e nada sai do lugar
+  for (const tela of ['abertura', 'carregando']) {
+    where = `fontes na tela ${tela} @ ${vp.id}`;
+    seen.length = 0; grab();
+    await openHeld(`tela=${tela}&fontes=jogo&parado=1`);
+    // um aviso comprido nasce antes das fontes (como o de "progresso não está sendo salvo"): não pode requebrar
+    await page.evaluate(() => window.__bancada.toast('O progresso não está sendo salvo: este navegador não deixa gravar. O jogo segue só nesta sessão.', 'erro'));
+    await page.waitForTimeout(450);
+    const toastBox = () => page.evaluate(() => { const t = document.querySelector('#ui .avisos .aviso'); if (!t) return null; const r = t.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)].join(','); });
+    const toastA = await toastBox();
+    const a = await boxes();
+    const facesBefore = await lateFaces();
+    release();
+    await page.waitForFunction(() => document.getElementById('ui').dataset.fontes === '1', null, { timeout: 15000 });
+    await page.waitForTimeout(450);
+    const b = await boxes();
+    const jump = diff(a, b, true);
+    ok(facesBefore === 0 && (await lateFaces()) === 2, where, `na tela ${tela} as fontes deviam entrar assim que chegam (antes: ${facesBefore}; depois: ${await lateFaces()})`);
+    ok(jump.length === 0, where, `a fonte entrou e alguma caixa andou: ${jump.slice(0, 4).join(' | ')}`);
+    // o texto corrido não aparece na fonte do sistema para trocar depois: espera a fonte (ou 2,4 s) e surge pronto
+    const toastB = await toastBox();
+    ok(!!toastA && toastA === toastB, where, `o aviso que estava na tela mudou de caixa quando a fonte entrou (${toastA} → ${toastB})`);
+    const texto = tela === 'abertura' ? 'span.abertura__lema' : 'p.carga__dica';
+    const has = (m) => Object.keys(m).some((k) => k.endsWith(`:${texto}`));
+    ok(!has(a) && has(b), where, `${texto} devia estar invisível antes da fonte e à vista depois (antes: ${has(a)}; depois: ${has(b)})`);
+    ok(Object.keys(a).length >= 3, where, `com as fontes tardias presas, a tela ${tela} já devia mostrar o logotipo e o resto (${Object.keys(a).length} caixas à vista)`);
+  }
+
+  // 4. rede que falha: a interface segue com a fonte do sistema e tenta de novo na troca de tela
+  where = `fontes com a rede falhando @ ${vp.id}`;
+  release();
+  await context.unroute('**/fonts/*.woff2');
+  let fail = true;
+  await context.route('**/fonts/*.woff2', (route) => (LATE.test(route.request().url()) && fail ? route.abort() : route.continue()));
+  await openHeld('tela=inicio&fontes=jogo&parado=1');
+  await page.waitForTimeout(600);
+  ok((await lateFaces()) === 0 && (await page.evaluate(() => window.__ui.current === 'inicio')), where, 'sem as fontes tardias a interface devia seguir de pé');
+  fail = false;
+  await page.waitForTimeout(ARM);
+  await tap(page, 'ir:praias'); await page.waitForTimeout(ARM);
+  await tap(page, 'voltar');
+  await page.waitForFunction(() => document.getElementById('ui').dataset.fontes === '1', null, { timeout: 15000 }).catch(() => {});
+  ok(await page.evaluate(() => document.getElementById('ui').dataset.fontes === '1'), where, 'depois da falha, a troca de tela devia pedir as fontes de novo e aplicar');
+  await context.unroute('**/fonts/*.woff2');
+  // os erros de rede provocados de propósito não contam
+  const real = log.errors.filter((e) => !/woff2|Failed to load resource|ERR_FAILED|net::ERR/.test(e));
+  ok(real.length === 0, `fontes @ ${vp.id}`, real.join(' | '));
   await context.close();
 }
 
@@ -1084,6 +1509,11 @@ async function indexTest(browser) {
       for (const vp of VIEWPORTS) { const f = await step(`fluxo @ ${vp.id}`, () => flowTest(browser, vp)); if (f) extra.flow.push({ vp: vp.id, ...f }); }
       extra.arm = await step('armar', () => armTest(browser, VIEWPORTS[0]));
       await step('movimento reduzido', () => motionTest(browser, VIEWPORTS[0]));
+      // estados da bateria, pausa e fim de temporada: no iPhone em pé e na menor tela deitada
+      const small = VIEWPORTS.find((v) => v.only) || VIEWPORTS[VIEWPORTS.length - 1];
+      for (const vp of [...new Set([VIEWPORTS[0], small])]) await step(`bateria, pausa e temporada @ ${vp.id}`, () => heatTest(browser, vp));
+      await step('abertura e fim por tempo', () => waveTest(browser, VIEWPORTS[0]));
+      for (const vp of [...new Set([VIEWPORTS[0], VIEWPORTS[Math.min(1, VIEWPORTS.length - 1)]])]) await step(`fontes tardias @ ${vp.id}`, () => fontsTest(browser, vp));
     }
   } finally {
     await browser.close();

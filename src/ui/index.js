@@ -19,6 +19,7 @@ import { h, setHidden, keepState, reducedMotion } from './dom.js';
 import { icon } from './icons.js';
 import { createHud } from './hud.js';
 import { createOverlays } from './sobreposicoes.js';
+import { createFonts } from './fontes.js';
 import { carregando, abertura } from './telas/abertura.js';
 import { inicio } from './telas/inicio.js';
 import { praias } from './telas/praias.js';
@@ -153,6 +154,7 @@ export function createUI(root, opts = {}) {
     const answering = acting || now() - actedAt < ANSWER_MS;
     const fromGame = current === null && !answering && overlays.kind !== 'pausa' && overlays.kind !== 'replay';
     leave();
+    fonts.flush();                     // troca de tela: é a hora de a fonte que chegou entrar (nada pula no meio de uma tela)
     const scr = get(name);
     current = name;
     data = { ...(d || {}) };
@@ -180,6 +182,7 @@ export function createUI(root, opts = {}) {
   function hide() {
     leave();
     root.dataset.tela = '';
+    fonts.flush();
   }
 
   // A dica do treinador não é menu: fica por cima da onda sem tomar o toque, então não entra em `data-sobre`
@@ -189,6 +192,12 @@ export function createUI(root, opts = {}) {
   let tipRetry = false;
   function syncTip(force) {
     if (overlays.kind === 'dica') {
+      // dica comprida muda de lugar (CSS): marca antes de medir, e mede de novo quando a marca troca
+      const longa = overlays.tipLong;
+      if (longa !== (root.dataset.dicaLonga === '1')) {
+        if (longa) root.dataset.dicaLonga = '1'; else delete root.dataset.dicaLonga;
+        force = true;
+      }
       const hgt = overlays.tipHeight(force);
       if (hgt !== tipH) {
         tipH = hgt;
@@ -201,10 +210,28 @@ export function createUI(root, opts = {}) {
       tipH = -1;
       root.style.removeProperty('--dica-h');
       delete root.dataset.dica;
+      delete root.dataset.dicaLonga;
     }
   }
   // as fontes chegam depois do primeiro leiaute: a dica pode quebrar em outra quantidade de linhas
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncTip(true)).catch(() => {});
+
+  // Fontes fora do caminho crítico (ver fontes.js): buscadas depois do primeiro quadro, aplicadas só quando nada
+  // pula na tela. "Seguro" = nenhuma tela, ou as duas telas de entrada (linhas soltas, de altura fixa), sem HUD
+  // nem menu por cima.
+  const SAFE_SCREENS = { carregando: true, abertura: true };
+  let hudOn = false;
+  const fonts = createFonts(root, {
+    safe: () => !hudOn && !overlays.kind && (current === null || SAFE_SCREENS[current] === true),
+    onApply() {
+      syncTip(true);
+      const scr = current && made[current];
+      if (scr && scr.resize) scr.resize();
+    },
+  });
+  fonts.start();
+  const hudShow = (opts) => { fonts.flush(); hudOn = true; hud.show(opts); };
+  const hudHide = () => { hud.hide(); hudOn = false; };
 
   function overlay(kind, d) {
     const before = overlays.kind;
@@ -221,6 +248,10 @@ export function createUI(root, opts = {}) {
     while (toasts.children.length >= 3) toasts.firstChild.remove();
     const el = h(`div.aviso.aviso--${kind}`, { role: kind === 'erro' ? 'alert' : 'status' },
       h('span.svg', { 'aria-hidden': 'true', html: icon(TOAST_ICON[kind], { size: 20 }) }), h('span', { text: String(text) }));
+    // Aviso que nasce antes de as fontes tardias valerem fica na fonte do sistema até sumir: se a fonte entrasse
+    // com ele na tela, o texto requebrava na frente do jogador (o aviso de "progresso não está sendo salvo" nasce
+    // no carregamento, bem na hora em que as fontes chegam).
+    if (!root.dataset.fontes) el.classList.add('aviso--sistema');
     toasts.appendChild(el);
     const ms = TOAST_MS[kind];
     if (typeof el.animate === 'function') {
@@ -244,7 +275,9 @@ export function createUI(root, opts = {}) {
   return {
     show, patch, hide, overlay, toast, resize,
     get current() { return current; },
-    hud: { show: hud.show, hide: hud.hide, update: hud.update, onEvent: hud.onEvent, pauseButton: hud.pauseButton },
+    hud: { show: hudShow, hide: hudHide, update: hud.update, onEvent: hud.onEvent, pauseButton: hud.pauseButton },
     replay: { update: overlays.updateReplay },
+    /** Fontes tardias: `ready` resolve quando estão valendo; `now()` busca e aplica já (bancada e testes de captura). */
+    fonts: { ready: fonts.done, now: fonts.now },
   };
 }
