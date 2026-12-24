@@ -353,6 +353,8 @@ async function checkHitMap(label) {
       s = await qa.open({ viewport, coach: coach ? undefined : false });
       if (lefty) await s.ev(() => window.__game.action('ajuste', { key: 'lefty', value: true }));
       await s.go('surfar', (g) => g.state === 'surf');
+      // o treinador segura a primeira dica até o plano de abertura acabar: espera em tempo normal antes de frear o relógio
+      if (coach) await s.until((g) => !(g.run && g.run.intro > 0), 20000);
       await s.ev(() => { window.__game.loop.timeScale = 0.03; });
       await s.until((g) => !g.count, 20000);
       await s.sleep(coach ? 1500 : 300);
