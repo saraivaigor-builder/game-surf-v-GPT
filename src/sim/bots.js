@@ -69,6 +69,8 @@ function aerial({ low = 0.26, grab = false, spin = 0 } = {}) {
     }
     if (!onFace(st)) return out(o, 0, 0);
     if (mode === 'down' && st.u < low) mode = 'up';
+    // Não decolou (com assistência, sem velocidade, o lábio devolve a prancha — rodada 4): desce e tenta de novo, como uma pessoa faria.
+    else if (mode === 'up' && st.u > 0.8 && st.vu < -0.5) mode = 'down';
     if (st.curlDist > 9 && mode === 'down') return out(o, 0.2, st.u > 0.5 ? -0.6 : 0.1);   // deixa o curl chegar: rampa boa é perto dele
     if (st.curlDist < 0.5 && mode === 'down') return out(o, 1, -0.3);
     return mode === 'down' ? out(o, 0.55, -0.83) : out(o, 0.5, 0.87);
@@ -133,6 +135,51 @@ function random({ seed = 1 } = {}) {
       if (r < 0.12) { x = 0; y = 0; } else { const ang = rng.range(0, Math.PI * 2), m = rng.chance(0.5) ? 1 : rng.range(0.2, 1); x = Math.cos(ang) * m; y = Math.sin(ang) * m; }
       a = rng.chance(0.25);
     }
+    return out(o, x, y, a);
+  };
+}
+
+/**
+ * Batucada: toques, arrastos curtos e dois dedos ao acaso, a cada 17–200 ms, sem olhar a onda
+ * (o roteiro de tests/e2e/jogo-pontuacao.cjs do lado da simulação: o dedo anda ao acaso a partir de onde tocou).
+ */
+function batucada({ seed = 1 } = {}) {
+  const rng = new RNG(seed); const o = I(0, 0); let left = 0, x = 0, y = 0, a = false, down = false;
+  return () => {
+    if (--left <= 0) {
+      left = rng.int(2, 24);
+      const k = rng.next();
+      if (!down || k < 0.25) { down = true; x = 0; y = 0; a = rng.chance(0.3); }                 // toque novo: o dedo ainda não saiu do lugar
+      else if (k < 0.8) { x = clamp(x + rng.range(-2, 2), -5, 5); y = clamp(y + rng.range(-1.7, 1.7), -4, 4); }
+      else { down = false; x = 0; y = 0; a = false; }
+    }
+    const m = Math.hypot(x, y), k = m > 1 ? 1 / m : 1;
+    return out(o, x * k, y * k, a);
+  };
+}
+
+/** Aleatório lento: arrastos longos. O dedo rola devagar de uma direção qualquer para outra a cada 0,6–2,5 s. */
+function lento({ seed = 1 } = {}) {
+  const rng = new RNG(seed); const o = I(0, 0), slew = makeSlew(5); let left = 0, x = 0, y = 0;
+  return () => {
+    if (--left <= 0) {
+      left = rng.int(72, 300);
+      const ang = rng.range(0, Math.PI * 2), m = rng.chance(0.7) ? 1 : rng.range(0.4, 1);
+      x = Math.cos(ang) * m; y = Math.sin(ang) * m;
+    }
+    return slew(o, x, y);
+  };
+}
+
+/** Aleatório com o segundo dedo: direção ao acaso a cada 0,1–0,6 s e o botão apertado e solto ao acaso (0,15–1,2 s cada). */
+function doisDedos({ seed = 1 } = {}) {
+  const rng = new RNG(seed); const o = I(0, 0); let left = 0, x = 0, y = 0, a = false, aLeft = 0;
+  return () => {
+    if (--left <= 0) {
+      left = rng.int(12, 72);
+      if (rng.chance(0.1)) { x = 0; y = 0; } else { const ang = rng.range(0, Math.PI * 2), m = rng.chance(0.6) ? 1 : rng.range(0.3, 1); x = Math.cos(ang) * m; y = Math.sin(ang) * m; }
+    }
+    if (--aLeft <= 0) { a = !a; aLeft = rng.int(18, 144); }
     return out(o, x, y, a);
   };
 }
@@ -353,7 +400,7 @@ export function humanize(bot, { delayMs = 160, noiseDeg = 15, magNoise = 0.15, m
   };
 }
 
-export const BOTS = { idle, straight, pump, bottomLip, aerial, cutback, tube, random, beginner, floater, zigzag, variado, excelente, casual };
+export const BOTS = { idle, straight, pump, bottomLip, aerial, cutback, tube, random, beginner, floater, zigzag, variado, excelente, casual, batucada, lento, doisDedos };
 // nomes do briefing
 BOTS.parado = idle; BOTS.reto = straight; BOTS.cavadaBatida = bottomLip; BOTS.aereo = aerial; BOTS.tubo = tube;
 BOTS.aleatorio = random; BOTS.iniciante = beginner; BOTS.ziguezague = zigzag;

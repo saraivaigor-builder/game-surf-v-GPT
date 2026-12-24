@@ -348,7 +348,9 @@ test('M17. perdão proporcional à assistência: a onda espera e a espuma empurr
     lag[assist] = 0; push[assist] = 0; rate[assist] = 0;
     for (const wave of ['maresias', 'itauna', 'arpoador']) for (const seed of [1, 2, 3]) {
       let prev = 0;
-      const r = run({ bot: 'casual', wave, seed, assist, onStep: (st) => { const d = (st.waveLag - prev) / DT; prev = st.waveLag; if (d > rate[assist]) rate[assist] = d; } });
+      // Quem fica para trás de verdade: o dedo lento e sem rumo (rodada 4). O casual deixou de servir de régua aqui:
+      // desde que a subida reta virou batida em vez de fila de aéreos, ele não se atrasa mais no Iniciante nestas ondas.
+      const r = run({ bot: 'lento', botOpts: { seed }, wave, seed, assist, onStep: (st) => { const d = (st.waveLag - prev) / DT; prev = st.waveLag; if (d > rate[assist]) rate[assist] = d; } });
       lag[assist] += r.ride.state.waveLag;
       const p = r.of('warn').filter((e) => e.push);
       push[assist] += p.length;

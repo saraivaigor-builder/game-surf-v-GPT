@@ -282,14 +282,14 @@ export class Wave {
       out.z = o.zc + k * L;
       out.y = -o.dip * (0.5 + 0.5 * Math.cos(Math.PI * k));
       const dy = -o.dip * 0.5 * Math.PI * Math.sin(Math.PI * k);     // dy/dk
-      const m = Math.hypot(L, dy) || 1;
+      const m = Math.sqrt(L * L + dy * dy) || 1;
       out.tz = -L / m; out.ty = -dy / m; out.J = m; out.th = 0;
       return out;
     }
     const scale = u <= 1 ? o.thF : o.lipArc;
     const th = u <= 1 ? u * o.thF : o.thF + Math.min(u - 1, 1) * o.lipArc;
     this._pt(o, th, out);
-    const m = Math.hypot(out.tz, out.ty) || 1e-6;
+    const m = Math.sqrt(out.tz * out.tz + out.ty * out.ty) || 1e-6;
     out.tz /= m; out.ty /= m; out.J = m * scale; out.th = th;
     return out;
   }
@@ -300,22 +300,22 @@ export class Wave {
     const tl = smooth(0, 25 * DEG, o.lipArc);
     const thB = hasLip ? Math.min(o.thTop, Math.max(o.thF, 125 * DEG)) : o.thF;
     const wl = hasLip && o.thTop > thB ? 0.3 : 0;
-    const thick = (th) => (0.03 + 0.2 * smooth(o.thTop, o.thF, th)) * o.Hc * tl;
+    const thickK = o.Hc * tl;
     if (w < wl) {
       const th = lerp(o.thTop, thB, w / wl);
       this._pt(o, th, _v);
-      const m = Math.hypot(_v.tz, _v.ty) || 1, d = thick(th);
+      const m = Math.sqrt(_v.tz * _v.tz + _v.ty * _v.ty) || 1, d = (0.03 + 0.2 * smooth(o.thTop, o.thF, th)) * thickK;
       out.z = _v.z - (_v.ty / m) * d; out.y = _v.y + (_v.tz / m) * d;   // desloca para fora do tubo
       return out;
     }
     this._pt(o, thB, _v);
-    const m = Math.hypot(_v.tz, _v.ty) || 1, d = thick(thB);
+    const m = Math.sqrt(_v.tz * _v.tz + _v.ty * _v.ty) || 1, d = (0.03 + 0.2 * smooth(o.thTop, o.thF, thB)) * thickK;
     const z0 = _v.z - (_v.ty / m) * d, y0 = _v.y + (_v.tz / m) * d;
     // Tangente inicial: crista arredondada no ombro, aresta viva na parede, costas do lábio quando lançado.
     const k = smooth(40 * DEG, 80 * DEG, o.thF);
     let tz = lerp(_v.tz / m, -0.97, k), ty = lerp(_v.ty / m, -0.24, k);
     tz = lerp(tz, -_v.tz / m, tl * (o.thTop > thB ? 1 : 0.5)); ty = lerp(ty, -_v.ty / m, tl * (o.thTop > thB ? 1 : 0.5));
-    const mt = Math.hypot(tz, ty) || 1, L = this.backLen;
+    const mt = Math.sqrt(tz * tz + ty * ty) || 1, L = this.backLen;
     const z1 = o.zWall - Math.max(L, z0 - o.zWall + 2), y1 = 0;
     const x = (w - wl) / (1 - wl), x2 = x * x, x3 = x2 * x;
     const h00 = 2 * x3 - 3 * x2 + 1, h10 = x3 - 2 * x2 + x, h01 = -2 * x3 + 3 * x2, h11 = x3 - x2;
@@ -344,11 +344,11 @@ export class Wave {
     const p1 = this.front(this.column(s + e, t, this._b), u, _g), y1 = p1.y, z1 = p1.z;
     const p0 = this.front(this.column(s - e, t, this._c), u, _g);
     let dx = 2 * e, dy = y1 - p0.y, dz = z1 - p0.z;
-    const m = Math.hypot(dx, dy, dz);
+    const m = Math.sqrt(dx * dx + dy * dy + dz * dz);
     ts.x = dx / m; ts.y = dy / m; ts.z = dz / m;
     // Normal = ts × tu, orientada para fora da água (para cima no flat).
     let nx = ts.y * tu.z - ts.z * tu.y, ny = ts.z * tu.x - ts.x * tu.z, nz = ts.x * tu.y - ts.y * tu.x;
-    const mn = Math.hypot(nx, ny, nz) || 1;
+    const mn = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     n.x = nx / mn; n.y = ny / mn; n.z = nz / mn;
     out.slope = tu.y;
     out.col = this.column(s, t, this._a);

@@ -193,6 +193,34 @@ export const K = {
   BOTTOM_A: 0.65,        // …bem no pé, cheia a partir desta assistência (proporcional abaixo)
   BOTTOM_FOOT: 0.08,     // "bem no pé" = abaixo desta altura
   BOTTOM_UP: 0.12,       // no pé da onda o comando para a base vira este tanto para cima
+  // ── intenção (rodada 4): comando aleatório não é pilotar ──
+  // decolar com um dedo só, com assistência: diagonal sustentada + velocidade (o segundo dedo decola sempre)
+  AIR_GATE_A: 0.25,      // a partir desta assistência vale a exigência (sem assistência nada muda)
+  AIR_GATE_T: 0.35,      // s com o dedo apontado para a crista antes do lábio
+  AIR_GATE_JIT: 1.6,     // dedo tremendo não decola
+  AIR_DIAG0: 0.3, AIR_DIAG1: 0.5,     // parte do dedo para a frente (0 = reto para a crista): abaixo de DIAG0 não decola; daí até DIAG1 a velocidade exigida cai de V1 a V0
+  AIR_GATE_V0: 8.0, AIR_GATE_V1: 10.6, // velocidade no lábio exigida (m/s numa onda de 2 m; × √(H/2) × ganho da onda rápida)
+  HIT_Y: 0.5, HIT_T: 0.25,            // quem segura o dedo para a crista (acima de HIT_Y por HIT_T) vai até o lábio e bate
+  HIT_U: 0.94, HIT_BETA: 0.87,        // …e, na subida em pé (≥ 50°), a crista só começa a virar a prancha daqui para cima (subida reta, virada no lábio)
+  // de quem é a curva: do dedo, ou do lábio / da assistência
+  OWN_ALIGN: 0.44,       // rad: a prancha já aponta para onde o dedo aponta (25°)
+  OWN_FLIP: 2.62,        // rad: o dedo pede o contrário de onde a prancha vai (150°): qualquer sentido de giro é dele
+  TURN_MIN_EASY: 12, TURN_EASY_U: 0.85, TURN_EASY_OUT: -0.5,   // com assistência, a virada no terço de cima que sai descendo vira evento a partir de 50° − isto (38° no Iniciante)
+  OWN_HOLD: 0.9,         // s: o giro que espera o comando do jogador não fecha antes disto (nem de 1,7 × a graça)
+  OWN_GRACE0: 0.15, OWN_GRACE1: 0.5,  // s de reação perdoados (sem assistência … Iniciante): o comando que chega até aqui depois do lábio ainda é dono da curva.
+                                      // Com 0,28 só o robô de 0,2 s de reação era dono das próprias batidas: 160 ms a mais de atraso e a curva ficava sem dono
+  // quanto a assistência anda guiando no lugar do jogador (média móvel)
+  CTL_TAU: 4.0,          // s de memória
+  CTL_COS0: 0.82, CTL_COS1: 0.17,     // cosseno do ângulo dedo × assistência: até 35° não conta, de 80° em diante conta cheio
+  CTL_GRACE: 0.3,                     // s: a assistência corrigindo por menos que isto é atraso de reação, não conta
+  CTL_LAG: 0.75, CTL_LAG_T: 1.2,      // a onda esperando por quem ficou para trás do bolso (`need` do elástico acima de CTL_LAG por mais de CTL_LAG_T s) conta como assistência guiando
+  CTL_PUSH: 1,                        // enquanto a espuma empurra, a assistência conta como guiando (1 = cheio). Medido: com 0,5 ou 0 o variado ganha 3 pontos por onda e o dedo lento / dois dedos sobem 10–100 %
+  CTL_OVR0: 0.06, CTL_OVR1: 0.22,     // fração do tempo com a assistência guiando: abaixo de OVR0 o jogador é dono de tudo; acima de OVR1, de nada
+  FLOAT_UP_Y: 0.12, FLOAT_UP_T: 0.25, // floater com assistência: o dedo apontava para a crista (pelo menos FLOAT_UP_Y) havia este tempo
+  FLOAT_BETA_ASSIST: 0.26,            // …e a diagonal pode ser mais em pé: FLOAT_BETA + isto × assistência (50° no Iniciante)
+  CTL_FID_T: 0.25, CTL_FID_D: 0.6,    // dedo inquieto: o comando mudou mais que CTL_FID_D (em unidades do stick) em CTL_FID_T s
+  CTL_FID_TAU: 1.5,                   // s de memória
+  CTL_FID0: 0.40, CTL_FID1: 0.60,     // fração do tempo com o dedo inquieto: abaixo de FID0 é pilotar; acima de FID1 nada é do jogador
   WARN_T: 2.5,           // antecedência do aviso de seção fechando (s)
   WARN_DIST: 70,         // só avisa se a seção estiver a menos disto (m)
 };

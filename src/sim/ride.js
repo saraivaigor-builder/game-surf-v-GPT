@@ -50,7 +50,7 @@ export class Ride {
     this.state = this.surfer.state;
     this._s0 = this.state.s;
     // Manobras e placar (docs/MANOBRAS-E-PONTUACAO.md): o reconhecedor lê os eventos e o estado; o placar soma.
-    this.tricks = new TrickRecognizer(this.wave.base, this.state);
+    this.tricks = new TrickRecognizer(this.wave.base, this.state, this.assist);
     this.scoring = new Scoring({ seed: this.seed, assist: this.assist, c: this.wave.c, emit: (ev) => this._events.push(ev) });
     /** Placar no formato do contrato: { points, pending, mult, chain, comboTime, nota, judges, tricks }. */
     this.score = this.scoring.score;

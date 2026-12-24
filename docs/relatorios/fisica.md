@@ -499,3 +499,204 @@ Testes meus que mudei, e por quê:
   11–15 s depois de gastar os dois empurrões.
 - O elástico muda o tempo da onda: replays e fantasmas precisam gravar `waveLag` (ou os comandos) para reproduzir.
 - Nada disto foi sentido na mão: os números vêm de robôs na simulação e de toque emulado em Chromium sem tela.
+
+## 13. Rodada 4 — intenção: o perdão cobra evidência antes de pagar
+
+Pedido da direção: a rodada 3 fez a onda perdoar o casual, e com isso o aleatório passou a pontuar (QA viu uma
+onda aleatória de 5.190 pontos) e o casual que só sobe e desce recebia uma fila de aéreos. Regra de ouro:
+**comando aleatório não pode superar habilidade.** Tabelas antes × depois: `docs/relatorios/pontuacao.md`, seção 16.
+Contrato: `docs/MANOBRAS-E-PONTUACAO.md`, §8.
+
+Nada aqui foi sentido na mão: tudo é robô na simulação e toque emulado em Chromium sem tela.
+
+**Profissional (assistência 0) não muda.** Antes da troca do `Math.hypot` (13.7), 546 ondas (14 praias × 13 robôs
+× 3 sementes) deram o mesmo resumo (pontos, nota, manobras, posição final com 6 casas) na simulação da rodada 3
+e na desta rodada — mesmo `sha1`. Todas as regras abaixo têm `assistência > 0` (ou `≥ 0,25`) na condição.
+
+### 13.1 Bater no lábio × decolar (`_airOK`, `commit`)
+
+- **Trava de decolagem** (assistência ≥ `AIR_GATE_A 0.25`): com um dedo só, o lábio só lança quem vinha com o dedo
+  para a crista havia `AIR_GATE_T 0.35 s`, sem tremer (`AIR_GATE_JIT`), com a parte do dedo para a frente
+  `diag ≥ AIR_DIAG0 0.3` e velocidade no lábio ≥ `AIR_GATE_V1 10.6` (diag 0,3) → `AIR_GATE_V0 8.0` m/s (diag ≥ 0,5),
+  escalada por √(H/2). Botão segurado ou pulo carregado decolam sempre.
+- **Compromisso com o lábio** (`commit`): dedo acima de `HIT_Y 0.5` por `HIT_T 0.25 s` → a assistência não
+  redireciona cedo; na subida em pé (≥ `HIT_BETA` 50°) a crista só começa a virar a prancha acima de `HIT_U 0.94`;
+  a cavada fecha quando a virada começa. Resultado: subida reta e virada no lábio = batida. (Com `HIT_U` em 0,86 o
+  robô de cavada+batida, no Intermediário, passou a tirar snaps de 77–85° no lugar das batidas de 97–100°; em 0,94
+  as batidas voltaram. E sem a condição de subida em pé o casual, que sobe em diagonal, ficava com viradas de
+  ~64° que não são manobra nenhuma.)
+- A virada que o lábio dá na prancha, quando menor que 0,3 rad (17°) e no mesmo sentido da curva em curso, soma-se
+  a essa curva em vez de fechá-la e abrir outra (só com assistência): o contato com o lábio fica registrado na
+  curva do jogador.
+
+### 13.2 De quem é a curva (`turnEnd.own`)
+
+`_owns(dir, psiV)`: o giro é do jogador se o dedo pede rotação naquele sentido, ou a prancha já aponta para onde o
+dedo aponta (`OWN_ALIGN` 25°), ou o dedo pede o oposto (`OWN_FLIP` 150°: qualquer sentido serve). O giro sem dono
+fica pendente e é adotado se o comando chegar em `ownGrace = 0,15 + 0,35 × assistência` s (0,5 s no Iniciante,
+0,38 s no Intermediário, 0,26 s no Avançado; some até 1,7 × isso). Enquanto há giro pendente, a curva não fecha
+antes de `OWN_HOLD` 0,9 s (nem de 1,7 × a folga): espera o comando. `turnEnd.own` = fração do giro que foi do
+jogador. Sem assistência é sempre 1.
+
+A folga era `0,15 + 0,13 × assistência` (0,28 s no Iniciante) até o fim da rodada; com ela só um robô de 0,2 s de
+reação era dono das próprias batidas (13.10).
+
+Curva mínima que vira `turnEnd`: 50°, como sempre — salvo, com assistência, a virada que aconteceu no terço de
+cima (`uMax ≥ 0,85`) e saiu descendo (seno da saída < −0,5), que vira evento a partir de 38° no Iniciante e 41° no
+Intermediário (`TURN_MIN_EASY` 12° × suave(0,3; 0,8; assistência)). Do Avançado para baixo, 50°.
+
+Defeito corrigido em `_pivotTurn`: um segundo contato com o lábio sem giro nenhum (≤ 0,02 rad) fechava a curva em
+curso, e com ela a espera pelo comando; agora a curva em curso continua.
+
+### 13.3 Controle (`state.control`)
+
+`control = (1 − suave(0,06; 0,22; ovr)) × (1 − suave(0,40; 0,60; fid))`, 1 sem assistência.
+
+- `ovr`: média móvel (4 s) de "a assistência está guiando": o comando final difere do pedido do dedo (cosseno de
+  0,82 a 0,17) por mais de `CTL_GRACE 0.3 s` seguidos; ou a espuma está empurrando (`pushT`); ou a onda está
+  esperando (`need` do elástico > 0,75 por mais de 1,2 s). A regra "na crista não há mais para onde subir" não
+  conta (é física, não assistência).
+- `fid`: média móvel (1,5 s) de "dedo inquieto": o comando mudou mais de 0,6 em 0,25 s.
+
+Medido — média do controle no tempo de face, 8 praias × 8 sementes, Iniciante / Intermediário:
+
+| quem | p05 | p50 |
+|---|---|---|
+| casual, iniciante, cutback, floater, pump | 0,99–1,00 / 0,99–1,00 | 1,00 / 1,00 |
+| cavada+batida | 1,00 / 0,89 | 1,00 / 1,00 |
+| variado | 0,88 / 0,76 | 1,00 / 1,00 |
+| excelente | 0,81 / 0,74 | 1,00 / 1,00 |
+| tubo | 0,79 / 0,76 | 1,00 / 1,00 |
+| variado com mãos humanas (160 ms de atraso, 15° de ruído, 15 % de erro) | 0,73 / 0,74 | 0,99 / 0,99 |
+| excelente com mãos humanas | 0,67 / 0,71 | 0,99 / 0,97 |
+| zigue-zague de 1 s por lado | 1,00 / 0,64 | 1,00 / 1,00 |
+| lento | 0,11 / 0,33 | 0,35 / 0,45 |
+| batucada | 0,08 / 0,14 | 0,22 / 0,37 |
+| dois dedos | 0,07 / 0,25 | 0,15 / 0,42 |
+| aleatório | 0,03 / 0,08 | 0,05 / 0,17 |
+
+O fator de comando da nota (`scoring.js`, de 0,45 a 0,8) tem custo para quem pilota: na pior de vinte ondas o
+excelente com mãos humanas (controle médio 0,67) perde 25 % da nota e o variado (0,73) perde 8 %; na mediana,
+nada. No Avançado (0,3) todos os que pilotam ficam em 0,82–1,00 e os aleatórios sobem (lento p50 1,00, dois dedos
+0,76): ali o controle quase não separa.
+
+### 13.4 Floater (`_floatOK`, `floatBeta`)
+
+Com assistência, só entra no floater quem tinha o dedo para a crista (> `FLOAT_UP_Y 0.12`) havia `FLOAT_UP_T 0.25 s`;
+a diagonal de entrada aceita passa de `FLOAT_BETA` 35° para 35° + 15° × assistência. Na onda da lição (Conceição,
+roteiro parede/fechada), dedo a um ângulo fixo acima da linha depois do aviso "Seção fechando" (6 sementes × 5
+atrasos = 30 tentativas por ângulo), floaters pagos, rodada 3 → agora:
+
+| ângulo | Iniciante | Intermediário |
+|---|---|---|
+| 10° | 30 → 30 | 30 → 30 |
+| 20° | 29 → 29 | 24 → 24 |
+| 30° | 28 → 28 | 20 → 20 |
+| 40° | 18 → 27 | 24 → **17** |
+| 50° | 2 → 28 | 0 → 27 |
+| 60° | 2 → 28 | 1 → 28 |
+| 75° | 7 → 28 | 1 → 28 |
+| 90° | 1 → 27 | 0 → 28 |
+
+Os 40° no Intermediário pioraram (24 → 17) e não investiguei por quê. Parado, com o dedo para baixo ou reto para
+a frente, ninguém entra no floater nessa onda — nem antes, nem agora (6 sementes, quatro níveis).
+
+### 13.5 Reconhecimento (tricks.js)
+
+`TrickRecognizer(wave, state, assist)` — terceiro parâmetro novo. Curva de topo com `own < 0,15` não é manobra;
+qualidade × 0,3..1 até `own` 0,6; cavada pede `own ≥ 0,5`. Com assistência: batida pelo toque no lábio sem evento
+`lip` pede parede em pé (`sigMax ≥ 0,45`); rasgada que chegou a u ≥ 0,95 pede 88° em vez de 100°; cutback só é
+confirmado pela volta do jogador (`own ≥ 0,4`, até 2,6 s). Aéreo, floater e tubo levam o menor controle entre a
+entrada e a saída.
+
+Curva de topo de quem chega atrasado (13.10), com `e = suave(0,3; 0,8; assistência)` (1 no Iniciante, 0,78 no
+Intermediário, 0 do Avançado para baixo): a curva que começa na horizontal (`kind: 'carve'`) vale como curva de
+topo se chegou a `uMax ≥ 0,85` e saiu descendo (`upOut < −0,5`); o carve de topo pede 75° − 32° × e (43° / 50°),
+com qualidade base 0,1 em vez de 0,2 abaixo de 75°.
+
+A subida que justifica uma manobra de topo (`CLIMB` 42 % da face desde a última) passou a ser medida, com
+assistência, **até o começo da curva** (`_lowAt(t0)`), não até o fim dela: como a curva agora pode começar lá em
+cima, o que ela mesma descia contava como subida, e a continuação da descida depois de uma batida pagava um carve
+de topo (0,97 vez por onda no casual do Intermediário; 0 depois da correção). Sem assistência nada muda.
+
+### 13.6 Campos novos (para quem consome)
+
+- `state.control` (0..1) — novo. `turnEnd.own` (0..1) — novo.
+- `trick.control` — só quando < 1; abaixo de 0,4 vem com `dirty: true`. `score.tricks[].control` — sempre.
+- Nenhum evento mudou de nome nem perdeu campo. O `trick` do cutback sai mais tarde com assistência (depois da volta).
+- **`SIM_VERSION` precisa subir** (`src/app/setup.js`, fora do meu escopo): com assistência o resultado numérico
+  mudou; replays e desafios diários gravados na versão 1 não repetem.
+
+### 13.7 `Math.hypot` fora de `src/sim/wave.js` (item 5)
+
+As 7 chamadas saíram (`front`, `back`, `frame`); `back()` deixou de criar uma função por chamada. Melhor de 12
+passadas no Node, máquina dividida com as outras frentes: `front` 49–78 → 22–24 ns; `back` 120–133 → 43 ns;
+`frame` 1.255–1.967 → 1.105–1.193 ns; `ride.step` sem diferença mensurável (2,3–3,4 µs). O ganho de quadro é da
+malha (`src/render/waveMesh.js`, que não é meu) e não foi medido aqui.
+
+**Muda o último bit**: `sqrt(a² + b²)` ≠ `hypot(a, b)`. Em 1.260 ondas (14 praias × 10 robôs × 3 sementes × 3
+níveis) o estado final ficou idêntico bit a bit em só 132; **pontos, nota e manobras ficaram iguais nas 1.260**, e
+o resumo de 6 casas do Profissional manteve o mesmo `sha1`. `back()` só é chamado pela malha e não muda a
+simulação. É mais um motivo para o `SIM_VERSION` subir — uma subida só cobre as duas coisas.
+
+### 13.8 Robôs e testes
+
+- `aerial`: desce e tenta de novo quando não decola (antes ficava com o dedo para cima para sempre, porque contava
+  com o voo). `batucada`, `lento`, `doisDedos`: os estilos aleatórios pedidos, com semente.
+- `tests/sim/intencao.test.js` (novo, 11 testes): I1 subir reto não decola e o casual varia; I2 quem quer voar voa
+  (diagonal + velocidade, segundo dedo, Profissional igual); I3 aleatório × casual por praia e nível; I3b o limite
+  do zigue-zague de 1 s; I4 `control` e `own`; I5 placar (controle, comando da onda, piso da curva repetida);
+  I6 Macumba e escada; I7 cutback; I8 floater na onda da lição; I9 o casual com mãos humanas continua dono das
+  curvas; I10 uma subida, uma manobra de topo.
+- M17 (meu, da rodada 3) trocou o casual pelo `lento` como quem fica para trás: o casual deixou de se atrasar no
+  Iniciante nessas ondas (não decola mais), então o elástico não era exercitado e o teste media zero.
+- `npm test`: verde no fechamento; o número está no relato final (outras frentes acrescentaram testes ao mesmo
+  diretório durante a rodada).
+
+### 13.9 Limitações desta rodada
+
+- Zigue-zague em ressonância (0,75–1,5 s por lado) e dedo lento de arrastos longos: ver "O que não fechou" na
+  seção 16 do relatório de pontuação.
+- Depois de um empurrão da espuma o controle leva 5–7 s para voltar a 0,9 (p90 7–10 s; a memória é de 4 s). É de
+  propósito (quem foi salvo pela onda não estava pilotando), mas quem é salvo e logo acerta uma manobra recebe
+  pouco por ela. Na simulação (14 praias × 6 sementes, mãos humanas): o casual não é empurrado nenhuma vez no
+  Iniciante e 1 vez em 84 ondas no Intermediário; o variado é empurrado em 12 de 84 (Iniciante) e 10 de 84
+  (Intermediário), e as manobras dos 8 s seguintes saem com controle médio 0,37 e 0,07. Testei o empurrão contando
+  pela metade ou nada (`CTL_PUSH`; medido antes do ajuste de 13.10): o variado ganha 3 pontos por onda e o dedo lento sobe de 359 para 392 / 481
+  (dois dedos 191 → 233 / 381; nota p95 do lento fecha em 5 → 3 → 0 praias). Ficou contando cheio. Num jogador de
+  verdade isso pode pesar mais do que nos robôs.
+- O iniciante de senoide lenta (robô `beginner`) faz 1.381 pontos por onda no Iniciante (rodada 3: 1.489). Antes
+  do ajuste de 13.10 fazia 923: tinha perdido a fila de aéreos (2,5 → 0,9 por onda, medido então) e metade das
+  curvas dele era feita pela assistência com o dedo ainda para cima. Continua acima de todo aleatório e abaixo do
+  casual.
+- No Avançado (0,3) o casual ainda cai em 54 % das ondas (era 69 %): a mediana dele é zero em 7 das 14 praias e a
+  meta "p95 do aleatório < mediana do casual" perde o sentido ali.
+- No Avançado, o robô de cavada+batida tira duas batidas seguidas sem cavada no meio (a menos de 1,5 s) 0,28 vez
+  por onda; era 0,03 antes do ajuste de 13.10 e 0 na rodada 3. Não investiguei.
+
+### 13.10 Mãos humanas — a regressão que os robôs rápidos escondiam
+
+**Robô, não gente.** `humanize` acrescenta 160 ms de atraso, 15° de ruído e 15 % de comandos perdidos aos mesmos
+robôs. Medi isso só no fechamento da rodada. Com a folga de reação de 0,28 s o casual com essas mãos fazia, no
+Iniciante, 1.880 pontos e 6,7 manobras por onda, com 8 s ou mais sem nenhuma manobra em 47 de 64 ondas (rodada 3:
+3.018 / 11,3 / 5 de 64); no Intermediário, 1.924 / 5,6 / 51 de 64 (rodada 3: 2.979 / 8,9 / 8 de 64).
+
+Três causas, medidas em 8 praias × 8 sementes:
+
+1. O lábio vira a prancha antes do dedo descer; com 0,36 s de reação o comando chegava depois da folga e a virada
+   ficava sem dono (dono médio das viradas no lábio 0,34 no Iniciante e 0,24 no Intermediário; agora 0,98 e 0,88).
+2. Com o dedo atrasado o começo da virada é da crista: o que sobra para medir tem menos de 50° e começa na
+   horizontal — não virava evento ou não era curva de topo.
+3. O defeito do segundo contato com o lábio (13.2).
+
+Correções: 13.2 (folga, espera, curva mínima, defeito) e 13.5 (curva de topo atrasada; subida medida até o começo
+da curva). Estado final, mesma medida: Iniciante 3.676 / 12,6 / 8 de 64; Intermediário 3.206 / 10,3 / 21 de 64.
+Subidas do casual que não deram nem voo nem manobra (`bench topo`, 8 × 8): Iniciante 30 de 418 com mãos rápidas e
+95 de 397 com mãos humanas (rodada 3: 30 de 434 e 42 de 404); Intermediário 101 de 456 e 131 de 415 (rodada 3:
+97 de 433 e 77 de 401). **Com mãos humanas ainda se perde mais subida do que na rodada 3**; leitura minha: o que compensou nos
+pontos foram as manobras de topo no lugar dos aéreos.
+
+O preço: o zigue-zague de 1–1,5 s por lado recuperou parte do que tinha perdido (pontuação, 16.4). O Profissional
+continua idêntico (hash dos pontos de 546 ondas igual ao da rodada 3).
+
+Suposição, não medida: que esses três números representem uma pessoa.

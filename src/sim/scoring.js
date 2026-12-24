@@ -13,11 +13,19 @@ export const SC = {
   Q_MIN: 0.35, Q_EXP: 1.3,
   T_MIN: 0.75, T_MAX: 1.45,
   REPEAT: [1, 0.7, 0.45, 0.25, 0.1],
+  // Onda de escola (rodada 4): com assistência, a CURVA repetida (cavada, carve, rasgada, snap, batida) tem piso —
+  // quem só sabe uma curva e a repete a onda inteira não fica a zero. Piso = 0,1 + (REPEAT_EASY − 0,1) × s, com
+  // s = suave(REPEAT_A0, 1, assistência): 0,40 no Iniciante, 0,16 no Intermediário, 0,10 (a tabela) do Avançado para baixo.
+  // Aéreo, tubo, floater e cutback seguem a tabela em todos os níveis: repetir o golpe grande continua desabando.
+  REPEAT_EASY: 0.4, REPEAT_A0: 0.5, REPEAT_TURNS: new Set(['cavada', 'carve', 'rasgada', 'snap', 'batida']),
   COMBO_WINDOW: 3.4, MULT_STEP: 0.5, MULT_MAX: 5,
   SOLO_WINDOW: 1.6,           // uma cavada sozinha espera este tempo pela manobra seguinte
   DIRTY_Q: 0.35,              // abaixo disto a manobra é "Suja": paga, mas não sobe o combo
   KICKOUT_BONUS: 0.10,
   SAVE_ASSIST: 0.9, SAVE_FRAC: 0.5,
+  // controle (rodada 4): manobra feita com a assistência guiando ou com o dedo tremendo paga só uma fração,
+  // nos pontos e para os juízes; abaixo de CTL_DIRTY é "Suja" (não sobe o combo nem conta como variedade)
+  CTL_MIN: 0.08, CTL_DIRTY: 0.4,
   // juízes
   NOTA_K: 1700,
   NOTA_W: [1, 0.7, 0.45, 0.25],
@@ -26,6 +34,10 @@ export const SC = {
   LINK: [0, 0, 0.05, 0.10, 0.14],
   VFF_MIN: -0.10, VFF_MAX: 0.12,
   NOTA_CAP: [0, 5.5, 7.0],     // teto da nota com 0, 1 e 2 manobras: nota alta pede onda surfada, não um golpe só
+  // Comando da onda inteira (rodada 4): os juízes viram a onda toda. A nota é multiplicada por
+  // CMD_MIN..1 conforme o controle médio (state.control) do tempo na face vai de CMD0 a CMD1.
+  // Quem pilota fica em 0,9–1,0 (fator 1); dedo sem rumo com uma manobra de sorte fica em 0,1–0,6.
+  CMD_MIN: 0.2, CMD0: 0.45, CMD1: 0.8,
   WIPE_MUL: 0.9,
   JUDGE_NOISE: 0.35,
 };
@@ -56,6 +68,7 @@ export class Scoring {
     // velocidade, força e fluidez
     this.tRide = 0; this.tWork = 0; this.spSum = 0; this.spN = 0; this.gSum = 0; this.gN = 0;
     this.inTurn = 0;
+    this.ctlSum = 0; this.ctlN = 0;   // controle médio da onda (só com assistência; sem ela é sempre 1)
     this.wiped = false; this.done = false;
     this._tick = 0;
   }
@@ -82,16 +95,21 @@ export class Scoring {
     }
     const n = this.rep.get(tr.key) || 0;
     this.rep.set(tr.key, n + 1);
-    const R = SC.REPEAT[n < SC.REPEAT.length ? n : SC.REPEAT.length - 1];
+    let R = SC.REPEAT[n < SC.REPEAT.length ? n : SC.REPEAT.length - 1];
+    if (this.assist > SC.REPEAT_A0 && SC.REPEAT_TURNS.has(tr.key)) {
+      const last = SC.REPEAT[SC.REPEAT.length - 1], floor = last + (SC.REPEAT_EASY - last) * smooth(SC.REPEAT_A0, 1, this.assist);
+      if (R < floor) R = Math.round(floor * 100) / 100;
+    }
     const Q = qFactor(tr.quality);
     const T = clamp(Math.sqrt(tr.H / 2), SC.T_MIN, SC.T_MAX);
-    let points = round10(tr.base * Q * T * tr.crit * R * (tr.setup || 1));
+    const ctl = tr.ctl ?? 1, C = SC.CTL_MIN + (1 - SC.CTL_MIN) * ctl;
+    let points = round10(tr.base * Q * T * tr.crit * R * (tr.setup || 1) * C);
     if (prior) points = Math.max(points, prior + 10);
-    const dirty = tr.quality < SC.DIRTY_Q;
+    const dirty = tr.quality < SC.DIRTY_Q || ctl < SC.CTL_DIRTY;
     const counted = !tr.solo && !dirty;
     const entry = {
       id: tr.id, name: tr.name, family: tr.family, t: tr.t, points, quality: tr.quality, crit: tr.crit, repeat: R, count: n + 1,
-      key: tr.key, value: tr.diff * Q * tr.crit, Q, solo: tr.solo, dirty, counted,
+      key: tr.key, value: tr.diff * Q * tr.crit * C, Q, solo: tr.solo, dirty, counted, control: ctl,
     };
     if (tr.spin != null) entry.spin = tr.spin;
     if (tr.time != null) entry.time = tr.time;
@@ -117,6 +135,7 @@ export class Scoring {
     if (tr.grab) ev.grab = true;
     if (prior) { ev.replaces = tr.replaces.id; ev.total = points; }
     if (dirty) ev.dirty = true;
+    if (ctl < 1) ev.control = ctl;
     this.emit(ev);
     this._nota();
   }
@@ -139,6 +158,8 @@ export class Scoring {
     if (st.phase !== 'wipeout' && st.phase !== 'out') {
       this.tRide += dt;
       if (st.phase === 'face' || st.phase === 'drop') { this.spSum += st.speed; this.spN++; }
+      if (st.phase === 'face' && st.control < 1) this.ctlSum += 1 - st.control;
+      if (st.phase === 'face') this.ctlN++;
     }
     if (this.left > 0) {
       // no ar, no tubo e no floater o relógio para: a manobra em curso não derruba o combo
@@ -233,7 +254,7 @@ export class Scoring {
     // variedade: famílias distintas entre as manobras feitas com qualidade (a cavada é preparação, não conta)
     const fams = this._fams || (this._fams = new Set());
     fams.clear();
-    for (const e of list) if (!e.solo && e.Q >= SC.VARIETY_Q) fams.add(e.family);
+    for (const e of list) if (!e.solo && e.Q >= SC.VARIETY_Q && e.control >= SC.CTL_DIRTY) fams.add(e.family);
     const variety = SC.VARIETY[Math.min(fams.size, SC.VARIETY.length - 1)];
     const link = SC.LINK[Math.min(this.maxLink, SC.LINK.length - 1)];
     // velocidade, força e fluidez
@@ -244,9 +265,12 @@ export class Scoring {
     let raw = major * (1 + variety + link + vff);
     if (final && this.wiped) raw *= SC.WIPE_MUL;
     const cap = this.cap = list.length < SC.NOTA_CAP.length ? SC.NOTA_CAP[list.length] : 10;
-    const nota = clamp(10 * (1 - Math.exp(-raw / SC.NOTA_K)), 0, cap);
+    // comando da onda inteira: quem passou a onda sem pilotar não leva nota de quem pilotou
+    const command = this.ctlSum > 0 ? 1 - this.ctlSum / this.ctlN : 1;
+    const W = command < SC.CMD1 ? SC.CMD_MIN + (1 - SC.CMD_MIN) * smooth(SC.CMD0, SC.CMD1, command) : 1;
+    const nota = clamp(10 * (1 - Math.exp(-raw / SC.NOTA_K)), 0, cap) * W;
     S.nota = Math.round(nota * 100) / 100;
-    this.raw = raw; this.parts = { major, variety, link, vff };
+    this.raw = raw; this.parts = { major, variety, link, vff, command };
     return nota;
   }
 }

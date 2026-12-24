@@ -61,6 +61,7 @@ export function makeSurferState(side = 1, stance = 'regular') {
     closeDist: 999,                // metros do surfista até o começo dessa seção
     closeLen: 0,                   // comprimento dela (m)
     exiting: false,                // a onda acabou: endireitando e saindo na espuma
+    control: 1,                    // 0..1: quanto do que a prancha anda fazendo é comando do jogador (1) e não assistência ou dedo nervoso (0)
   };
 }
 
@@ -129,13 +130,21 @@ export class Surfer {
     // queda / fim
     this.inHist = new Float64Array(22); this.inIdx = 0; this.flick = false; this.flickT = 0;
     this.jit = 0; this.iySign = 0; this.iyPeak = 0; this.fJit = Math.exp(-DT / 0.7);
+    // intenção: há quanto tempo o dedo aponta para a crista; quanto a assistência anda guiando no lugar do jogador
+    this.upT = 0; this.ovr = 0; this.kOvr = 1 - Math.exp(-DT / K.CTL_TAU); this.cx = 0; this.cy = 0; this.cm = 0;
+    this.fid = 0; this.kFid = 1 - Math.exp(-DT / K.CTL_FID_TAU); this.fidN = Math.max(2, Math.round(K.CTL_FID_T / DT)); this.fidH = new Float64Array(2 * this.fidN); this.fidI = 0;
+    this.ovT = 0; this.lagNeed = 0; this.lagT = 0; this.fupT = 0;
+    this.floatBeta = K.FLOAT_BETA + K.FLOAT_BETA_ASSIST * this.assist;
+    this.ownGrace = K.OWN_GRACE0 + (K.OWN_GRACE1 - K.OWN_GRACE0) * this.assist;
+    this.turnMin = (50 - K.TURN_MIN_EASY * smooth(0.3, 0.8, this.assist)) * DEG;   // curva mínima que vira evento
     this.balCause = 'foam'; this.turbStamp = -1; this.wipeT = 0; this.wipeAir = false; this.done = false; this.t0 = 0;
     this.gSpike = 0; this.gSm = 1; this.gNs = 1;
     this.brakeT = 0; this.brakeA = 0; this.deepT = 0; this.tubeActT = 0; this.ballPhi = K.FOAMBALL_PHI; this.exitT = 0; this.exitReason = ''; this.warned = -1; this.closeIdx = 0; this.warnedTube = -1; this.tubeIdx = 0; this.launchCharge = 0; this.airU = 1; this.autoB = false; this.pushT = 0; this.pushN = 0; this.warnedEnd = false;
     this.caughtT = 0; this.closedOverT = -99; this.cdPrev = 0; this.gainT = 0; this.warnedFoam = -1;
     // curva em curso
     this.turn = { on: false, dir: 1, ang: 0, dur: 0, durA: 0, quiet: 0, fired: false, peak: 0, gPeak: 0, jit: 0, slide: 0, u0: 0, u1: 0, uMin: 0, uMax: 0,
-      v0: 0, v1: 0, psi0: 0, psi1: 0, pivot: 0, lip: false, foam: false, t0: 0, slideT: 0, actT: 0, cd0: 0, cdMin: 0, sigMax: 0, gSum: 0 };
+      v0: 0, v1: 0, psi0: 0, psi1: 0, pivot: 0, lip: false, foam: false, t0: 0, slideT: 0, actT: 0, cd0: 0, cdMin: 0, sigMax: 0, gSum: 0,
+      own: 0, dis: 0, pend: 0, pendT: 0 };
     this.spawn(o.startTime ?? K.SPAWN_T);
   }
 
@@ -229,6 +238,16 @@ export class Surfer {
     const om = Math.hypot(ox, oy);
     this.flick = im >= this.K.SNAP_PRESS && om >= 0.6 && (ox * ix + oy * iy) < om * im * this.K.SNAP_FLICK_COS;
     if (this.flick) this.flickT = 0.12; else if (this.flickT > 0) this.flickT -= DT;
+    if (iy > 0.3) this.upT += DT; else this.upT = 0;
+    if (iy > this.K.FLOAT_UP_Y) this.fupT += DT; else this.fupT = 0;
+    this.cx = ix; this.cy = iy; this.cm = im;
+    // dedo inquieto: fração do tempo em que o comando está longe de onde estava CTL_FID_T atrás (média de ~1,5 s).
+    // Pilotar é segurar direções (uma virada a cada segundo dá ~0,3); batucar é não parar em nenhuma (~0,8).
+    {
+      const Hf = this.fidH, fi = this.fidI, ddx = ix - Hf[fi], ddy = iy - Hf[fi + 1];
+      Hf[fi] = ix; Hf[fi + 1] = iy; this.fidI = (fi + 2) % Hf.length;
+      this.fid += ((ddx * ddx + ddy * ddy > this.K.CTL_FID_D * this.K.CTL_FID_D ? 1 : 0) - this.fid) * this.kFid;
+    }
     const ph = st.phase;
     if (ph === 'drop' || ph === 'face') this._stepFace(ix, iy, im, action);
     else if (ph === 'air') this._stepAir(ix, iy, im, action);
@@ -284,7 +303,7 @@ export class Surfer {
     const omAvail = grip / (rm > K.R_MIN ? rm : K.R_MIN);
 
     // ── direção desejada do deslocamento ──
-    let dx, dy, press;
+    let dx, dy, press, qx = 0, qy = 0;
     const neutral = im < 0.02;
     if (neutral) {
       // voltando para a espuma sem tocar em nada: com assistência, rebate e retoma a linha
@@ -297,6 +316,7 @@ export class Surfer {
       dx = ix; dy = iy;
       // assistência de linha: quem só arrasta para cima e para baixo ganha um viés descendo a linha
       if (a > 0) dx += a * K.ASSIST_LINE * smooth(-0.25, 0, ix) * (1 - smooth(0.2, 0.7, ix)) * Math.abs(iy);
+      { const qm = Math.hypot(dx, dy) || 1; qx = dx / qm; qy = dy / qm; }      // o que o dedo pede (antes de a assistência corrigir)
       // com assistência a espuma rebate: quem aponta para trás já atrás do bolso é devolvido para a linha
       if (a > 0 && dx < 0) {
         const back = Math.max(1 - smooth(-K.REBOUND_D1, -K.REBOUND_D0, st.curlDist), smooth(0.3, 0.7, foam)) * smooth(K.ELASTIC_A0, 1, a);
@@ -310,28 +330,33 @@ export class Surfer {
     const dirx = ix > 0.3 ? 1 : ix < -0.3 ? -1 : this.lineDir;
 
     // ── o lábio vem aí? ──
-    let armed = 0, tLip = 99;
+    let armed = 0, tLip = 99, steep = false;
     const wantsUp = iy > 0.3 || this.jumpRel < 0.3;
     const roofy = col.lipArc > K.LIP_ROOF_ARC;
     if (vy > 0.2 && u > 0.35) {
       tLip = (1 - u) * J / vy;
       const beta = Math.atan2(vy, Math.abs(vx));
       if (u > 0.6 && speed > 3 && beta > this.climbBeta) this.climbBeta = beta;
+      steep = beta >= K.HIT_BETA;
       const lip = w.front(col, 1, _q);
       const dh = lip.y - y;
       const vyLip = Math.sqrt(Math.max(0, vy * vy - 2 * G * (dh > 0 ? dh : 0)));
       const breaking = col.phi > K.FLOAT_PHI_MIN && col.phi < K.FLOAT_PHI_MAX;
-      if (breaking && beta < K.FLOAT_BETA && speed > K.FLOAT_VMIN && iy > -0.2 && !(roofy && col.phi > 0.5)) armed = 2;
-      else if (!roofy && wantsUp && beta >= K.AIR_BETA_MIN && vyLip * lip.ty >= K.AIR_VUP_MIN) armed = 1;
+      if (breaking && beta < this.floatBeta && speed > K.FLOAT_VMIN && iy > -0.2 && !(roofy && col.phi > 0.5) && this._floatOK()) armed = 2;
+      else if (!roofy && wantsUp && beta >= K.AIR_BETA_MIN && vyLip * lip.ty >= K.AIR_VUP_MIN
+        && this._airOK(ix, im, vx, Math.sqrt(Math.max(0, speed * speed - 2 * G * (dh > 0 ? dh : 0))), action)) armed = 1;
     }
     st.lipIn = tLip; st.armed = armed;
+    // quem segura o dedo na crista (com assistência, sem decolar) vai reto até o lábio e bate nele: é a batida
+    const commit = a >= K.AIR_GATE_A && armed === 0 && iy > K.HIT_Y && this.upT >= K.HIT_T;
 
     // Na crista sem velocidade vertical não há mais para onde subir: o pedido "para cima" vira "ao longo do lábio".
-    if (dy > 0 && armed === 0 && u > K.U_TOP - 0.03 && vy < 0.6) { dx = dirx; dy = 0; }
+    if (dy > 0 && armed === 0 && u > K.U_TOP - 0.03 && vy < 0.6) { dx = dirx; dy = 0; qx = dx; qy = 0; }
 
     // Redirecionamento assistido: no topo (antes de bater no lábio), sob lábio lançando, e na base.
     if (a > 0) {
-      if (armed === 0 && tLip < 2) {
+      // quem segura o dedo na crista vai até o lábio e bate nele (batida); a curva antes do lábio é para quem só deixou a prancha subir
+      if (armed === 0 && tLip < 2 && !commit) {
         const elev = Math.atan2(Ry > 0 ? Ry : 0, Math.abs(Rx) + 1e-3);
         const need = (elev + Math.asin(clamp(wf / rmS, 0, 1)) * 0.5) / (omAvail > 0.5 ? omAvail : 0.5) + K.RAIL_TAU;
         if (tLip < need) this.rdT = K.REDIRECT_T;
@@ -356,6 +381,19 @@ export class Surfer {
         dx = lerp(dx, dirx, f); dy = lerp(dy, K.BOTTOM_UP, f);
         const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
       }
+    }
+
+    // quem está guiando: o ângulo entre o que o dedo pede e o que a assistência manda fazer (média de alguns segundos)
+    // Um atraso de reação não conta (CTL_GRACE); a espuma empurrando e a onda esperando contam sempre.
+    if (a > 0) {
+      let ov = 0;
+      if (!neutral) { const c = qx * dx + qy * dy; ov = c >= K.CTL_COS0 ? 0 : c <= K.CTL_COS1 ? 1 : (K.CTL_COS0 - c) / (K.CTL_COS0 - K.CTL_COS1); }
+      if (ov > 0.5) this.ovT += dt; else this.ovT = 0;
+      if (this.ovT < K.CTL_GRACE) ov = 0;
+      // a onda esperando: só conta quem ficou para trás por um tempo (o cutback e o roundhouse passam por lá de propósito)
+      if (this.lagNeed > K.CTL_LAG) this.lagT += dt; else if (this.lagNeed < 0.2) this.lagT = 0;
+      if (this.lagT > K.CTL_LAG_T) ov = 1; else if (this.pushT > 0 && ov < K.CTL_PUSH) ov = K.CTL_PUSH;
+      this.ovr += (ov - this.ovr) * this.kOvr;
     }
 
     // ── para onde a prancha precisa apontar (R̂*) para V sair na direção (dx, dy) ──
@@ -402,7 +440,7 @@ export class Surfer {
     // ── o lábio como parede inclinada: se a prancha não vai virar antes da crista, a crista vira por ela ──
     let ax = gx + L * px, ay = gy + L * py;
     let bank = 0;
-    if (vy > 0.5 && armed === 0 && u > 0.6 && speed > 1) {
+    if (vy > 0.5 && armed === 0 && u > (commit && steep ? K.HIT_U : 0.6) && speed > 1) {
       const dist = (K.U_TOP - u) * J;
       const req = vy * vy / (2 * (dist > 0 ? dist : 0) + 0.12);
       if (req > K.LIP_BANK_ON) {
@@ -412,7 +450,11 @@ export class Surfer {
         if (bank > K.LIP_BANK_MAX) bank = K.LIP_BANK_MAX;
         ax += bank * sgn(hx) * vy / hm; ay -= bank * Math.abs(hx) / hm;
         dc += K.LIP_BANK_LOSS * (1 - 0.5 * a) * bank / speed;
-        if (this.bankAng === 0) this.bankVy = vy;
+        if (this.bankAng === 0) {
+          this.bankVy = vy;
+          // a crista começou a virar a prancha: a curva de baixo acabou aqui (a de cima começa a ser medida já)
+          if (commit && this.turn.on && this.turn.dir === sgn(hx)) this._closeTurn();
+        }
         this.bankAng += bank / speed * dt;
       }
     }
@@ -475,13 +517,13 @@ export class Surfer {
       const lip = w.front(col, 1, _q);
       const breaking = col.phi > K.FLOAT_PHI_MIN && col.phi < K.FLOAT_PHI_MAX;
       const roof = col.lipArc > K.LIP_ROOF_ARC;
-      if (breaking && beta < K.FLOAT_BETA && sp1 > K.FLOAT_VMIN && iy > -0.2 && !(roof && col.phi > 0.5)) {
+      if (breaking && beta < this.floatBeta && sp1 > K.FLOAT_VMIN && iy > -0.2 && !(roof && col.phi > 0.5) && this._floatOK()) {
         st.t = t1; P.x = pxn; P.y = lip.y; P.z = lip.z; st.s = pxn; st.u = 1;
         this._closeTurn();
         this._enterFloater(vx1, vy1);
         return;
       }
-      if (!roof && wantsUp && beta >= K.AIR_BETA_MIN && vy1 * lip.ty >= K.AIR_VUP_MIN) {
+      if (!roof && wantsUp && beta >= K.AIR_BETA_MIN && vy1 * lip.ty >= K.AIR_VUP_MIN && this._airOK(ix, im, vx1, sp1, action)) {
         st.t = t1; P.x = pxn; P.y = pyn > lip.y ? pyn : lip.y; P.z = lip.z; st.s = pxn; st.u = 1;
         this._closeTurn();
         this._launch(vx1, vy1, lip, iy, action);
@@ -544,6 +586,39 @@ export class Surfer {
     this._tube(un, a, (!neutral && !this.autoB) || action);
     if (this.kickT >= kickNeed) { this._closeAll(false); this._end('kickout'); return; }
     this._balance(1 - 0.6 * foam);
+  }
+
+  /**
+   * Com assistência, bater no lábio não é decolar. Um dedo só voa quando mostra que quer voar: sobe em diagonal
+   * (o dedo com um bom tanto para a frente, no sentido em que a prancha anda), segurando, com velocidade. Subir
+   * reto e bater vira batida. O segundo dedo (ação segurada ou salto carregado) decola sempre; sem assistência, nada muda.
+   */
+  _airOK(ix, im, vx, spLip, action) {
+    const K = this.K;
+    if (this.assist < K.AIR_GATE_A || action || this.jumpRel < 0.3) return true;
+    if (this.upT < K.AIR_GATE_T || this.jit > K.AIR_GATE_JIT) return false;
+    const diag = im > 0.1 ? ix * sgn(vx) / im : 0;
+    if (diag < K.AIR_DIAG0) return false;
+    const need = K.AIR_GATE_V1 + (K.AIR_GATE_V0 - K.AIR_GATE_V1) * smooth(K.AIR_DIAG0, K.AIR_DIAG1, diag);
+    return spLip >= need * this.hScale * this.vScale;
+  }
+
+  /** Com assistência, só passa por cima da espuma (floater) quem vinha apontando para a crista: a onda não põe ninguém lá em cima. */
+  _floatOK() { return this.assist < this.K.AIR_GATE_A || this.fupT >= this.K.FLOAT_UP_T; }
+
+  /** O giro em curso é do jogador? O dedo pede rotação neste sentido, ou a prancha já aponta para onde o dedo aponta. */
+  _owns(dir, psiV) {
+    if (this.assist <= 0) return true;       // sem assistência não há o que conferir: tudo o que a prancha faz é do jogador
+    if (this.cm < 0.1) return false;
+    const d = wrapPi(Math.atan2(this.cy, this.cx) - psiV), ad = d < 0 ? -d : d;
+    return ad < this.K.OWN_ALIGN || ad > this.K.OWN_FLIP || sgn(d) === dir;
+  }
+
+  /** Giro feito sem o comando do jogador (o lábio ou a assistência virou): vale se o comando chegar logo depois. */
+  _adopt() {
+    const T = this.turn, g = this.ownGrace;
+    const k = 1 - smooth(g, 1.7 * g, this.state.t - T.pendT);
+    T.own += T.pend * k; T.dis += T.pend * (1 - k); T.pend = 0;
   }
 
   /** Topo do arco (vy cruzou de subindo para descendo): batida no lábio e rebote. Devolve true se houve batida. */
@@ -634,7 +709,7 @@ export class Surfer {
       if (ao > 1.0) {
         T.on = true; T.dir = sgn(om); T.ang = 0; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0; T.jit = this.jit;
         T.u0 = T.u1 = T.uMin = T.uMax = u; T.v0 = T.v1 = sp; T.psi0 = T.psi1 = psiV; T.pivot = 0; T.lip = false; T.foam = false; T.t0 = st.t;
-        T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = st.curlDist; T.sigMax = st.sig; T.gSum = 0;
+        T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = st.curlDist; T.sigMax = st.sig; T.gSum = 0; T.own = 0; T.dis = 0; T.pend = 0; T.pendT = st.t;
       }
       return;
     }
@@ -642,6 +717,9 @@ export class Surfer {
     if (sgn(om) === T.dir && ao > 0.6) {
       // girando no sentido da curva: só aqui se mede (o começo da curva seguinte não contamina esta)
       T.quiet = 0; T.ang += om * dt; T.durA = T.dur; T.psi1 = psiV; T.u1 = u; T.v1 = sp;
+      // de quem é este giro: do dedo, ou da assistência / do lábio (que vale se o dedo chegar logo depois)
+      if (this._owns(T.dir, psiV)) { if (T.pend > 0) this._adopt(); T.own += ao * dt; }
+      else { if (T.pend === 0) T.pendT = st.t; T.pend += ao * dt; }
       if (ao > T.peak) T.peak = ao;
       if (sgn(this.omR) === T.dir) {
         const gl = (L < 0 ? -L : L) / G;
@@ -656,7 +734,10 @@ export class Surfer {
       if (st.sig > T.sigMax) T.sigMax = st.sig;
       if (u < T.uMin) T.uMin = u; if (u > T.uMax) T.uMax = u;
       if (foam > 0.4) T.foam = true;
-    } else T.quiet += dt;
+    } else {
+      T.quiet += dt;
+      if (T.pend > 0 && this._owns(T.dir, psiV)) this._adopt();
+    }
     if (lipHit) T.lip = true;
     if (!T.fired && (T.ang > 0.8 || T.ang < -0.8)) {
       T.fired = true;
@@ -670,7 +751,8 @@ export class Surfer {
         rot: T.dir, u, speed: sp, slide: T.slide,
       });
     }
-    if (T.quiet > 0.09) this._closeTurn();
+    // um giro que ainda espera o comando do jogador não fecha antes de a espera acabar
+    if (T.quiet > 0.09 && !(T.pend > 0 && T.quiet < this.K.OWN_HOLD && st.t - T.pendT < 1.7 * this.ownGrace)) this._closeTurn();
   }
 
   _closeTurn() {
@@ -678,7 +760,11 @@ export class Surfer {
     if (!T.on) return;
     T.on = false;
     const ang = T.ang < 0 ? -T.ang : T.ang;
-    if (ang < 50 * DEG) return;
+    // curva pequena não é evento — salvo, com assistência, a virada lá em cima que sai descendo (quem reage devagar deixa
+    // a crista fazer o começo dela: o que se mede é só o fim)
+    if (ang < 50 * DEG && !(ang >= this.turnMin && T.uMax >= this.K.TURN_EASY_U && Math.sin(T.psi1) < this.K.TURN_EASY_OUT)) return;
+    if (T.pend > 0) { if (this._owns(T.dir, T.psi1)) this._adopt(); else { T.dis += T.pend; T.pend = 0; } }
+    const own = T.own + T.dis > 1e-6 ? T.own / (T.own + T.dis) : 1;
     const psi1 = T.psi1, s0 = Math.sin(T.psi0), c0 = Math.cos(T.psi0), s1 = Math.sin(psi1), c1 = Math.cos(psi1);
     const reverse = c0 * c1 < 0 && Math.abs(c0) > 0.3 && Math.abs(c1) > 0.3;
     let kind = 'carve';
@@ -692,17 +778,33 @@ export class Surfer {
       slide: T.slide, slideTime: T.slideT, action: T.durA > 0 ? Math.min(1, T.actT / T.durA) : 0, gAvg: T.durA > 0 ? T.gSum / T.durA : 0,
       u0: T.u0, u1: T.u1, uMin: T.uMin, uMax: T.uMax, speedIn: T.v0, speedOut: T.v1,
       lip: T.lip, foam: T.foam, s: st.s, phi: st.phi, sig: st.sig, sigMax: T.sigMax, curlDist: st.curlDist, curlDist0: T.cd0, curlDistMin: T.cdMin, t0: T.t0,
+      own,
     });
   }
 
-  /** O lábio virou a prancha num pivô (batida): fecha a curva que vinha e abre a de cima já contando o giro do pivô. */
+  /**
+   * O lábio virou a prancha num pivô (batida). Um pivô pequeno (que sozinho não abriria curva) no fim de uma curva que
+   * já girava para esse lado é parte dela: o contato com o lábio fica registrado. Senão fecha a que vinha e abre a de cima.
+   */
   _pivotTurn(psi0, psi1, u, sp) {
+    const T = this.turn, d = wrapPi(psi1 - psi0), ad = d < 0 ? -d : d, st = this.state;
+    // raspar a crista de novo sem virar nada (o dedo ainda não desceu): a curva em curso continua, e continua à espera do comando
+    if (this.assist > 0 && T.on && ad <= 0.02) { this.omV = 0; return; }
+    if (this.assist > 0 && T.on && ad < 0.3 && sgn(T.ang) === sgn(d) && T.dir === sgn(d)) {
+      T.ang += d; T.pivot += d; T.lip = true; T.psi1 = psi1; T.u1 = u; T.v1 = sp; T.quiet = 0; T.durA = T.dur;
+      if (u > T.uMax) T.uMax = u;
+      if (this._owns(T.dir, psi1)) { if (T.pend > 0) this._adopt(); T.own += ad; } else { if (T.pend === 0) T.pendT = st.t; T.pend += ad; }
+      this.omV = 0;
+      return;
+    }
     this._closeTurn();
-    const T = this.turn, d = wrapPi(psi1 - psi0);
     if (d > -0.3 && d < 0.3) return;
     T.on = true; T.dir = sgn(d); T.ang = d; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0; T.jit = this.jit;
-    T.u0 = T.u1 = T.uMin = T.uMax = u; T.v0 = T.v1 = sp; T.psi0 = psi0; T.psi1 = psi1; T.pivot = d; T.lip = true; T.foam = false; T.t0 = this.state.t;
-    T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = this.state.curlDist; T.sigMax = this.state.sig; T.gSum = 0;
+    T.u0 = T.u1 = T.uMin = T.uMax = u; T.v0 = T.v1 = sp; T.psi0 = psi0; T.psi1 = psi1; T.pivot = d; T.lip = true; T.foam = false; T.t0 = st.t;
+    T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = st.curlDist; T.sigMax = st.sig; T.gSum = 0;
+    // o pivô é do jogador se o dedo já pedia a volta; senão fica à espera do comando (ver _adopt)
+    T.own = 0; T.dis = 0; T.pend = 0; T.pendT = st.t;
+    if (this._owns(T.dir, psi1)) T.own = ad; else T.pend = ad;
     this.omV = 0;
   }
 
@@ -1300,6 +1402,7 @@ export class Surfer {
     st.speedGround = Math.hypot(V.x, V.y, V.z + w.c);
     st.speedWater = Math.hypot(vx, vy - wf);
     st.flow = wf; st.lineDir = this.lineDir;
+    st.control = this.assist > 0 ? (1 - smooth(this.K.CTL_OVR0, this.K.CTL_OVR1, this.ovr)) * (1 - smooth(this.K.CTL_FID0, this.K.CTL_FID1, this.fid)) : 1;
     st.hollow = col.hl; st.lam = col.lam; st.foamLine = col.foamLine; st.feather = col.feather; st.lipArc = col.lipArc;
   }
 
@@ -1357,6 +1460,7 @@ export class Surfer {
       //  — no tubo ela não espera (tubo se faz por conta própria); espera quem a espuma está empurrando
       if (eA > 0 && !over) {
         const need = this.pushT > 0 ? 1 : st.covered ? 0 : 1 - smooth(-K.ELASTIC_D, 1, st.curlDist);
+        this.lagNeed = this.pushT > 0 || st.phase !== 'face' ? 0 : need;
         if (need > 0) { this.lag += K.ELASTIC * eA * need * DT; st.waveLag = this.lag; if (this.el) this.el.lag = this.lag; }
       }
       if (this.assist >= K.ASSIST_EXIT) {
