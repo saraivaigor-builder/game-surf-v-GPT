@@ -19,7 +19,8 @@ export function adaptView(view, { hours } = {}) {
       view.setBeach(beach, { ...cond, hora });
     },
     setRide(ride) { view.setRide(ride); },
-    setCamera(mode) { view.setCamera(mode); },
+    /** `opts` vai inteiro para o render: `{ intro: segundos }` pede o plano de abertura (só em 'jogo'). */
+    setCamera(mode, opts) { view.setCamera(mode, opts); },
     nextReplayCamera() { return typeof view.nextReplayCamera === 'function' ? view.nextReplayCamera() : null; },
     setOptions(o) {
       if (typeof view.setOptions === 'function') { view.setOptions({ ...o, quality: QUALITY[o.quality] || 'auto' }); return; }
@@ -27,7 +28,12 @@ export function adaptView(view, { hours } = {}) {
       if (o.shake != null && view.rig) view.rig.shakeScale = o.shake ? 1 : 0;
     },
     setSurfer(s) { view.setSurfer(s); },
-    update(dt) { view.update(dt); },
+    /**
+     * @param {number} dt tempo de jogo do quadro (com câmera lenta e corte de buracos): anima a cena
+     * @param {number} [dtGov] tempo REAL do quadro, sem corte nem câmera lenta: é o que o governador de
+     *   qualidade deve medir. Na pausa o jogo manda 0 nos dois (e para de chamar depois de um quadro).
+     */
+    update(dt, dtGov = dt) { view.update(dt, dtGov); },
     onEvent(ev) { view.onEvent(ev); },
     resize() { view.resize(); },
     stats() { return view.stats(); },
@@ -58,7 +64,8 @@ export function adaptAudio(a, regionOf) {
     frame(state, dt) { a.frame(state, dt); },
     onEvent(ev) { a.onEvent(ev); },
     ui(name) { if (has('ui')) a.ui(name); else a.onEvent({ type: `ui:${name}` }); },
-    suspend() { a.suspend(); },
-    resume() { a.resume(); },
+    /** `reason` separa quem pediu o silêncio ('app' = segundo plano, 'pausa' = pausa parada): só volta quando todos liberam. */
+    suspend(reason = 'app') { a.suspend(reason); },
+    resume(reason = 'app') { a.resume(reason); },
   };
 }

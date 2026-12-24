@@ -56,6 +56,19 @@ export function boot(o) {
 
   game = new Game({ view, audio, input, ui, profile, makeBot });
   game.bots = simBot;               // robôs da simulação, para a demonstração e os testes (game.autopilot)
+  // Rede de segurança do ciclo de vida (QA-14): se chega um 'pagehide' ou 'freeze' sem o par de volta e a página
+  // continua visível, o jogo ficaria congelado para sempre, sem menu e sem resposta. Um gesto do jogador com a
+  // página visível prova que ela está na frente: avisa quem escuta o ciclo de vida (controles e áudio) pelo
+  // evento que eles já tratam como "voltei". Volta como qualquer volta do segundo plano: contagem, sem menu.
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const wake = () => {
+      if (!game.loop.frozen || document.visibilityState === 'hidden') return;
+      window.dispatchEvent(new Event('pageshow'));
+    };
+    for (const type of ['pointerdown', 'touchstart', 'keydown']) window.addEventListener(type, wake, { capture: true, passive: true });
+  }
+  // Pausado, o jogo não redesenha: se o navegador devolver o contexto gráfico com ele parado, pede um quadro.
+  if (o.canvas && o.canvas.addEventListener) o.canvas.addEventListener('webglcontextrestored', () => game.redraw());
 
   // Surfista definitivo: entra quando os modelos terminarem de carregar; até lá, o provisório do render.
   if (o.createSurfer) {
@@ -64,6 +77,7 @@ export function boot(o) {
       raw.setSurfer(rig);
       game.surferRig = rig;
       if (game.run) game._setRide(game.run.ride, raw.rig ? raw.rig.mode : 'menu');
+      game.redraw();
     }).catch((err) => { console.warn('[maré alta] surfista 3D indisponível, usando o provisório', err); });
   }
 

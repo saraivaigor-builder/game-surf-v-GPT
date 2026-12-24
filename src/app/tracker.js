@@ -3,11 +3,14 @@
 
 const KMH = 3.6;
 
+// `time`: a onda chegou ao teto de 30 s com o surfista em pé (física, RIDE_MAX). É o melhor fim que existe.
 const END_TEXT = {
   kickout: 'Saiu por cima, no controle', closed: 'A onda fechou', behind: 'A espuma te deixou para trás',
-  shoulder: 'Saiu pelo ombro', beach: 'Foi até a areia', flat: 'Ficou sem onda', wipeout: 'Caiu', time: 'Onda completa',
+  shoulder: 'Saiu pelo ombro', beach: 'Foi até a areia', flat: 'Ficou sem onda', wipeout: 'Caiu', time: 'Onda completa: surfou até o fim',
   foam: 'A espuma te alcançou',
 };
+/** Texto do fim da onda para o motivo dado pela simulação (`end.reason`). */
+export function endText(reason) { return END_TEXT[reason] || 'Onda completa'; }
 
 export const NOTA_LABELS = [[8, 'Excelente'], [6.5, 'Muito bom'], [5, 'Bom'], [2, 'Regular'], [0, 'Fraco']];
 export function notaLabel(n) { for (const [min, label] of NOTA_LABELS) if (n >= min) return label; return 'Fraco'; }
@@ -88,7 +91,8 @@ export class WaveTracker {
       maxSpeed: Math.round(this.maxSpeed * KMH), airMax: Math.round(this.airMax * 10) / 10, maxSpin: Math.round(this.maxSpin),
       duration: Math.round(this.duration * 10) / 10,
       wipeout: this.wipeout,
-      endReason: this.wipeout ? wipeoutText(this.wipeout) : END_TEXT[this.endReason] || 'Onda completa',
+      endReason: this.wipeout ? wipeoutText(this.wipeout) : endText(this.endReason),
+      endCode: this.wipeout ? 'wipeout' : this.endReason || null,
       bestMomentT: this.bestMoment.t,
       newRecord: false,
       ...extra,

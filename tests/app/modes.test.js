@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Heat, RIVALS, bestTwo, newChampionship, champHeat, advanceChampionship, champView, dailyChallenge, submitDaily, dailyView, goalValue, CIRCUIT, ROUNDS } from '../../src/app/modes.js';
+import {
+  Heat, RIVALS, bestTwo, newChampionship, champHeat, advanceChampionship, champView, dailyChallenge, submitDaily, dailyView, goalValue, CIRCUIT, ROUNDS,
+  sanitizeChampionship, sanitizeDaily, newDaily, dayText, isDayKey,
+} from '../../src/app/modes.js';
 import { BEACHES, BEACH_BY_ID, waveParams, defaultConditions, conditionsOfTheDay } from '../../src/data/beaches.js';
 import { makeWaveSpec, Wave } from '../../src/sim/wave.js';
 
@@ -124,21 +127,168 @@ test('Arpoador segue o roteiro: parede limpa, miolo cheio, final rápido e cavad
   assert.deepEqual(w.spec.sections.slice(0, 5).map((s) => s.kind), ['parede', 'parede', 'cheia', 'corrida', 'tubo']);
 });
 
-test('treinador da primeira onda: as dicas avançam em sequência e só com o que acontece depois de cada uma', async () => {
-  const { FIRST_WAVE } = await import('../../src/app/lessons.js');
-  const run = FIRST_WAVE.start();
-  const st = (u) => ({ t: 0, phase: 'face', u, vel: { x: 5 }, inFoam: false, crouch: 0, speed: 6, tubeDepth: 0 });
-  // começa embaixo: ficar na base não cumpre a primeira dica (subir)
-  for (let i = 0; i < 120; i++) run.sample(st(0.1), 1 / 120);
-  assert.equal(run.hintIndex(), 0);
-  for (let i = 0; i < 30; i++) run.sample(st(0.9), 1 / 120);          // subiu
-  assert.equal(run.hintIndex(), 1);
-  // a base de antes não conta para a segunda dica: precisa descer de novo
-  for (let i = 0; i < 10; i++) run.sample(st(0.9), 1 / 120);
-  assert.equal(run.hintIndex(), 1);
-  for (let i = 0; i < 40; i++) run.sample(st(0.1), 1 / 120);          // desceu
-  assert.equal(run.hintIndex(), 2);
-  run.onEvent({ type: 'trick', id: 'batida', family: 'batida' });
-  assert.equal(run.complete, true);
-  assert.equal(run.hint(), null);
+// O treinador da primeira onda e as lições estão em tests/app/lessons.test.js.
+
+// ───────────── bateria: o app manda o dado pronto (QA-11, QA-12) ─────────────
+
+/** Bateria de um rival em que o jogador está atrás depois de `mine` e o rival fez o que o sorteio deu. */
+const heatWith = (seed, mine, o = {}) => { const h = new Heat({ title: 't', beachId: 'itauna', rivals: RIVALS.slice(0, o.rivals || 1), advance: o.advance || 1, seed }); for (const n of mine) h.submit(n); return h; };
+
+test('QA-11: quem está atrás nunca recebe "na frente": need só é nulo dentro da zona de classificação', () => {
+  let behind = 0, over10 = 0, ahead = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    for (const mine of [[0.1], [0.1, 0.2], [0.1, 0.2, 0.1, 0.3], [9.5, 9.8], [0, 0, 0, 0, 0], [9.9, 9.9, 9.9, 9.9, 9.9]]) {
+      const h = heatWith(seed, mine);
+      const v = h.view(), rows = h.standings(), me = rows.find((r) => r.me);
+      assert.equal(v.ahead, me.pos === 1, `seed ${seed}`);
+      assert.equal(v.need == null, v.ahead, `seed ${seed} ${mine}: need ${v.need} na posição ${me.pos}`);
+      assert.equal(h.need(), v.need);
+      if (!v.ahead) {
+        behind++;
+        assert.ok(v.need > 0 && v.missing > 0);
+        assert.doesNotMatch(v.statusText, /na frente|venceu|avançou/i, `seed ${seed}: "${v.statusText}"`);
+        assert.notEqual(v.hudLabel, 'Na frente');
+        if (v.need > 10) { over10++; assert.doesNotMatch(v.statusText, /^Precisa de/, 'nota impossível não é pedida como se fosse possível'); }
+        if (v.finished) { assert.equal(v.canTurn, false); assert.match(v.statusText, /terminou em 2º lugar\. Faltaram \d+,\d\d\./); assert.equal(v.advanced, false); }
+      } else {
+        ahead++;
+        assert.equal(v.canTurn, true); assert.equal(v.missing, 0);
+        assert.match(v.statusText, v.finished ? /venceu a bateria/ : /na frente/);
+      }
+    }
+  }
+  assert.ok(behind > 300 && over10 > 50 && ahead > 300, `atrás ${behind}, acima de 10: ${over10}, na frente ${ahead}`);
+});
+
+test('QA-12: a linha de ondas restantes nunca diz "Faltam 0 ondas"', () => {
+  const h = heatWith(7, []);
+  const texts = [];
+  for (let i = 0; i < 5; i++) { texts.push(h.view().wavesText); h.submit(5); }
+  texts.push(h.view().wavesText);
+  assert.deepEqual(texts, ['Faltam 5 ondas.', 'Faltam 4 ondas.', 'Faltam 3 ondas.', 'Faltam 2 ondas.', 'Falta 1 onda.', 'Bateria encerrada.']);
+  assert.equal(heatWith(7, []).view().statusText, 'Valem as duas melhores ondas.');
+  assert.equal(heatWith(7, []).view().hudLabel, 'Valem');
+});
+
+test('bateria: cada situação tem um texto e um rótulo de HUD coerentes com o placar', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 300; seed++) {
+    for (const mine of [[0.1], [4], [0.1, 0.1, 0.1, 0.1], [3, 3, 3], [8, 8]]) {
+      const h = heatWith(seed, mine), v = h.view();
+      seen.add(v.hudLabel);
+      const rival = h.standings().find((r) => !r.me).total;
+      switch (v.hudLabel) {
+        case 'Na frente': assert.ok(v.me.total >= rival); assert.equal(v.hudValue, ''); break;
+        case 'Precisa de':
+          assert.ok(v.need <= 10); assert.match(v.statusText, /^Precisa de \d,\d\d para virar\.$/);
+          assert.equal(v.hudValue, v.statusText.match(/\d,\d\d/)[0]);
+          assert.ok(bestTwo([...h.me.waves, v.need]).total > rival, 'a nota pedida vira');
+          break;
+        case 'Duas somando':
+          assert.ok(v.need > 10 && v.wavesLeft >= 2 && v.needSum <= 20 && v.needSum > rival);
+          assert.match(v.statusText, /Uma onda não basta: você precisa de duas somando \d+,\d\d\./);
+          break;
+        case 'Sem virada':
+          assert.ok(v.need > 10 && v.canTurn === false && (v.wavesLeft < 2 || rival + 0.01 > 20));
+          assert.equal(v.statusText, 'Não dá mais para virar esta bateria.');
+          break;
+        default: assert.fail(`rótulo inesperado: ${v.hudLabel}`);
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['Duas somando', 'Na frente', 'Precisa de', 'Sem virada']);
+});
+
+test('bateria de quatro (primeira fase): segundo lugar está "Classificando", terceiro está atrás', () => {
+  let zone = 0, out = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const h = heatWith(seed, [6, 6.5], { rivals: 3, advance: 2 }), v = h.view();
+    if (v.placing === 2) { zone++; assert.equal(v.ahead, true); assert.equal(v.need, null); assert.equal(v.hudLabel, 'Classificando'); assert.match(v.statusText, /2º lugar, na zona de classificação/); }
+    if (v.placing >= 3) { out++; assert.equal(v.ahead, false); assert.ok(v.need > 0); assert.notEqual(v.hudLabel, 'Classificando'); }
+    if (v.placing === 1) assert.equal(v.hudLabel, 'Na frente');
+  }
+  assert.ok(zone > 20 && out > 20, `zona ${zone}, fora ${out}`);
+});
+
+test('bateria retomada: as mesmas notas refazem o mesmo placar (rivais incluídos)', () => {
+  const a = heatWith(99, [4.5, 0, 7.25]);
+  const b = new Heat({ title: 't', beachId: 'itauna', rivals: RIVALS.slice(0, 1), seed: 99 }).restore([4.5, 0, 7.25]);
+  assert.deepEqual(b.view(), a.view());
+  assert.equal(b.nextWaveSeed, a.nextWaveSeed, 'a próxima onda é a mesma que seria sem interrupção');
+  assert.equal(new Heat({ title: 't', beachId: 'itauna', rivals: RIVALS.slice(0, 1), seed: 99 }).restore(null).me.waves.length, 0);
+});
+
+// ───────────── campeonato e desafio vindos do armazenamento ─────────────
+
+test('campeonato salvo fora do formato: vira um estado válido ou uma temporada nova, sem lançar', () => {
+  for (const junk of [undefined, null, 5, 'x', [], {}, { season: 'um' }, { season: NaN }]) assert.equal(sanitizeChampionship(junk), null, JSON.stringify(junk));
+  const c = sanitizeChampionship({ season: 2, stage: 99, round: -4, results: 'x', difficulty: 'deus', heat: { waves: [3, 'x', 55, -2, 1, 1, 1, 1], open: 1, surfed: 99 }, surfed: -3, xpEarned: 1e12 }, 'avancado');
+  assert.deepEqual([c.season, c.stage, c.round, c.difficulty, c.done], [2, CIRCUIT.length - 1, 0, 'avancado', false]);
+  assert.deepEqual(c.results, []);
+  assert.deepEqual(c.heat, { waves: [3, 10, 0, 1, 1], open: false, surfed: 5 });
+  assert.equal(c.surfed, 0);
+  assert.ok(c.xpEarned <= 1e7);
+  // o estado reparado funciona de verdade
+  const h = champHeat(c, 'Eu').restore(c.heat.waves);
+  assert.ok(h.finished);
+  assert.ok(champView(c, 'Eu').ranking.length > 1);
+  // resultados: só etapas que existem, uma vez cada, com colocação que existe
+  const d = sanitizeChampionship({ season: 1, stage: 2, round: 1, results: [{ stage: 0, placing: 1 }, { stage: 0, placing: 9 }, { stage: 77, placing: 1 }, { stage: 1, placing: 4 }, null, { stage: 1, placing: 9, points: 'x' }] });
+  assert.deepEqual(d.results, [{ stage: 0, placing: 1, points: 10000 }, { stage: 1, placing: 9, points: 3320 }]);
+  // um campeonato bom passa intacto
+  const good = newChampionship(3, 'iniciante'); good.stage = 2; good.round = 1; good.results.push({ stage: 0, placing: 1, points: 10000 }, { stage: 1, placing: 5, points: 4745 }); good.heat = { waves: [5.5, 6], open: true, surfed: 2 }; good.surfed = 4; good.xpEarned = 900;
+  assert.deepEqual(sanitizeChampionship(JSON.parse(JSON.stringify(good))), good);
+});
+
+test('desafio salvo fora do formato: sempre um estado válido', () => {
+  for (const junk of [undefined, null, 5, 'x', [], {}]) assert.deepEqual(sanitizeDaily(junk), newDaily());
+  const d = sanitizeDaily({ streak: 'muitos', last: '31/12/2026', best: { '2026-12-01': { value: 'x', done: 1 }, lixo: { value: 3, done: true }, '2026-12-02': { value: 7.5, done: true }, '2026-12-03': null } });
+  assert.deepEqual(d, { streak: 0, last: null, best: { '2026-12-01': { value: 0, done: false }, '2026-12-02': { value: 7.5, done: true } } });
+  assert.equal(sanitizeDaily({ streak: 4, last: '2026-12-02', best: {} }).streak, 4);
+  assert.equal(dayText('lixo'), ''); assert.equal(dayText(undefined), ''); assert.equal(dayText('2026-01-31'), '31 de janeiro');
+  assert.equal(isDayKey('2026-01-31'), true); assert.equal(isDayKey(20260131), false);
+});
+
+// ───────────── desafio do dia: o bônus sai uma vez por dia e só anda para a frente (QA-36, QA-37) ─────────────
+
+const WIN = { points: 1e6, nota: 10, tubeClean: 99, bestCombo: { count: 99 }, maxSpin: 720, maxSpeed: 99 };
+
+test('QA-36: cumprir o desafio paga uma vez por dia; repetir ou melhorar a marca no mesmo dia não paga de novo', () => {
+  const st = newDaily(), c = dailyChallenge('2027-03-10');
+  assert.equal(dailyView(st, c).bonusAvailable, true);
+  assert.deepEqual(submitDaily(st, c, { points: 0 }), { done: false, improved: false, firstTime: false });
+  const first = submitDaily(st, c, WIN);
+  assert.deepEqual([first.done, first.firstTime], [true, true]);
+  let paid = 0;
+  for (let i = 0; i < 20; i++) if (submitDaily(st, c, { ...WIN, points: 1e6 + i * 1000, maxSpeed: 99 + i }).firstTime) paid++;
+  assert.equal(paid, 0, 'vinte ondas boas no mesmo dia: nenhum bônus a mais');
+  assert.equal(st.streak, 1);
+  assert.equal(dailyView(st, c).bonusAvailable, false);
+  assert.equal(dailyView(st, c).done, true);
+  // mesmo que a marca do dia suma do save (limpeza, edição), o dia já pago não paga de novo
+  delete st.best[c.key];
+  assert.equal(submitDaily(st, c, WIN).firstTime, false);
+  assert.equal(st.streak, 1);
+});
+
+test('QA-37: voltar o relógio do aparelho não paga bônus nem mexe na sequência', () => {
+  const st = newDaily();
+  const d10 = dailyChallenge('2027-03-10'), d11 = dailyChallenge('2027-03-11'), d09 = dailyChallenge('2027-03-09'), d12 = dailyChallenge('2027-03-12');
+  assert.equal(submitDaily(st, d10, WIN).firstTime, true);
+  assert.equal(submitDaily(st, d11, WIN).firstTime, true);
+  assert.equal(st.streak, 2);
+  // relógio volta dois dias: o desafio do dia 9 nunca foi cumprido, mas não vale
+  const back = submitDaily(st, d09, WIN);
+  assert.deepEqual([back.done, back.firstTime], [true, false]);
+  assert.equal(st.streak, 2); assert.equal(st.last, '2027-03-11');
+  const v = dailyView(st, d09);
+  assert.equal(v.bonusAvailable, false);
+  assert.match(v.note, /data do aparelho/);
+  // volta para o dia 10 (já pago): nada
+  assert.equal(submitDaily(st, d10, WIN).firstTime, false);
+  // o dia seguinte de verdade continua valendo, e a sequência segue
+  assert.equal(dailyView(st, d12).note, null);
+  assert.equal(dailyView(st, d12).bonusAvailable, true);
+  assert.equal(submitDaily(st, d12, WIN).firstTime, true);
+  assert.equal(st.streak, 3);
 });

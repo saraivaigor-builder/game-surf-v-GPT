@@ -100,6 +100,31 @@ async function run(view) {
   await page.waitForFunction(() => !window.__game.debug().counting, null, { timeout: 8000 });
   ok('segundo plano: congela sem menu, volta com contagem');
 
+  // 3b) Congelamento órfão (QA-14): chega 'pagehide' e nunca chega 'pageshow', com a página visível.
+  //     O primeiro toque devolve o jogo, com contagem e sem menu; depois disso o segundo plano de verdade ainda congela.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })));
+  await page.waitForTimeout(300);
+  d = await dbg();
+  assert.equal(d.frozen, true, 'pagehide congela'); assert.equal(d.state, 'surf');
+  const tOrphan = d.run.t;
+  await touch('touchStart', [[W * 0.35, H * 0.6]]); await page.waitForTimeout(40); await touch('touchEnd', []);
+  await page.waitForTimeout(200);
+  d = await dbg();
+  assert.equal(d.frozen, false, 'um toque com a página visível descongela'); assert.equal(d.state, 'surf'); assert.equal(d.pauses, 0, 'sem pausa');
+  assert.equal(d.counting, true, 'volta com contagem'); assert.ok(d.run.t - tOrphan < 0.2, 'a onda esperou');
+  await page.waitForFunction(() => !window.__game.debug().counting, null, { timeout: 8000 });
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(300);
+  d = await dbg();
+  assert.equal(d.frozen, true, 'depois do congelamento órfão, o segundo plano de verdade ainda congela');
+  await touch('touchStart', [[W * 0.35, H * 0.6]]); await page.waitForTimeout(40); await touch('touchEnd', []);
+  await page.waitForTimeout(150);
+  assert.equal((await dbg()).frozen, true, 'com a página oculta, toque não descongela');
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction(() => { const x = window.__game.debug(); return !x.frozen && !x.counting; }, null, { timeout: 8000 });
+  assert.equal((await dbg()).pauses, 0);
+  ok('pagehide sem pageshow: um toque devolve o jogo com contagem, sem menu');
+
   // 4) Pausa só por intenção: toque que começa e termina no botão.
   await page.tap(PAUSE);
   await page.waitForFunction(() => window.__game.state === 'pausa');

@@ -81,6 +81,9 @@ export class Heat {
     }
   }
 
+  /** Refaz a bateria a partir das notas já dadas ao jogador (os rivais repetem as mesmas ondas: mesma semente). */
+  restore(notas) { for (const n of notas || []) this.submit(n); return this; }
+
   /** Classificação atual (jogador marcado com me: true). */
   standings() {
     const rows = [{ ...this.me, me: true }, ...this.rivals].map((r) => ({ name: r.name, me: !!r.me, waves: r.waves, ...bestTwo(r.waves) }));
@@ -89,29 +92,80 @@ export class Heat {
     return rows;
   }
 
-  /** Nota mínima na próxima onda para entrar na zona de classificação, ou null se já está nela. */
-  need() {
-    if (this.finished) return null;
+  /**
+   * Nota mínima na próxima onda para entrar na zona de classificação.
+   * Null SÓ quando o jogador já está na zona. Atrás no placar o número vem sempre, mesmo acima de 10
+   * (uma onda não basta) e mesmo com a bateria encerrada (é o quanto faltou): quem lê `need == null`
+   * como "você está na frente" nunca diz isso a quem está perdendo. O texto pronto está em `status()`.
+   */
+  need() { return this.status().need; }
+
+  /**
+   * Situação do jogador na bateria, em dados e em texto pronto para a interface.
+   * @returns {{ahead:boolean, need:number|null, needSum:number|null, canTurn:boolean, missing:number,
+   *   text:string, wavesText:string, hudLabel:string, hudValue:string}}
+   */
+  status() {
     const rows = this.standings();
     const mine = rows.find((r) => r.me);
-    if (mine.pos <= this.advance) return null;
-    const target = rows.filter((r) => !r.me)[this.advance - 1].total;
-    // A onda nova soma com a melhor nota atual (seja ela a maior ou a segunda do par).
-    const n = Math.round((target - mine.best[0] + 0.01) * 100) / 100;
-    return n > 10 ? null : Math.max(0.01, n);
+    const left = this.wavesLeft, fin = this.finished;
+    const ahead = mine.pos <= this.advance;
+    const out = { ahead, need: null, needSum: null, canTurn: ahead, missing: 0, text: '', wavesText: '', hudLabel: 'Na frente', hudValue: '' };
+    out.wavesText = fin ? 'Bateria encerrada.' : left === 1 ? 'Falta 1 onda.' : `Faltam ${left} ondas.`;
+    if (!ahead) {
+      // total a bater: o do último rival dentro da zona, mais um centésimo
+      const target = Math.round((rows.filter((r) => !r.me)[this.advance - 1].total + 0.01) * 100) / 100;
+      // A onda nova soma com a melhor nota atual (seja ela a maior ou a segunda do par).
+      const n = Math.max(0.01, Math.round((target - mine.best[0]) * 100) / 100);
+      out.need = n; out.missing = Math.round((target - mine.total) * 100) / 100;
+      if (fin) out.canTurn = false;
+      else if (n <= 10) out.canTurn = true;
+      else if (left >= 2 && target <= 20) { out.canTurn = true; out.needSum = target; }
+      else out.canTurn = false;
+    }
+    // Rótulos do HUD (a interface escolhe a cor por eles): 'Na frente' (lidera), 'Classificando' (na zona,
+    // sem liderar), 'Valem', 'Precisa de', 'Duas somando', 'Sem virada', 'Atrás'.
+    if (ahead && mine.pos > 1) out.hudLabel = 'Classificando';
+    if (fin) {
+      out.hudLabel = ahead ? out.hudLabel : 'Atrás'; out.hudValue = '';
+      if (ahead) out.text = this.rivals.length === 1 || mine.pos === 1 ? 'Você venceu a bateria.' : `Você avançou em ${mine.pos}º lugar.`;
+      else out.text = `Você terminou em ${mine.pos}º lugar. Faltaram ${fmtNota(out.missing)}.`;
+    } else if (this.me.waves.length === 0) {
+      out.text = 'Valem as duas melhores ondas.';
+      out.hudLabel = 'Valem'; out.hudValue = '2 ondas';
+    } else if (ahead) {
+      out.text = mine.pos === 1 ? 'Você está na frente.' : `Você está em ${mine.pos}º lugar, na zona de classificação.`;
+    } else if (out.needSum != null) {
+      out.text = `Uma onda não basta: você precisa de duas somando ${fmtNota(out.needSum)}.`;
+      out.hudLabel = 'Duas somando'; out.hudValue = fmtNota(out.needSum);
+    } else if (out.canTurn) {
+      out.text = `Precisa de ${fmtNota(out.need)} para virar.`;
+      out.hudLabel = 'Precisa de'; out.hudValue = fmtNota(out.need);
+    } else {
+      out.text = 'Não dá mais para virar esta bateria.';
+      out.hudLabel = 'Sem virada'; out.hudValue = '';
+    }
+    return out;
   }
 
   view() {
     const rows = this.standings();
     const mine = rows.find((r) => r.me);
+    const st = this.status();
     return {
       title: this.title, wavesLeft: this.wavesLeft, wavesTotal: this.wavesTotal,
       me: { name: mine.name, waves: mine.waves, best: mine.best, total: mine.total, pos: mine.pos },
       rivals: rows.filter((r) => !r.me).map((r) => ({ name: r.name, waves: r.waves, best: r.best, total: r.total, pos: r.pos })),
-      need: this.need(), finished: this.finished, placing: mine.pos, advanced: this.finished ? mine.pos <= this.advance : null,
+      need: st.need, finished: this.finished, placing: mine.pos, advanced: this.finished ? mine.pos <= this.advance : null,
+      // Situação pronta para desenhar (a interface não precisa deduzir nada de `need`):
+      ahead: st.ahead, canTurn: st.canTurn, needSum: st.needSum, missing: st.missing,
+      statusText: st.text, wavesText: st.wavesText, hudLabel: st.hudLabel, hudValue: st.hudValue,
     };
   }
 }
+
+/** Nota com duas casas e vírgula, como na transmissão. */
+export function fmtNota(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
 
 // ───────────────────────────── Circuito Brasileiro ─────────────────────────────
 
@@ -132,8 +186,43 @@ export const ROUNDS = [
 export const PLACE_POINTS = { 1: 10000, 2: 7800, 3: 6085, 5: 4745, 9: 3320, 13: 1900 };
 const BOOST = { iniciante: -1.6, intermediario: -0.7, avancado: 0, profissional: 0.5 };
 
+/**
+ * Estado salvo de uma temporada. `heat` guarda a bateria em andamento ({ waves: notas já dadas,
+ * open: há uma onda na água, surfed: ondas realmente surfadas }): fechar o jogo no meio da bateria
+ * não devolve a onda. `surfed` conta as ondas realmente surfadas na etapa (o XP da etapa depende disso).
+ * `xpEarned` soma o XP ganho na temporada (ondas, baterias e etapas).
+ */
 export function newChampionship(season, difficulty) {
-  return { season, difficulty, stage: 0, round: 0, results: [], done: false };
+  return { season, difficulty, stage: 0, round: 0, results: [], done: false, surfed: 0, heat: null, xpEarned: 0 };
+}
+
+const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const intIn = (v, lo, hi, fb) => (Number.isFinite(v) ? clamp(Math.trunc(v), lo, hi) : fb);
+
+/**
+ * Campeonato vindo do armazenamento: devolve um estado válido ou null (começa uma temporada nova).
+ * Nunca lança, qualquer que seja o valor salvo.
+ */
+export function sanitizeChampionship(c, difficulty = 'intermediario') {
+  if (!isPlain(c) || !Number.isFinite(c.season)) return null;
+  const out = newChampionship(intIn(c.season, 1, 9999, 1), BOOST[c.difficulty] != null ? c.difficulty : difficulty);
+  out.done = c.done === true;
+  out.stage = intIn(c.stage, 0, CIRCUIT.length - 1, 0);
+  out.round = out.done ? 0 : intIn(c.round, 0, ROUNDS.length - 1, 0);
+  const seen = new Set();
+  for (const r of Array.isArray(c.results) ? c.results : []) {
+    if (!isPlain(r) || !Number.isInteger(r.stage) || r.stage < 0 || r.stage >= CIRCUIT.length || seen.has(r.stage)) continue;
+    if (PLACE_POINTS[r.placing] == null) continue;
+    seen.add(r.stage);
+    out.results.push({ stage: r.stage, placing: r.placing, points: PLACE_POINTS[r.placing] });
+  }
+  out.surfed = intIn(c.surfed, 0, 999, 0);
+  out.xpEarned = intIn(c.xpEarned, 0, 1e7, 0);
+  if (isPlain(c.heat) && Array.isArray(c.heat.waves) && !out.done) {
+    const waves = c.heat.waves.filter((n) => Number.isFinite(n)).slice(0, 5).map((n) => Math.round(clamp(n, 0, 10) * 100) / 100);
+    out.heat = { waves, open: c.heat.open === true, surfed: intIn(c.heat.surfed, 0, waves.length, 0) };
+  }
+  return out;
 }
 
 /** Rivais de uma fase: quanto mais longe no evento, mais fortes. */
@@ -158,14 +247,15 @@ export function champHeat(champ, playerName) {
   });
 }
 
-/** Aplica o resultado de uma bateria ao campeonato. Devolve { stageDone, placing, champion }. */
+/** Aplica o resultado de uma bateria ao campeonato. Devolve { stageDone, placing, seasonDone, surfed } (surfed: ondas surfadas na etapa). */
 export function advanceChampionship(champ, heatView) {
   const round = ROUNDS[champ.round];
   const out = { stageDone: false, placing: null, seasonDone: false };
   if (heatView.advanced && champ.round < ROUNDS.length - 1) { champ.round++; return out; }
   const placing = heatView.advanced ? 1 : round.placeIfOut;
   champ.results.push({ stage: champ.stage, placing, points: PLACE_POINTS[placing] });
-  out.stageDone = true; out.placing = placing;
+  out.stageDone = true; out.placing = placing; out.surfed = champ.surfed || 0;
+  champ.surfed = 0;
   champ.stage++; champ.round = 0;
   if (champ.stage >= CIRCUIT.length) { champ.done = true; champ.stage = CIRCUIT.length - 1; out.seasonDone = true; }
   return out;
@@ -199,6 +289,7 @@ export function champView(champ, playerName) {
     }),
     ranking, nextRound: champ.done ? null : ROUNDS[champ.round].name,
     myPos: ranking.find((r) => r.me).pos,
+    xpEarned: champ.xpEarned || 0,                // XP que a temporada rendeu até aqui
   };
 }
 
@@ -211,7 +302,14 @@ export function dayKey(date = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
-export function dayText(key) { const [, m, d] = key.split('-').map(Number); return `${d} de ${MONTHS[m - 1]}`; }
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+export const isDayKey = (k) => typeof k === 'string' && DAY_RE.test(k);
+/** '2026-01-31' → '31 de janeiro'. Chave fora do formato vira texto vazio (nunca "undefined de NaN"). */
+export function dayText(key) {
+  if (!isDayKey(key)) return '';
+  const [, m, d] = key.split('-').map(Number);
+  return MONTHS[m - 1] && d >= 1 && d <= 31 ? `${d} de ${MONTHS[m - 1]}` : '';
+}
 
 /** Metas possíveis. `test(w)` recebe o resultado da onda; `value(w)` é o número mostrado como melhor marca. */
 const GOALS = {
@@ -255,22 +353,50 @@ export function dailyChallenge(key = dayKey()) {
   return { key, dateText: dayText(key), beachId: beach.id, conditions, seed: hashSeed(`onda-do-dia|${key}`), goal, rules: goal.kind === 'nota' ? 'competitivo' : 'arcade' };
 }
 
-/** Atualiza o estado salvo do desafio com uma tentativa. Devolve { done, improved }. */
+/** Estado salvo do desafio do dia, novo. `last` é o último dia cumprido (o bônus só anda para a frente). */
+export function newDaily() { return { streak: 0, last: null, best: {} }; }
+
+/** Estado do desafio vindo do armazenamento: sempre devolve um estado válido. Nunca lança. */
+export function sanitizeDaily(d) {
+  const out = newDaily();
+  if (!isPlain(d)) return out;
+  out.streak = intIn(d.streak, 0, 99999, 0);
+  out.last = isDayKey(d.last) ? d.last : null;
+  if (isPlain(d.best)) {
+    for (const k of Object.keys(d.best).filter(isDayKey).sort().slice(-14)) {
+      const e = d.best[k];
+      if (isPlain(e)) out.best[k] = { value: Number.isFinite(e.value) && e.value > 0 ? e.value : 0, done: e.done === true };
+    }
+  }
+  if (!out.last) out.streak = 0;
+  return out;
+}
+
+/**
+ * Atualiza o estado salvo do desafio com uma tentativa. Devolve { done, improved, firstTime }.
+ * `firstTime` (é ele que paga o bônus) só é verdadeiro UMA vez por dia, na tentativa que cumpre a meta,
+ * e só se o dia vem depois do último dia cumprido: melhorar a marca não paga de novo, e voltar o relógio
+ * do aparelho para um dia que já passou não paga nem mexe na sequência.
+ */
 export function submitDaily(state, challenge, w) {
   const v = goalValue(challenge.goal, w);
   const entry = state.best[challenge.key] || (state.best[challenge.key] = { value: 0, done: false });
   const improved = v > entry.value;
   if (improved) entry.value = v;
   const done = v >= challenge.goal.target;
+  let firstTime = false;
   if (done && !entry.done) {
     entry.done = true;
-    state.streak = state.last && isYesterday(state.last, challenge.key) ? state.streak + 1 : 1;
-    state.last = challenge.key;
+    if (!state.last || challenge.key > state.last) {
+      firstTime = true;
+      state.streak = state.last && isYesterday(state.last, challenge.key) ? state.streak + 1 : 1;
+      state.last = challenge.key;
+    }
   }
   // Guarda só os últimos dias.
   const keys = Object.keys(state.best).sort();
   while (keys.length > 14) delete state.best[keys.shift()];
-  return { done, improved, firstTime: done && improved };
+  return { done, improved, firstTime };
 }
 function isYesterday(prev, cur) {
   const a = new Date(`${prev}T12:00:00`), b = new Date(`${cur}T12:00:00`);
@@ -280,8 +406,13 @@ function isYesterday(prev, cur) {
 export function dailyView(state, challenge) {
   const entry = state.best[challenge.key];
   const stale = state.last && !isYesterday(state.last, challenge.key) && state.last !== challenge.key;
+  const done = !!(entry && entry.done);
+  // O relógio do aparelho está num dia anterior ao último desafio cumprido: dá para jogar, mas não vale bônus.
+  const past = !!state.last && challenge.key < state.last;
   return {
     dateText: challenge.dateText, beach: BEACH_BY_ID[challenge.beachId], conditions: challenge.conditions,
-    goal: challenge.goal, best: entry ? entry.value : 0, done: !!(entry && entry.done), streak: stale ? 0 : state.streak,
+    goal: challenge.goal, best: entry ? entry.value : 0, done, streak: stale ? 0 : state.streak,
+    bonusAvailable: !done && !past,
+    note: past ? 'A data do aparelho está antes do último desafio cumprido: este dia não vale bônus.' : null,
   };
 }

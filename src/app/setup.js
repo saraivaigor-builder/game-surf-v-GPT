@@ -18,17 +18,21 @@ export const SIM_VERSION = 1;
  * @property {number} v @property {string} beachId @property {object} cond @property {number} side
  * @property {number} seed @property {string} surferId @property {string} boardId @property {number} growth
  * @property {string} difficulty @property {'arcade'|'competitivo'} rules
+ * @property {string[]} [script] roteiro de seções da onda (só as lições usam): a primeira é a parede da largada,
+ *   as outras entram na ordem. Faz parte da descrição para o replay refazer a MESMA onda.
  */
 
 /** Monta a descrição de uma onda nova. `seed` decide a onda e também o lado, quando o lado é 'auto'. */
-export function newWaveMeta({ beachId, cond, seed, profile, rules, surferId, boardId, difficulty }) {
+export function newWaveMeta({ beachId, cond, seed, profile, rules, surferId, boardId, difficulty, script }) {
   const beach = BEACH_BY_ID[beachId];
   const side = pickSide(beach, cond, new RNG(hashSeed(`lado|${seed}`)));
-  return {
+  const meta = {
     v: SIM_VERSION, beachId, cond: { ...cond }, side, seed,
     surferId: surferId ?? profile.surferId, boardId: boardId ?? profile.boardId, growth: profile.growth,
     difficulty: difficulty ?? profile.settings.difficulty, rules,
   };
+  if (Array.isArray(script) && script.length) meta.script = script.slice();
+  return meta;
 }
 
 /** Atributo 0..1 do cadastro → multiplicador da física em torno de 1 (0,5 = neutro). */
@@ -57,7 +61,9 @@ export function surferPhysics(surfer) {
 /** Cria a simulação descrita por `meta`. Determinístico. */
 export function buildRide(meta) {
   const beach = BEACH_BY_ID[meta.beachId];
-  const spec = makeWaveSpec(waveParams(beach, meta.cond), meta.seed);
+  const params = waveParams(beach, meta.cond);
+  if (Array.isArray(meta.script) && meta.script.length) params.script = meta.script;
+  const spec = makeWaveSpec(params, meta.seed);
   const surfer = effectiveSurfer(SURFER_BY_ID[meta.surferId], meta.growth);
   const board = BOARD_BY_ID[meta.boardId];
   const ride = new Ride({
