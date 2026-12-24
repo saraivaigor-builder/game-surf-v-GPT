@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --watch --serve",
-    "test": "node --test \"tests/sim/*.test.js\" \"tests/app/*.test.js\""
+    "test": "node --test \"tests/sim/*.test.js\" \"tests/app/*.test.js\" \"tests/render/*.test.js\""
   },
   "dependencies": {
     "three": "^0.188.0"

@@ -153,6 +153,7 @@ async function parteB(out, { Governor, Q }) {
       window.__zerar = (nivel = 'medio', teto = 'alto', parado = false) => {
         const gov = v.governor;
         gov.adaptativo = true; gov.teto = teto;
+        if (gov.reset) gov.reset();   // o governador da rodada 5 guarda histerese e memória de queda: zera tudo
         if (gov.nivel !== nivel) { gov.nivel = nivel; gov.onLevel(nivel); }
         Object.assign(gov, { escala: 1, ema: gov.alvo, pior: 0, relogio: 0, estavel: 0, noPiso: 0, ignora: 20, ignoraT: 0.8, espera: 6, picos: 0 });
         if (parado) gov.espera = 1e9;
