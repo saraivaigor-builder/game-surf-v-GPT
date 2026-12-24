@@ -1,0 +1,11 @@
+# perf-memoria  2026-12-24T04:03:37Z  commit ec2131c  pacote legível → tools/perf/out/legivel/game.js (2115878 B)  40 ondas
+
+# Isolamento do vazamento de GPU — cada operação repetida 12 vezes; "sobras" = buffers criados nas 10 primeiras repetições e ainda vivos
+  troca de nível médio ↔ alto no meio da onda    | buffers vivos +0 | sobras: nenhuma
+  nova onda, mesma praia e mesmo nível           | buffers vivos +3 | sobras: 3 × índice Uint16Array de 220968 B (estático) = 647 kB de GPU
+  troca de praia, mesmo nível                    | buffers vivos +8 | sobras: 7 × índice Uint16Array de 220968 B (estático) = 1511 kB de GPU
+  troca de hora                                  | buffers vivos +5 | sobras: 4 × índice Uint16Array de 220968 B (estático) = 863 kB de GPU
+  troca de tamanho                               | buffers vivos +6 | sobras: 4 × índice Uint16Array de 220968 B (estático) = 863 kB de GPU
+  24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais: 4 trocas de lado → +10 buffers vivos
+
+salvo em tools/perf/out/memoria-vazamento.json

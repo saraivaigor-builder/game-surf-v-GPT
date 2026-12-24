@@ -1,0 +1,121 @@
+# perf-memoria  2026-12-24T04:14:50Z  commit ec2131c  pacote legível COM REMENDO de rascunho (tools/perf/remendos/conjunto-recomendado.mjs) → tools/perf/out/legivel-remendo/game.js (2116467 B)  40 ondas
+ onda | praia · hora · tam · qualidade→nível · robô        | quadros | heap MB | geom | tex | prog | GL vivos tex/buf/prog/vao | CRIADOS NESTA ONDA: prog/tex/canvas (MB de textura enviados) | nós DOM | ouvintes | replays | localStorage kB
+    1 | arpoador · manha · pequeno · auto→baixo · variado              |   902 |    9,30 |   25 |   6 |   15 |    10/104/15/25 |     3/0/0 (0,0 MB) |    928 |    117 |    1 |    2,8
+    2 | cacimba · amanhecer · medio · baixo→baixo · excelente          |   647 |   10,30 |   26 |   6 |   16 |    10/107/16/26 |     2/0/0 (0,0 MB) |   1509 |    145 |    2 |    6,1
+    3 | itauna · manha · grande · alto→alto · casual +replay           |   571 |   10,47 |   25 |   6 |   16 |    10/104/16/25 |     3/0/0 (0,0 MB) |   2009 |    142 |    2 |    6,2
+    4 | itauna · manha · grande · alto→alto · beginner (outra onda)    |   813 |   10,80 |   25 |   6 |   16 |    10/104/16/25 |     0/0/0 (0,0 MB) |   2026 |    132 |    3 |   19,5
+    5 | bode · tarde · medio · auto→alto · tube                        |   902 |   10,85 |   26 |   6 |   17 |    10/107/17/26 |     2/0/0 (0,0 MB) |   1465 |    134 |    4 |   24,4
+    6 | conceicao · meio-dia · grande · baixo→baixo · aerial           |   787 |   11,28 |   25 |   6 |   16 |    10/104/16/25 |     1/0/0 (0,0 MB) |   1496 |    142 |    5 |   25,1
+    7 | maresias · manha · pequeno · alto→alto · variado +replay       |   813 |   11,36 |   25 |   6 |   16 |    10/104/16/25 |     2/0/0 (0,0 MB) |   1622 |    143 |    6 |   29,1
+    8 | itamambuca · amanhecer · medio · medio→medio · excelente       |   902 |   11,53 |   25 |   6 |   17 |    10/104/17/25 |     2/0/0 (0,0 MB) |   1645 |    139 |    6 |   19,8
+    9 | itamambuca · amanhecer · medio · medio→medio · casual (outra onda) |   902 |   11,65 |   25 |   6 |   17 |    10/104/17/25 |     0/0/0 (0,0 MB) |   1616 |    137 |    6 |   16,6
+   10 | felix · por-do-sol · pequeno · baixo→baixo · beginner          |   522 |   11,73 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1613 |    148 |    6 |   26,6
+   11 | praia-grande · tarde · medio · alto→alto · tube +replay        |   902 |   11,70 |   26 |   6 |   18 |    10/107/18/26 |     4/0/0 (0,0 MB) |   1629 |    154 |    6 |   26,8
+   12 | prainha · meio-dia · grande · medio→medio · aerial             |   676 |   11,79 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1973 |    136 |    6 |   17,0
+   13 | grumari · manha · pequeno · auto→medio · variado               |   296 |   11,81 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1946 |    145 |    6 |   17,2
+   14 | grumari · manha · pequeno · auto→alto · excelente (outra onda) |   283 |   11,79 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1960 |    149 |    6 |   17,2
+   15 | arpoador · noite · grande · alto→alto · casual +replay         |   936 |   11,86 |   26 |   6 |   18 |    10/107/18/26 |     4/0/0 (0,0 MB) |   2334 |    138 |    6 |   17,2
+   16 | cacimba · por-do-sol · pequeno · medio→medio · beginner        |   544 |   11,99 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1466 |    139 |    6 |   17,2
+   17 | itauna · tarde · medio · auto→medio · tube                     |   902 |   11,98 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   2027 |    150 |    6 |   22,4
+   18 | boldro · meio-dia · grande · baixo→baixo · aerial              |   521 |   12,01 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1481 |    138 |    6 |   22,5
+   19 | boldro · meio-dia · grande · baixo→baixo · variado (outra onda) +replay |   583 |   12,09 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1474 |    143 |    6 |   21,7
+   20 | conceicao · amanhecer · medio · medio→medio · excelente        |   902 |   12,08 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1552 |    136 |    6 |   17,3
+   21 | maresias · manha · grande · auto→alto · casual                 |   546 |   11,98 |   25 |   6 |   17 |    10/104/17/25 |     2/0/0 (0,0 MB) |   1648 |    141 |    6 |   17,2
+   22 | itamambuca · por-do-sol · pequeno · baixo→baixo · beginner     |   902 |   12,01 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1607 |    137 |    6 |   17,3
+   23 | camburi · tarde · medio · alto→alto · tube +replay             |   437 |   12,11 |   26 |   6 |   18 |    10/107/18/26 |     4/0/0 (0,0 MB) |   1609 |    143 |    6 |   17,4
+   24 | camburi · tarde · medio · alto→alto · aerial (outra onda)      |   690 |   12,21 |   26 |   6 |   18 |    10/107/18/26 |     0/0/0 (0,0 MB) |   1615 |    147 |    6 |   17,4
+   25 | praia-grande · manha · pequeno · auto→alto · variado           |   902 |   12,29 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1724 |    142 |    6 |   17,9
+   26 | prainha · amanhecer · medio · baixo→baixo · excelente          |   902 |   12,26 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   2038 |    138 |    6 |   16,9
+   27 | grumari · tarde · grande · alto→alto · casual +replay          |   418 |   12,24 |   26 |   6 |   18 |    10/107/18/26 |     4/0/0 (0,0 MB) |   1979 |    143 |    6 |   16,9
+   28 | macumba · por-do-sol · pequeno · medio→medio · beginner        |   902 |   12,37 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   2114 |    135 |    6 |   17,1
+   29 | macumba · por-do-sol · pequeno · medio→medio · tube (outra onda) |   902 |   12,37 |   26 |   6 |   18 |    10/107/18/26 |     0/0/0 (0,0 MB) |   2108 |    141 |    6 |   17,1
+   30 | cacimba · meio-dia · grande · baixo→baixo · aerial             |   488 |   12,38 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1461 |    139 |    6 |   17,0
+   31 | itauna · manha · pequeno · alto→alto · variado +replay         |   902 |   12,41 |   25 |   6 |   17 |    10/104/17/25 |     2/0/0 (0,0 MB) |   2092 |    138 |    6 |   16,5
+   32 | boldro · amanhecer · medio · medio→medio · excelente           |   836 |   12,44 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1514 |    140 |    6 |   16,5
+   33 | bode · manha · grande · auto→medio · casual                    |   933 |   12,34 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1494 |    133 |    6 |   16,5
+   34 | bode · manha · grande · auto→alto · beginner (outra onda)      |   902 |   12,49 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1476 |    141 |    6 |   16,5
+   35 | maresias · tarde · medio · alto→alto · tube +replay            |   779 |   12,51 |   26 |   6 |   18 |    10/107/18/26 |     4/0/0 (0,0 MB) |   1632 |    143 |    6 |   16,5
+   36 | itamambuca · meio-dia · grande · medio→medio · aerial          |   894 |   12,43 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1602 |    137 |    6 |   16,5
+   37 | camburi · manha · pequeno · auto→medio · variado               |   902 |   12,51 |   25 |   6 |   17 |    10/104/17/25 |     1/0/0 (0,0 MB) |   1671 |    144 |    6 |   16,5
+   38 | felix · amanhecer · medio · baixo→baixo · excelente            |   664 |   12,53 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1639 |    141 |    6 |   16,5
+   39 | felix · amanhecer · medio · baixo→baixo · casual (outra onda) +replay |   669 |   12,58 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1626 |    137 |    6 |   16,5
+   40 | prainha · por-do-sol · pequeno · medio→medio · beginner        |   902 |   12,64 |   26 |   6 |   18 |    10/107/18/26 |     2/0/0 (0,0 MB) |   1978 |    138 |    6 |   16,5
+
+# Tendência nas ondas 11..40 (depois de coleta forçada)
+série                        | onda 11 | última | mín–máx | inclinação por onda | r²
+heap JS (bytes)              |  11,70 MB |  12,64 MB | 11,70 MB–12,64 MB |    30,6 kB | 0,96
+ArrayBuffers (n)             |       396 |       385 | 362–400 |      -0,33 | 0,08
+geometrias three             |        26 |        26 | 25–26 |       0,01 | 0,01
+texturas three               |         6 |         6 | 6–6 |       0,00 | 0,00
+programas three              |        18 |        18 | 17–18 |       0,01 | 0,01
+texturas WebGL vivas         |        10 |        10 | 10–10 |       0,00 | 0,00
+buffers WebGL vivos          |       107 |       107 | 104–107 |       0,02 | 0,01
+programas WebGL vivos        |        18 |        18 | 17–18 |       0,01 | 0,01
+VAOs WebGL vivos             |        26 |        26 | 25–26 |       0,01 | 0,01
+objetos na cena              |        69 |        69 | 68–69 |      -0,00 | 0,01
+nós de DOM                   |      1629 |      1978 | 1461–2334 |      -5,06 | 0,03
+ouvintes de evento           |       154 |       138 | 133–154 |      -0,20 | 0,14
+localStorage (caracteres)    |     27399 |     16904 | 16882–27399 |    -148,20 | 0,29
+replays guardados            |         6 |         6 | 6–6 |       0,00 | 0,00
+
+# Recursos de GPU criados por transição (média; ondas 2..N)
+  troca de praia                     (23×): 1,6 programas compilados · 0,0 texturas · 10 buffers · 0,0 canvases 2D (0,00 MP pintados e enviados) · 0,0 MB de textura enviados
+  troca de praia + replay            (8×): 3,4 programas compilados · 0,0 texturas · 18 buffers · 0,0 canvases 2D (0,00 MP pintados e enviados) · 0,0 MB de textura enviados
+  outra onda (mesma praia)           (6×): 0,3 programas compilados · 0,0 texturas · 3 buffers · 0,0 canvases 2D (0,00 MP pintados e enviados) · 0,0 MB de textura enviados
+  outra onda (mesma praia) + replay  (2×): 1,5 programas compilados · 0,0 texturas · 7 buffers · 0,0 canvases 2D (0,00 MP pintados e enviados) · 0,0 MB de textura enviados
+# Envios de textura (tamanho, formato interno, origem → quantas vezes em toda a bateria)
+     7×  1×1 fmt 0x1908 de Uint8Array
+     2×  256×256 fmt 0x8058 de texStorage2D×9
+     1×  16×16 fmt 0x822f de texStorage2D×1
+     1×  512×1024 fmt 0x8c43 de texStorage2D×11
+     1×  128×128 fmt 0x8c43 de texStorage2D×8
+     1×  16×16 fmt 0x8814 de texStorage2D×1
+
+texturas WebGL criadas no total: 10 · buffers criados: 528 · programas criados: 86 · canvases criados: 4 (no DOM: 1)
+replays: 6 guardados (máximo por praia 1); maior replay 2850 caracteres; último replay 10378 caracteres; perfil em localStorage 16,5 kB
+
+# Quem segura memória alocada nas ondas 11..40 e ainda viva no fim (amostragem; total ≈ 453 kB)
+     164,4 kB  replace — (nativo) ← postcardSvg — src/ui/postal.js ← postal — src/ui/pecas.js ← render — src/ui/telas/praias.js
+      17,1 kB  smooth — src/core/math.js ← update — src/render/waveMesh.js ← advance — src/render/view.js ← update — src/app/adapters.js
+      16,2 kB  buildScenery — src/render/scenery.js ← _buildScenery — src/render/view.js ← setBeach — src/render/view.js ← setBeach — src/app/adapters.js
+      14,3 kB  join — (nativo) ← WebGLProgram — three.js ← acquireProgram — three.js ← getProgram — three.js
+      13,7 kB  front — src/sim/wave.js ← update — src/render/waveMesh.js ← advance — src/render/view.js ← update — src/app/adapters.js
+      12,4 kB  back — src/sim/wave.js ← update — src/render/waveMesh.js ← advance — src/render/view.js ← update — src/app/adapters.js
+       9,8 kB  setValueV3f — three.js ← setProgram — three.js ← WebGLRenderer.renderBufferDirect — three.js ← renderObject — three.js
+       8,1 kB  front — src/sim/wave.js ← update — src/render/waveMesh.js ← advance — src/render/view.js ← _frame — src/app/game.js
+       8,1 kB  tick — src/audio/musica.js ← frame — src/app/adapters.js ← _frame — src/app/game.js ← manualFrame — src/app/game.js
+       8,1 kB  onEvent — src/audio/eventos.js ← onEvent — src/audio/engine.js ← (anônima) — src/audio/engine.js ← onEvent — src/app/adapters.js
+
+# Instantâneos do heap: onda 10 → onda 40 (objetos vivos, bytes próprios): 43,69 MB → 45,00 MB (44,9 kB por onda)
+  o que mais cresceu (tipo · nome | bytes a mais | objetos a mais | por onda):
+      +644,7 kB |   +1761 |  21,49 kB | code · (código compilado e metadados de função)
+      +182,9 kB |    +633 |   6,10 kB | string · (texto)
+      +117,3 kB |   +1877 |   3,91 kB | native · SVGAnimatedLength
+       +60,5 kB |    +268 |   2,02 kB | native · system / WeakArrayList
+       +58,7 kB |   +1877 |   1,96 kB | native · blink::SVGLength
+       +45,2 kB |   +1930 |   1,51 kB | native · blink::CSSNumericLiteralValue
+       +42,9 kB |    +323 |   1,43 kB | native · SVGRectElement
+       +39,7 kB |    +363 |   1,32 kB | native · blink::UniqueElementData
+       +33,3 kB |    +357 |   1,11 kB | native · blink::ImmutableCSSPropertyValueSet
+       +22,1 kB |    +353 |   0,74 kB | native · SVGAnimatedTransformList
+       +11,0 kB |    +353 |   0,37 kB | native · blink::SVGTransformList
+       +10,7 kB |    +275 |   0,36 kB | object shape · system / Map
+        +8,6 kB |     +61 |   0,29 kB | native · blink::CachedMatchedProperties
+        +7,3 kB |    +217 |   0,24 kB | object · Object
+        +6,5 kB |     +38 |   0,22 kB | native · PerformanceLongAnimationFrameTiming
+        +5,5 kB |     +50 |   0,18 kB | native · SVGPathElement
+  o que mais encolheu:
+       -15,6 kB |      19 | native · system / JSArrayBufferData
+        -3,0 kB |     -43 | native · AudioParam
+        -2,2 kB |     -19 | native · SVGCircleElement
+        -1,4 kB |      -9 | native · AudioBufferSourceNode
+
+# Isolamento do vazamento de GPU — cada operação repetida 12 vezes; "sobras" = buffers criados nas 10 primeiras repetições e ainda vivos  [COM REMENDO tools/perf/remendos/conjunto-recomendado.mjs]
+  troca de nível médio ↔ alto no meio da onda    | buffers vivos +0 | sobras: nenhuma
+  nova onda, mesma praia e mesmo nível           | buffers vivos +0 | sobras: nenhuma
+  troca de praia, mesmo nível                    | buffers vivos +0 | sobras: nenhuma
+  troca de hora                                  | buffers vivos +0 | sobras: nenhuma
+  troca de tamanho                               | buffers vivos +0 | sobras: nenhuma
+  24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais: 6 trocas de lado → +0 buffers vivos
+
+salvo em tools/perf/out/memoria-conjunto.json

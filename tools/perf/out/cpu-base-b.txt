@@ -1,0 +1,59 @@
+# perf-cpu  2026-12-24T03:59:55Z  commit ec2131c  pacote 6f35d84fdd (1109071 B)  Intel(R) Xeon(R) Processor @ 2.30GHz ×4  carga 9.8,8.42,8.88
+
+## arpoador · medio   (onda de 30,3 s, H0 1,69 m; malha 160×94 = 15040 vértices; 66522 triângulos, 18 chamadas de desenho, 15 programas, 26 geometrias, 6 texturas)
+ms de CPU do fio principal                 mediana     p95     p99     máx   média
+QUADRO 1× 1 passada, com robô (04:00:14Z)    2,457   3,671   4,336    5,16   2,599
+   régua (trabalho fixo): 3,19 ms
+   parede/fio (carga da máquina): 1,0× · carga 8.86→8.86 · coletas de lixo: 206 menores + 0 maiores em 900 quadros (0,16 ms medianos, 0,45 máx; pior quadro +0,45 ms)
+QUADRO 1× sem robô [partes] (04:00:18Z)     2,287   2,574   2,735    2,99   2,320
+   menor de 5 repetições por quadro e por subsistema · mediana de cada repetição: 2,41 / 3,49 / 2,38 / 2,42 / 2,68
+  quadro sem render                         2,036   2,297   2,462    2,74   2,069
+  sim                                       0,013   0,031   0,046    0,11   0,015
+  entrada                                   0,013   0,017   0,020    0,05   0,014
+  eventos                                   0,000   0,001   0,251    0,52   0,008
+  app (resto do passo)                      0,000   0,003   0,005    0,01   0,000
+  hud                                       0,005   0,013   0,018    0,03   0,004
+  audio                                     0,006   0,017   0,019    0,02   0,008
+  governador                                0,000   0,001   0,001    0,00   0,000
+  advance                                   1,974   2,189   2,272    2,46   1,994
+  malha                                     1,845   2,061   2,145    2,30   1,863
+  surfista                                  0,051   0,056   0,062    0,11   0,052
+  camera                                    0,006   0,007   0,009    0,01   0,006
+  emissores                                 0,007   0,009   0,011    0,01   0,007
+  rastro                                    0,035   0,037   0,038    0,06   0,034
+  cenario                                   0,000   0,001   0,001    0,00   0,000
+  flush                                     0,000   0,001   0,001    0,00   0,000
+  advance: resto                            0,008   0,017   0,020    0,03   0,010
+  render                                    0,226   0,277   0,301    0,52   0,229
+  robo                                      0,000   0,002   0,004    0,00   0,001
+   custo de uma marca: 0,04 µs (descontado)
+
+## arpoador · alto   (onda de 30,3 s, H0 1,69 m; malha 229×135 = 30915 vértices; 110042 triângulos, 18 chamadas de desenho, 16 programas, 26 geometrias, 6 texturas)
+ms de CPU do fio principal                 mediana     p95     p99     máx   média
+QUADRO 1× 1 passada, com robô (04:00:58Z)    4,699   7,856   8,442    9,20   5,058
+   régua (trabalho fixo): 3,15 ms
+   parede/fio (carga da máquina): 1,0× · carga 7.29→6.95 · coletas de lixo: 428 menores + 0 maiores em 900 quadros (0,17 ms medianos, 1,63 máx; pior quadro +1,63 ms)
+QUADRO 1× sem robô [partes] (04:01:04Z)     4,476   4,946   5,142    5,60   4,506
+   menor de 5 repetições por quadro e por subsistema · mediana de cada repetição: 4,61 / 4,90 / 7,52 / 6,37 / 5,08
+  quadro sem render                         4,077   4,507   4,702    5,20   4,111
+  sim                                       0,016   0,039   0,059    0,11   0,019
+  entrada                                   0,015   0,020   0,023    0,05   0,015
+  eventos                                   0,001   0,001   0,323    0,65   0,010
+  app (resto do passo)                      0,003   0,006   0,008    0,01   0,002
+  hud                                       0,009   0,019   0,025    0,03   0,007
+  audio                                     0,007   0,023   0,026    0,03   0,011
+  governador                                0,000   0,001   0,001    0,00   0,001
+  advance                                   3,974   4,384   4,512    4,81   4,004
+  malha                                     3,818   4,237   4,353    4,54   3,854
+  surfista                                  0,054   0,063   0,072    0,12   0,055
+  camera                                    0,007   0,010   0,011    0,01   0,007
+  emissores                                 0,010   0,013   0,015    0,02   0,010
+  rastro                                    0,035   0,038   0,040    0,06   0,034
+  cenario                                   0,000   0,001   0,001    0,00   0,000
+  flush                                     0,001   0,001   0,001    0,00   0,001
+  advance: resto                            0,018   0,024   0,027    0,04   0,018
+  render                                    0,367   0,418   0,453    0,60   0,369
+  robo                                      0,002   0,003   0,004    0,01   0,001
+   custo de uma marca: 0,13 µs (descontado)
+
+salvo em tools/perf/out/cpu-base-b.json

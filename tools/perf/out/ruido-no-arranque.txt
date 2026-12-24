@@ -1,0 +1,2 @@
+# ruido-no-arranque  2026-12-24T04:44:55Z  Node v22.24.0
+makeNoiseTextures(), 1ª chamada em processo novo, 7 processos — ms de parede: mín 96.5 · mediana 101.9 · máx 108.3

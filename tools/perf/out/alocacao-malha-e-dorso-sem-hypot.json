@@ -1,0 +1,614 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T03:54:41Z",
+ "praia": "arpoador",
+ "remendo": "tools/perf/remendos/malha-e-dorso-sem-hypot.mjs",
+ "niveis": [
+  {
+   "nivel": "medio",
+   "utc": "2026-12-24T03:54:55Z",
+   "vertices": 14476,
+   "malha": "154×94",
+   "quadros": 600,
+   "dur": 30.282724409167592,
+   "amostragem": {
+    "bytesPorQuadro": 446290,
+    "total": 267774060
+   },
+   "coletas": {
+    "menores": 130,
+    "maiores": 0,
+    "quadrosPorColeta": 4.6,
+    "bytesPorColeta": 2038937,
+    "bytesPorQuadro": 441549,
+    "pausaMs": {
+     "n": 130,
+     "med": 0.7755000000000001,
+     "p95": 1.047,
+     "p99": 1.11697,
+     "max": 1.675,
+     "media": 0.8050461538461535
+    },
+    "pausaMaiorMs": {
+     "n": 0,
+     "med": null,
+     "p95": null,
+     "p99": null,
+     "max": null,
+     "media": 0
+    }
+   },
+   "topo": [
+    {
+     "fn": "update",
+     "arquivo": "src/render/waveMesh.js",
+     "linhaNoPacote": 30469,
+     "bytes": 146045548,
+     "pilha": [
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 74743188,
+     "bytesPorQuadro": 243409,
+     "pct": 54.5
+    },
+    {
+     "fn": "hypot",
+     "arquivo": "(nativo)",
+     "linhaNoPacote": 0,
+     "bytes": 64769140,
+     "pilha": [
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js"
+     ],
+     "maior": 32829968,
+     "bytesPorQuadro": 107949,
+     "pct": 24.2
+    },
+    {
+     "fn": "update",
+     "arquivo": "src/render/trail.js",
+     "linhaNoPacote": 32079,
+     "bytes": 6566892,
+     "pilha": [
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 3769020,
+     "bytesPorQuadro": 10945,
+     "pct": 2.5
+    },
+    {
+     "fn": "computeVertexNormals",
+     "arquivo": "three.js",
+     "linhaNoPacote": 10487,
+     "bytes": 5791836,
+     "pilha": [
+      "updateLeash — src/render/surfer/index.js",
+      "update — src/render/surfer/index.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 4524348,
+     "bytesPorQuadro": 9653,
+     "pct": 2.2
+    },
+    {
+     "fn": "back",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42271,
+     "bytes": 4810184,
+     "pilha": [
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js"
+     ],
+     "maior": 2814808,
+     "bytesPorQuadro": 8017,
+     "pct": 1.8
+    },
+    {
+     "fn": "setValueV3f",
+     "arquivo": "three.js",
+     "linhaNoPacote": 21449,
+     "bytes": 3900484,
+     "pilha": [
+      "setValue — three.js",
+      "setValue — three.js",
+      "upload — three.js",
+      "setProgram — three.js"
+     ],
+     "maior": 1368976,
+     "bytesPorQuadro": 6501,
+     "pct": 1.5
+    },
+    {
+     "fn": "_blend",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42123,
+     "bytes": 3626832,
+     "pilha": [
+      "column — src/sim/wave.js",
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 938388,
+     "bytesPorQuadro": 6045,
+     "pct": 1.4
+    },
+    {
+     "fn": "_stepFace",
+     "arquivo": "src/sim/surfer.js",
+     "linhaNoPacote": 43146,
+     "bytes": 2908096,
+     "pilha": [
+      "step — src/sim/surfer.js",
+      "step — src/sim/ride.js",
+      "_step — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 2908096,
+     "bytesPorQuadro": 4847,
+     "pct": 1.1
+    },
+    {
+     "fn": "front",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42247,
+     "bytes": 2465340,
+     "pilha": [
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 720624,
+     "bytesPorQuadro": 4109,
+     "pct": 0.9
+    },
+    {
+     "fn": "apply",
+     "arquivo": "src/render/surfer/rig.js",
+     "linhaNoPacote": 51361,
+     "bytes": 2217972,
+     "pilha": [
+      "update — src/render/surfer/animator.js",
+      "update — src/render/surfer/index.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 1151028,
+     "bytesPorQuadro": 3697,
+     "pct": 0.8
+    },
+    {
+     "fn": "smooth",
+     "arquivo": "src/core/math.js",
+     "linhaNoPacote": 29795,
+     "bytes": 1650384,
+     "pilha": [
+      "update — src/app/adapters.js",
+      "update — src/render/view.js",
+      "advance — src/render/view.js",
+      "update — src/render/waveMesh.js"
+     ],
+     "maior": 439452,
+     "bytesPorQuadro": 2751,
+     "pct": 0.6
+    },
+    {
+     "fn": "updateLeash",
+     "arquivo": "src/render/surfer/index.js",
+     "linhaNoPacote": 51982,
+     "bytes": 1578884,
+     "pilha": [
+      "_frame — src/app/game.js",
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js",
+      "update — src/render/surfer/index.js"
+     ],
+     "maior": 1119876,
+     "bytesPorQuadro": 2631,
+     "pct": 0.6
+    },
+    {
+     "fn": "update",
+     "arquivo": "src/render/camera.js",
+     "linhaNoPacote": 31206,
+     "bytes": 1246548,
+     "pilha": [
+      "manualFrame — src/app/game.js",
+      "_frame — src/app/game.js",
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js"
+     ],
+     "maior": 647256,
+     "bytesPorQuadro": 2078,
+     "pct": 0.5
+    },
+    {
+     "fn": "normalizeNormals",
+     "arquivo": "three.js",
+     "linhaNoPacote": 10545,
+     "bytes": 1219044,
+     "pilha": [
+      "advance — src/render/view.js",
+      "update — src/render/surfer/index.js",
+      "updateLeash — src/render/surfer/index.js",
+      "computeVertexNormals — three.js"
+     ],
+     "maior": 957516,
+     "bytesPorQuadro": 2032,
+     "pct": 0.5
+    }
+   ],
+   "donos": [
+    {
+     "quem": "update — src/render/waveMesh.js",
+     "bytesPorQuadro": 348453,
+     "pct": 78.1
+    },
+    {
+     "quem": "updateLeash — src/render/surfer/index.js",
+     "bytesPorQuadro": 15153,
+     "pct": 3.4
+    },
+    {
+     "quem": "update — src/render/trail.js",
+     "bytesPorQuadro": 11885,
+     "pct": 2.7
+    },
+    {
+     "quem": "back — src/sim/wave.js",
+     "bytesPorQuadro": 8083,
+     "pct": 1.8
+    },
+    {
+     "quem": "_blend — src/sim/wave.js",
+     "bytesPorQuadro": 6045,
+     "pct": 1.4
+    },
+    {
+     "quem": "front — src/sim/wave.js",
+     "bytesPorQuadro": 5833,
+     "pct": 1.3
+    },
+    {
+     "quem": "_stepFace — src/sim/surfer.js",
+     "bytesPorQuadro": 5163,
+     "pct": 1.2
+    },
+    {
+     "quem": "update — src/app/adapters.js",
+     "bytesPorQuadro": 4880,
+     "pct": 1.1
+    },
+    {
+     "quem": "apply — src/render/surfer/rig.js",
+     "bytesPorQuadro": 3697,
+     "pct": 0.8
+    },
+    {
+     "quem": "_frame — src/app/game.js",
+     "bytesPorQuadro": 3261,
+     "pct": 0.7
+    }
+   ],
+   "erros": []
+  },
+  {
+   "nivel": "alto",
+   "utc": "2026-12-24T03:55:16Z",
+   "vertices": 29160,
+   "malha": "216×135",
+   "quadros": 600,
+   "dur": 30.282724409167592,
+   "amostragem": {
+    "bytesPorQuadro": 832219,
+    "total": 499331296
+   },
+   "coletas": {
+    "menores": 242,
+    "maiores": 0,
+    "quadrosPorColeta": 2.5,
+    "bytesPorColeta": 2045755,
+    "bytesPorQuadro": 827567,
+    "pausaMs": {
+     "n": 242,
+     "med": 0.641,
+     "p95": 0.915,
+     "p99": 1.4395500000000012,
+     "max": 2.116,
+     "media": 0.6842727272727278
+    },
+    "pausaMaiorMs": {
+     "n": 0,
+     "med": null,
+     "p95": null,
+     "p99": null,
+     "max": null,
+     "media": 0
+    }
+   },
+   "topo": [
+    {
+     "fn": "update",
+     "arquivo": "src/render/waveMesh.js",
+     "linhaNoPacote": 30469,
+     "bytes": 303239240,
+     "pilha": [
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 159635668,
+     "bytesPorQuadro": 505399,
+     "pct": 60.7
+    },
+    {
+     "fn": "hypot",
+     "arquivo": "(nativo)",
+     "linhaNoPacote": 0,
+     "bytes": 134542752,
+     "pilha": [
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js"
+     ],
+     "maior": 70224604,
+     "bytesPorQuadro": 224238,
+     "pct": 26.9
+    },
+    {
+     "fn": "back",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42271,
+     "bytes": 7583980,
+     "pilha": [
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js"
+     ],
+     "maior": 4625520,
+     "bytesPorQuadro": 12640,
+     "pct": 1.5
+    },
+    {
+     "fn": "update",
+     "arquivo": "src/render/trail.js",
+     "linhaNoPacote": 32079,
+     "bytes": 6470472,
+     "pilha": [
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 3738624,
+     "bytesPorQuadro": 10784,
+     "pct": 1.3
+    },
+    {
+     "fn": "computeVertexNormals",
+     "arquivo": "three.js",
+     "linhaNoPacote": 10487,
+     "bytes": 5854488,
+     "pilha": [
+      "updateLeash — src/render/surfer/index.js",
+      "update — src/render/surfer/index.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 4640340,
+     "bytesPorQuadro": 9757,
+     "pct": 1.2
+    },
+    {
+     "fn": "_blend",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42123,
+     "bytes": 4417416,
+     "pilha": [
+      "column — src/sim/wave.js",
+      "update — src/render/waveMesh.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 1377576,
+     "bytesPorQuadro": 7362,
+     "pct": 0.9
+    },
+    {
+     "fn": "setValueV3f",
+     "arquivo": "three.js",
+     "linhaNoPacote": 21449,
+     "bytes": 3903780,
+     "pilha": [
+      "setValue — three.js",
+      "setValue — three.js",
+      "upload — three.js",
+      "setProgram — three.js"
+     ],
+     "maior": 1363692,
+     "bytesPorQuadro": 6506,
+     "pct": 0.8
+    },
+    {
+     "fn": "_stepFace",
+     "arquivo": "src/sim/surfer.js",
+     "linhaNoPacote": 43146,
+     "bytes": 2913284,
+     "pilha": [
+      "step — src/sim/surfer.js",
+      "step — src/sim/ride.js",
+      "_step — src/app/game.js",
+      "manualFrame — src/app/game.js"
+     ],
+     "maior": 2913284,
+     "bytesPorQuadro": 4855,
+     "pct": 0.6
+    },
+    {
+     "fn": "front",
+     "arquivo": "src/sim/wave.js",
+     "linhaNoPacote": 42247,
+     "bytes": 2379624,
+     "pilha": [
+      "update — src/render/trail.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js",
+      "_frame — src/app/game.js"
+     ],
+     "maior": 759408,
+     "bytesPorQuadro": 3966,
+     "pct": 0.5
+    },
+    {
+     "fn": "apply",
+     "arquivo": "src/render/surfer/rig.js",
+     "linhaNoPacote": 51361,
+     "bytes": 2231112,
+     "pilha": [
+      "update — src/render/surfer/animator.js",
+      "update — src/render/surfer/index.js",
+      "advance — src/render/view.js",
+      "update — src/app/adapters.js"
+     ],
+     "maior": 1170980,
+     "bytesPorQuadro": 3719,
+     "pct": 0.4
+    },
+    {
+     "fn": "smooth",
+     "arquivo": "src/core/math.js",
+     "linhaNoPacote": 29795,
+     "bytes": 1714428,
+     "pilha": [
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js",
+      "update — src/render/waveMesh.js",
+      "back — src/sim/wave.js"
+     ],
+     "maior": 474300,
+     "bytesPorQuadro": 2857,
+     "pct": 0.3
+    },
+    {
+     "fn": "updateLeash",
+     "arquivo": "src/render/surfer/index.js",
+     "linhaNoPacote": 51982,
+     "bytes": 1615420,
+     "pilha": [
+      "_frame — src/app/game.js",
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js",
+      "update — src/render/surfer/index.js"
+     ],
+     "maior": 1169724,
+     "bytesPorQuadro": 2692,
+     "pct": 0.3
+    },
+    {
+     "fn": "updateWave",
+     "arquivo": "src/render/effects.js",
+     "linhaNoPacote": 31635,
+     "bytes": 1412556,
+     "pilha": [
+      "manualFrame — src/app/game.js",
+      "_frame — src/app/game.js",
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js"
+     ],
+     "maior": 918336,
+     "bytesPorQuadro": 2354,
+     "pct": 0.3
+    },
+    {
+     "fn": "update",
+     "arquivo": "src/render/camera.js",
+     "linhaNoPacote": 31206,
+     "bytes": 1242096,
+     "pilha": [
+      "manualFrame — src/app/game.js",
+      "_frame — src/app/game.js",
+      "update — src/app/adapters.js",
+      "advance — src/render/view.js"
+     ],
+     "maior": 657216,
+     "bytesPorQuadro": 2070,
+     "pct": 0.2
+    }
+   ],
+   "donos": [
+    {
+     "quem": "update — src/render/waveMesh.js",
+     "bytesPorQuadro": 726731,
+     "pct": 87.3
+    },
+    {
+     "quem": "updateLeash — src/render/surfer/index.js",
+     "bytesPorQuadro": 15279,
+     "pct": 1.8
+    },
+    {
+     "quem": "back — src/sim/wave.js",
+     "bytesPorQuadro": 12801,
+     "pct": 1.5
+    },
+    {
+     "quem": "update — src/render/trail.js",
+     "bytesPorQuadro": 11719,
+     "pct": 1.4
+    },
+    {
+     "quem": "_blend — src/sim/wave.js",
+     "bytesPorQuadro": 7362,
+     "pct": 0.9
+    },
+    {
+     "quem": "front — src/sim/wave.js",
+     "bytesPorQuadro": 5577,
+     "pct": 0.7
+    },
+    {
+     "quem": "_stepFace — src/sim/surfer.js",
+     "bytesPorQuadro": 5170,
+     "pct": 0.6
+    },
+    {
+     "quem": "update — src/app/adapters.js",
+     "bytesPorQuadro": 4879,
+     "pct": 0.6
+    },
+    {
+     "quem": "apply — src/render/surfer/rig.js",
+     "bytesPorQuadro": 3719,
+     "pct": 0.4
+    },
+    {
+     "quem": "_frame — src/app/game.js",
+     "bytesPorQuadro": 3297,
+     "pct": 0.4
+    }
+   ],
+   "erros": []
+  }
+ ]
+}

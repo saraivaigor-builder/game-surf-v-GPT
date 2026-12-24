@@ -1,0 +1,608 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T04:04:09Z",
+ "transicoes": {
+  "primeiro toque: audio.unlock() (cria o AudioContext e o grafo)": [
+   {
+    "ms": 46.82,
+    "progs": 0,
+    "chamadas": 1
+   }
+  ],
+  "primeiro toque: maior tarefa do fio principal no 1º segundo (toque + troca de tela + áudio)": [
+   {
+    "ms": 78.34,
+    "progs": 0,
+    "segunda": 19.47,
+    "soma": 631.8
+   }
+  ],
+  "abrir a seleção e escolher a praia (1ª vez)": [
+   {
+    "ms": 26.8,
+    "progs": 0,
+    "gcMs": 1,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em Surfar (1ª onda da sessão)": [
+   {
+    "ms": 61.81,
+    "progs": 0,
+    "gcMs": 1.33,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "1º quadro da 1ª onda (simulação + cena + lado JS do render)": [
+   {
+    "ms": 17.4,
+    "progs": 0,
+    "gcMs": 0.35,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "programas de shader compilados NO MEIO da onda (quadros 2..600)": [
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "troca de nível no meio da onda: governor.set() (malha, partículas, cenário)": [
+   {
+    "ms": 20.37,
+    "progs": 0,
+    "gcMs": 0.41,
+    "de": "medio",
+    "para": "alto"
+   },
+   {
+    "ms": 6.15,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "alto",
+    "para": "medio"
+   },
+   {
+    "ms": 5.8,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "baixo",
+    "para": "medio"
+   },
+   {
+    "ms": 13.95,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "medio",
+    "para": "alto"
+   }
+  ],
+  "1º quadro depois da troca de nível": [
+   {
+    "ms": 12.79,
+    "progs": 3,
+    "gcMs": 0.28,
+    "de": "medio",
+    "para": "alto"
+   },
+   {
+    "ms": 4.2,
+    "progs": 1,
+    "gcMs": 0,
+    "de": "alto",
+    "para": "medio"
+   },
+   {
+    "ms": 5.39,
+    "progs": 3,
+    "gcMs": 0,
+    "de": "baixo",
+    "para": "medio"
+   },
+   {
+    "ms": 7.68,
+    "progs": 3,
+    "gcMs": 0,
+    "de": "medio",
+    "para": "alto"
+   }
+  ],
+  "fim da onda: _finishWave() inteiro": [
+   {
+    "ms": 27.86,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 6.81,
+    "progs": 0,
+    "praia": "cacimba",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 11.82,
+    "progs": 0,
+    "praia": "itauna",
+    "nivel": "alto",
+    "estado": "resultado"
+   },
+   {
+    "ms": 18.2,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "alto",
+    "estado": "resultado"
+   },
+   {
+    "ms": 7.91,
+    "progs": 0,
+    "praia": "boldro",
+    "nivel": "baixo",
+    "estado": "resultado"
+   },
+   {
+    "ms": 8.01,
+    "progs": 0,
+    "praia": "maresias",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 17.43,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "medio",
+    "estado": "resultado"
+   }
+  ],
+  "  · gravar o perfil (localStorage, síncrono)": [
+   {
+    "ms": 0.09,
+    "progs": 0
+   },
+   {
+    "ms": 0.13,
+    "progs": 0
+   },
+   {
+    "ms": 0.13,
+    "progs": 0
+   },
+   {
+    "ms": 0.18,
+    "progs": 0
+   },
+   {
+    "ms": 0.26,
+    "progs": 0
+   },
+   {
+    "ms": 0.2,
+    "progs": 0
+   },
+   {
+    "ms": 0.18,
+    "progs": 0
+   }
+  ],
+  "  · montar a tela de resultado (DOM)": [
+   {
+    "ms": 4.84,
+    "progs": 0
+   },
+   {
+    "ms": 2.69,
+    "progs": 0
+   },
+   {
+    "ms": 3.04,
+    "progs": 0
+   },
+   {
+    "ms": 2.22,
+    "progs": 0
+   },
+   {
+    "ms": 2.67,
+    "progs": 0
+   },
+   {
+    "ms": 3.1,
+    "progs": 0
+   },
+   {
+    "ms": 3.59,
+    "progs": 0
+   }
+  ],
+  "  · replay de fundo: reexecutar a onda sem desenhar até o melhor momento": [
+   {
+    "ms": 21.91,
+    "progs": 0,
+    "passos": 2622
+   },
+   {
+    "ms": 3.22,
+    "progs": 0,
+    "passos": 646
+   },
+   {
+    "ms": 8.2,
+    "progs": 0,
+    "passos": 1716
+   },
+   {
+    "ms": 15.43,
+    "progs": 0,
+    "passos": 3218
+   },
+   {
+    "ms": 4.29,
+    "progs": 0,
+    "passos": 681
+   },
+   {
+    "ms": 4.17,
+    "progs": 0,
+    "passos": 650
+   },
+   {
+    "ms": 13.29,
+    "progs": 0,
+    "passos": 2621
+   }
+  ],
+  "1º quadro da tela de resultado (replay de fundo)": [
+   {
+    "ms": 10.64,
+    "progs": 0,
+    "gcMs": 0.33,
+    "praia": "arpoador",
+    "nivel": "medio"
+   },
+   {
+    "ms": 6.55,
+    "progs": 0,
+    "gcMs": 0.39,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 3.05,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 6.36,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 3.51,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 3.34,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 8.68,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "trocar de praia (sair do resultado + escolher outra)": [
+   {
+    "ms": 104.02,
+    "progs": 0,
+    "gcMs": 1.87,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 47.88,
+    "progs": 0,
+    "gcMs": 1.04,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 68.13,
+    "progs": 0,
+    "gcMs": 1.35,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 42.08,
+    "progs": 0,
+    "gcMs": 0.33,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 35.53,
+    "progs": 0,
+    "gcMs": 0.29,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 40.59,
+    "progs": 0,
+    "gcMs": 0.39,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em Surfar (ondas seguintes)": [
+   {
+    "ms": 18.52,
+    "progs": 0,
+    "gcMs": 0.58,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 12.97,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 2.28,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 16.98,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 1.95,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 11.8,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "1º quadro das ondas seguintes": [
+   {
+    "ms": 9.4,
+    "progs": 0,
+    "gcMs": 0.6,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 7.56,
+    "progs": 0,
+    "gcMs": 0.3,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 6.2,
+    "progs": 0,
+    "gcMs": 0.44,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 4.76,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 3.58,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 4.96,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em \"outra onda\"": [
+   {
+    "ms": 1.36,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 1.07,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 1.39,
+    "progs": 0,
+    "gcMs": 0
+   }
+  ],
+  "1º quadro depois de \"outra onda\"": [
+   {
+    "ms": 3.97,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 6.17,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 3.6,
+    "progs": 0,
+    "gcMs": 0
+   }
+  ]
+ },
+ "programasNovos": {
+  "ao escolher a praia": [
+   [
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:cacimba> [ShaderMaterial]",
+    "Points <cenario:cacimba> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:itauna> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:boldro> [ShaderMaterial]",
+    "Points <cenario:boldro> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:maresias> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ]
+  ],
+  "no 1º quadro da onda": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "depois da troca de nível": [
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:itauna> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:boldro> [ShaderMaterial]",
+    "Points <cenario:boldro> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ]
+  ],
+  "no 1º quadro do resultado": [
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [],
+   []
+  ],
+  "no 1º quadro de \"outra onda\"": [
+   [],
+   [],
+   []
+  ]
+ },
+ "errosTransicoes": []
+}

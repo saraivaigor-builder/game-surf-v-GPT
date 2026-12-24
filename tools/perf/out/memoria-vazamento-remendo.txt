@@ -1,0 +1,11 @@
+# perf-memoria  2026-12-24T04:03:54Z  commit ec2131c  pacote legível COM REMENDO de rascunho (tools/perf/remendos/indice-da-onda-sem-vazar.mjs) → tools/perf/out/legivel-remendo/game.js (2116085 B)  40 ondas
+
+# Isolamento do vazamento de GPU — cada operação repetida 12 vezes; "sobras" = buffers criados nas 10 primeiras repetições e ainda vivos  [COM REMENDO tools/perf/remendos/indice-da-onda-sem-vazar.mjs]
+  troca de nível médio ↔ alto no meio da onda    | buffers vivos +0 | sobras: nenhuma
+  nova onda, mesma praia e mesmo nível           | buffers vivos +0 | sobras: nenhuma
+  troca de praia, mesmo nível                    | buffers vivos +0 | sobras: nenhuma
+  troca de hora                                  | buffers vivos +0 | sobras: nenhuma
+  troca de tamanho                               | buffers vivos +0 | sobras: nenhuma
+  24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais: 4 trocas de lado → +0 buffers vivos
+
+salvo em tools/perf/out/memoria-vazamento-remendo.json

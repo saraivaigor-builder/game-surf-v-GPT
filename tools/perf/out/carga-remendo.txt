@@ -1,0 +1,42 @@
+# perf-carga  2026-12-24T04:04:09Z  commit ec2131c  pacote 6f35d84fdd (1109071 B)
+
+# 4. Transições — ms de CPU do fio principal (JavaScript; sem o tempo de GPU e sem o tempo de compilar shader no driver)
+  pacote minificado COM REMENDO de rascunho (tools/perf/remendos/aparencia-so-quando-muda.mjs) → tools/perf/out/min-remendo-carga/game.js (1109143 B)
+transição                                                                        |  n | mediana |   máx | programas compilados nela
+primeiro toque: audio.unlock() (cria o AudioContext e o grafo)                   |  1 |    46,8 |  46,8 | 0–0
+primeiro toque: maior tarefa do fio principal no 1º segundo (toque + troca de te |  1 |    78,3 |  78,3 | 0–0
+abrir a seleção e escolher a praia (1ª vez)                                      |  1 |    26,8 |  26,8 | 0–0
+tocar em Surfar (1ª onda da sessão)                                              |  1 |    61,8 |  61,8 | 0–0
+1º quadro da 1ª onda (simulação + cena + lado JS do render)                      |  1 |    17,4 |  17,4 | 0–0
+programas de shader compilados NO MEIO da onda (quadros 2..600)                  |  7 |       – |     – | 0–0  em que quadros: [[],[],[],[],[],[],[]]
+troca de nível no meio da onda: governor.set() (malha, partículas, cenário)      |  4 |    10,1 |  20,4 | 0–0
+1º quadro depois da troca de nível                                               |  4 |     6,5 |  12,8 | 1–3
+fim da onda: _finishWave() inteiro                                               |  7 |    11,8 |  27,9 | 0–0
+  · gravar o perfil (localStorage, síncrono)                                     |  7 |     0,2 |   0,3 | 0–0
+  · montar a tela de resultado (DOM)                                             |  7 |     3,0 |   4,8 | 0–0
+  · replay de fundo: reexecutar a onda sem desenhar até o melhor momento         |  7 |     8,2 |  21,9 | 0–0  passos reexecutados: 2622, 646, 1716, 3218, 681, 650, 2621
+1º quadro da tela de resultado (replay de fundo)                                 |  7 |     6,4 |  10,6 | 0–0
+trocar de praia (sair do resultado + escolher outra)                             |  6 |    45,0 | 104,0 | 0–0
+tocar em Surfar (ondas seguintes)                                                |  6 |    12,4 |  18,5 | 0–0
+1º quadro das ondas seguintes                                                    |  6 |     5,6 |   9,4 | 0–0
+tocar em "outra onda"                                                            |  3 |     1,4 |   1,4 | 0–0
+1º quadro depois de "outra onda"                                                 |  3 |     4,0 |   6,2 | 0–0
+
+Quem usa os programas compilados em cada momento (objeto <pai> [material]; cada linha é uma passagem pelo momento):
+  ao escolher a praia
+     3× → 2: Mesh <cenario:arpoador> [ShaderMaterial] · Points <cenario:arpoador> [ShaderMaterial]
+     1× → 2: Mesh <cenario:cacimba> [ShaderMaterial] · Points <cenario:cacimba> [ShaderMaterial]
+     1× → 1: Mesh <cenario:itauna> [ShaderMaterial]
+     1× → 3: Mesh [ShaderMaterial] · Mesh <cenario:boldro> [ShaderMaterial] · Points <cenario:boldro> [ShaderMaterial]
+  no 1º quadro da onda
+     7× → 0: 
+  depois da troca de nível
+     2× → 3: Mesh [ShaderMaterial] · Mesh <cenario:arpoador> [ShaderMaterial] · Points <cenario:arpoador> [ShaderMaterial]
+     1× → 1: Mesh <cenario:itauna> [ShaderMaterial]
+     1× → 3: Mesh [ShaderMaterial] · Mesh <cenario:boldro> [ShaderMaterial] · Points <cenario:boldro> [ShaderMaterial]
+  no 1º quadro do resultado
+     10× → 0: 
+  no 1º quadro de "outra onda"
+     3× → 0: 
+
+salvo em tools/perf/out/carga-remendo.json

@@ -1,0 +1,22 @@
+# perf-segundo-plano  2026-12-24T04:05:02Z  commit ec2131c  janela de 4 s por estado
+estado                                         | jogo      | congelado | rAF    | dese-  | onda    | timers/s    | áudio (relógio andou) | CPU fio  | só script
+                                               |           |           | (*)    | nha?   | andou   | interv.+t.o.|                       |          |
+(*) com a página ativa só se diz se o laço roda (o ritmo é o do desenho por software, não é FPS); parado/congelado mostra callbacks ociosos por segundo
+abertura, antes do primeiro toque              | abertura  | não       |   roda |    sim |  1,50 s |   0,0 + 0,0 | sem contexto           |    2,3 % |    1,8 %
+menu depois do toque (onda de vitrine atrás)   | inicio    | não       |   roda |    sim |  3,23 s |   5,6 + 0,0 | running   (4,14 s)  |    6,4 % |    5,9 %
+surfando                                       | surf      | não       |   roda |    sim |  1,40 s |   2,9 + 0,0 | running   (4,19 s)  |    5,2 % |    4,7 %
+pausado (menu de pausa)                        | pausa     | não       |   roda |    sim |  0,00 s |   2,8 + 0,2 | running   (4,07 s)  |    3,3 % |    2,8 %
+surfando de novo (depois da contagem)          | surf      | não       |   roda |    sim |  2,10 s |   3,8 + 0,0 | running   (4,44 s)  |    2,8 % |    2,0 %
+A. escondido (evento), 0,3 s depois            | surf      | sim       |   60,2 |    não |  0,00 s |  25,0 + 0,0 | suspended (0,00 s)  |    1,0 % |    0,2 %  rAF e timers ainda entregues pelo navegador
+A. escondido (evento), 10 s depois             | surf      | sim       |   59,9 |    não |  0,00 s |  25,0 + 0,0 | suspended (0,00 s)  |    0,9 % |    0,1 %
+   custo do que sobra rodando em 2 s (relógio de fio): 121 callbacks de rAF = 7,14 ms · 50 timers = 2,57 ms · todas as tarefas do fio: 50,0 ms (2,50 % de um núcleo)
+   voltou: estado surf, congelado false, contagem de retomada sim, áudio running
+de volta, surfando                             | surf      | não       |   roda |    sim |  2,20 s |   3,4 + 0,2 | running   (4,13 s)  |    2,7 % |    2,0 %
+B. outra aba na frente                         | o Chromium sem tela manteve document.visibilityState = "visible": caso NÃO reproduzível aqui
+C. congelada (Page.setWebLifecycleState)       | o Chromium sem tela NÃO congelou a página (nenhum evento "freeze", o laço seguiu rodando): caso NÃO reproduzível aqui
+D. freeze / resume (document)                           | fora: congelado sim, estado surf, áudio suspended, onda andou 0,00 s e 0 desenhos em 1,5 s | de volta: congelado não, estado surf, áudio running
+D. pagehide / pageshow (window)                         | fora: congelado sim, estado surf, áudio suspended, onda andou 0,00 s e 0 desenhos em 1,5 s | de volta: congelado não, estado surf, áudio running
+D. blur / focus (window) — não deve congelar nem pausar | fora: congelado não, estado surf, áudio running, onda andou 0,80 s e 144 desenhos em 1,5 s | de volta: congelado não, estado surf, áudio running
+de volta do congelamento                       | surf      | não       |   roda |    sim |  2,20 s |   3,0 + 0,0 | running   (4,01 s)  |    2,9 % |    2,1 %
+
+salvo em tools/perf/out/segundo-plano.json

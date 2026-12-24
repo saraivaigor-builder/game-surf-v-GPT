@@ -1,0 +1,201 @@
+# perf-memoria  2026-12-24T04:35:03Z  commit ec2131c  pacote legível → tools/perf/out/legivel/game.js (2115878 B)  120 ondas
+ onda | praia · hora · tam · qualidade→nível · robô        | quadros | heap MB | geom | tex | prog | GL vivos tex/buf/prog/vao | CRIADOS NESTA ONDA: prog/tex/canvas (MB de textura enviados) | nós DOM | ouvintes | replays | localStorage kB
+    1 | arpoador · manha · pequeno · auto→baixo · variado              |   902 |    9,41 |   25 |   6 |   15 |    10/104/15/25 |   15/4/10 (4,1 MB) |    923 |    115 |    1 |    2,7
+    2 | cacimba · amanhecer · medio · baixo→baixo · excelente          |   663 |   10,47 |   26 |   6 |   16 |    10/108/16/26 |   16/4/12 (4,1 MB) |   1481 |    149 |    2 |    5,9
+    3 | itauna · manha · grande · alto→alto · casual +replay           |   518 |   10,58 |   19 |   4 |    9 |       8/80/9/16 |   24/6/16 (6,2 MB) |   2011 |    148 |    2 |    6,1
+    4 | itauna · manha · grande · alto→alto · beginner (outra onda)    |   902 |   11,03 |   25 |   6 |   16 |    10/105/16/25 |    14/4/4 (4,1 MB) |   2050 |    137 |    3 |   23,2
+    5 | bode · tarde · medio · auto→alto · tube                        |   902 |   11,16 |   26 |   6 |   17 |    10/109/17/26 |   16/4/12 (4,1 MB) |   1479 |    136 |    4 |   28,3
+    6 | conceicao · meio-dia · grande · baixo→baixo · aerial           |   723 |   11,59 |   25 |   6 |   16 |    10/107/16/25 |   15/4/12 (4,1 MB) |   1482 |    140 |    5 |   29,1
+    7 | maresias · manha · pequeno · alto→alto · variado +replay       |   816 |   11,53 |   19 |   4 |    9 |       8/82/9/16 |   23/6/16 (6,2 MB) |   1677 |    141 |    6 |   32,1
+    8 | itamambuca · amanhecer · medio · medio→medio · excelente       |   902 |   11,85 |   25 |   6 |   17 |    10/107/17/25 |   16/4/12 (4,1 MB) |   1636 |    137 |    6 |   34,7
+    9 | itamambuca · amanhecer · medio · medio→medio · casual (outra onda) |   902 |   11,93 |   25 |   6 |   17 |    10/107/17/25 |    14/4/4 (4,1 MB) |   1608 |    137 |    6 |   34,7
+   10 | felix · por-do-sol · pequeno · baixo→baixo · beginner          |   637 |   12,10 |   26 |   6 |   18 |    10/110/18/26 |   16/4/12 (4,1 MB) |   1606 |    150 |    6 |   34,9
+   11 | praia-grande · tarde · medio · alto→alto · tube +replay        |   902 |   11,90 |   20 |   4 |   11 |      8/86/11/17 |   25/6/16 (6,2 MB) |   1637 |    144 |    6 |   35,0
+   12 | prainha · meio-dia · grande · medio→medio · aerial             |   466 |   12,17 |   25 |   6 |   17 |    10/109/17/25 |   15/4/12 (4,1 MB) |   1965 |    136 |    6 |   35,2
+   13 | grumari · manha · pequeno · auto→alto · variado                |   769 |   12,28 |   25 |   6 |   17 |    10/110/17/25 |   16/4/12 (4,1 MB) |   2013 |    138 |    6 |   33,4
+   14 | grumari · manha · pequeno · auto→alto · excelente (outra onda) |   712 |   12,24 |   25 |   6 |   17 |    10/110/17/25 |    14/4/4 (4,1 MB) |   2007 |    140 |    6 |   32,6
+   15 | arpoador · noite · grande · alto→alto · casual +replay         |   910 |   12,08 |   20 |   4 |   11 |      8/89/11/17 |   25/6/16 (6,2 MB) |   2336 |    137 |    6 |   32,6
+   16 | cacimba · por-do-sol · pequeno · medio→medio · beginner        |   550 |   12,41 |   26 |   6 |   18 |    10/115/18/26 |   16/4/12 (4,1 MB) |   1468 |    141 |    6 |   32,6
+   17 | itauna · tarde · medio · auto→alto · tube                      |   902 |   12,45 |   26 |   6 |   18 |    10/116/18/26 |   18/4/12 (4,1 MB) |   2036 |    139 |    6 |   32,6
+   18 | boldro · meio-dia · grande · baixo→baixo · aerial              |   654 |   12,42 |   25 |   6 |   17 |    10/114/17/25 |   15/4/12 (4,1 MB) |   1483 |    139 |    6 |   32,8
+   19 | boldro · meio-dia · grande · baixo→baixo · variado (outra onda) +replay |   578 |   12,35 |   19 |   4 |   10 |      8/89/10/16 |    22/6/8 (6,2 MB) |   1504 |    147 |    6 |   32,0
+   20 | conceicao · amanhecer · medio · medio→medio · excelente        |   838 |   12,59 |   26 |   6 |   18 |    10/117/18/26 |   16/4/12 (4,1 MB) |   1543 |    141 |    6 |   31,4
+   21 | maresias · manha · grande · auto→medio · casual                |   716 |   12,57 |   25 |   6 |   17 |    10/115/17/25 |   15/4/12 (4,1 MB) |   1641 |    140 |    6 |   31,4
+   22 | itamambuca · por-do-sol · pequeno · baixo→baixo · beginner     |   902 |   12,54 |   25 |   6 |   17 |    10/115/17/25 |   15/4/12 (4,1 MB) |   1608 |    137 |    6 |   31,4
+   23 | camburi · tarde · medio · alto→alto · tube +replay             |   510 |   12,44 |   20 |   4 |   11 |      8/93/11/17 |   25/6/16 (6,2 MB) |   1614 |    144 |    6 |   31,5
+   24 | camburi · tarde · medio · alto→alto · aerial (outra onda)      |   494 |   12,55 |   26 |   6 |   18 |    10/118/18/26 |    14/4/4 (4,1 MB) |   1613 |    140 |    6 |   31,5
+   25 | praia-grande · manha · pequeno · auto→alto · variado           |   902 |   12,73 |   25 |   6 |   17 |    10/116/17/25 |   15/4/12 (4,1 MB) |   1753 |    138 |    6 |   31,6
+   26 | prainha · amanhecer · medio · baixo→baixo · excelente          |   902 |   12,78 |   26 |   6 |   18 |    10/119/18/26 |   16/4/12 (4,1 MB) |   2016 |    140 |    6 |   32,3
+   27 | grumari · tarde · grande · alto→alto · casual +replay          |   721 |   12,53 |   20 |   4 |   11 |      8/95/11/17 |   25/6/16 (6,2 MB) |   1976 |    136 |    6 |   32,3
+   28 | macumba · por-do-sol · pequeno · medio→medio · beginner        |   902 |   12,92 |   26 |   6 |   18 |    10/121/18/26 |   16/4/12 (4,1 MB) |   2108 |    135 |    6 |   32,4
+   29 | macumba · por-do-sol · pequeno · medio→medio · tube (outra onda) |   902 |   13,07 |   26 |   6 |   18 |    10/121/18/26 |    14/4/4 (4,1 MB) |   2108 |    145 |    6 |   32,4
+   30 | cacimba · meio-dia · grande · baixo→baixo · aerial             |   489 |   13,10 |   25 |   6 |   17 |    10/119/17/25 |   15/4/12 (4,1 MB) |   1468 |    135 |    6 |   32,4
+   31 | itauna · manha · pequeno · alto→alto · variado +replay         |   902 |   12,99 |   19 |   4 |   10 |      8/94/10/16 |   23/6/16 (6,2 MB) |   2090 |    137 |    6 |   32,0
+   32 | boldro · amanhecer · medio · medio→medio · excelente           |   546 |   13,23 |   26 |   6 |   18 |    10/122/18/26 |   16/4/12 (4,1 MB) |   1497 |    149 |    6 |   32,0
+   33 | bode · manha · grande · auto→medio · casual                    |   715 |   13,04 |   25 |   6 |   17 |    10/120/17/25 |   15/4/12 (4,1 MB) |   1485 |    134 |    6 |   32,0
+   34 | bode · manha · grande · auto→medio · beginner (outra onda)     |   915 |   13,19 |   25 |   6 |   17 |    10/120/17/25 |    14/4/4 (4,1 MB) |   1468 |    145 |    6 |   32,0
+   35 | maresias · tarde · medio · alto→alto · tube +replay            |   576 |   13,00 |   20 |   4 |   11 |      8/99/11/17 |   25/6/16 (6,2 MB) |   1627 |    132 |    6 |   32,0
+   36 | itamambuca · meio-dia · grande · medio→medio · aerial          |   773 |   13,09 |   25 |   6 |   17 |    10/122/17/25 |   15/4/12 (4,1 MB) |   1611 |    141 |    6 |   32,0
+   37 | camburi · manha · pequeno · auto→medio · variado               |   763 |   13,27 |   25 |   6 |   17 |    10/123/17/25 |   15/4/12 (4,1 MB) |   1629 |    145 |    6 |   32,0
+   38 | felix · amanhecer · medio · baixo→baixo · excelente            |   707 |   13,31 |   26 |   6 |   18 |    10/127/18/26 |   16/4/12 (4,1 MB) |   1632 |    145 |    6 |   32,0
+   39 | felix · amanhecer · medio · baixo→baixo · casual (outra onda) +replay |   515 |   13,06 |   20 |   4 |   11 |     8/102/11/17 |    23/6/8 (6,2 MB) |   1630 |    137 |    6 |   32,0
+   40 | prainha · por-do-sol · pequeno · medio→medio · beginner        |   897 |   13,28 |   26 |   6 |   18 |    10/127/18/26 |   16/4/12 (4,1 MB) |   1981 |    139 |    6 |   32,0
+   41 | grumari · tarde · medio · auto→medio · tube                    |   798 |   13,39 |   26 |   6 |   18 |    10/128/18/26 |   16/4/12 (4,1 MB) |   1956 |    148 |    6 |   32,0
+   42 | macumba · meio-dia · grande · baixo→baixo · aerial             |   902 |   13,38 |   25 |   6 |   17 |    10/125/17/25 |   15/4/12 (4,1 MB) |   2236 |    142 |    6 |   32,0
+   43 | arpoador · manha · pequeno · alto→alto · variado +replay       |   902 |   13,23 |   19 |   4 |   10 |     8/100/10/16 |   23/6/16 (6,2 MB) |   2454 |    136 |    6 |   32,0
+   44 | arpoador · manha · pequeno · alto→alto · excelente (outra onda) |   902 |   13,40 |   25 |   6 |   17 |    10/125/17/25 |    14/4/4 (4,1 MB) |   2465 |    137 |    6 |   32,0
+   45 | itauna · manha · grande · auto→alto · casual                   |   936 |   13,43 |   25 |   6 |   17 |    10/126/17/25 |   15/4/12 (4,1 MB) |   2031 |    136 |    6 |   32,0
+   46 | boldro · por-do-sol · pequeno · baixo→baixo · beginner         |   833 |   13,49 |   26 |   6 |   18 |    10/129/18/26 |   16/4/12 (4,1 MB) |   1491 |    142 |    6 |   32,0
+   47 | bode · tarde · medio · alto→alto · tube +replay                |   902 |   13,30 |   20 |   4 |   11 |     8/104/11/17 |   25/6/16 (6,2 MB) |   1477 |    139 |    6 |   32,0
+   48 | conceicao · meio-dia · grande · medio→medio · aerial           |   849 |   13,48 |   25 |   6 |   17 |    10/127/17/25 |   15/4/12 (4,1 MB) |   1485 |    139 |    6 |   32,0
+   49 | conceicao · meio-dia · grande · medio→medio · variado (outra onda) |   668 |   13,40 |   25 |   6 |   17 |    10/127/17/25 |    14/4/4 (4,1 MB) |   1531 |    147 |    6 |   32,0
+   50 | itamambuca · amanhecer · medio · baixo→baixo · excelente       |   920 |   13,40 |   25 |   6 |   17 |    10/128/17/25 |   15/4/12 (4,1 MB) |   1680 |    137 |    6 |   16,8
+   51 | camburi · tarde · grande · alto→alto · casual +replay          |   683 |   13,17 |   20 |   4 |   11 |     8/107/11/17 |   25/6/16 (6,2 MB) |   1628 |    133 |    6 |   16,8
+   52 | felix · por-do-sol · pequeno · medio→medio · beginner          |   803 |   13,48 |   26 |   6 |   18 |    10/133/18/26 |   16/4/12 (4,1 MB) |   1617 |    137 |    6 |   16,8
+   53 | praia-grande · tarde · medio · auto→medio · tube               |   902 |   13,54 |   26 |   6 |   18 |    10/134/18/26 |   16/4/12 (4,1 MB) |   1645 |    145 |    6 |   16,8
+   54 | praia-grande · tarde · medio · auto→medio · aerial (outra onda) |   902 |   13,53 |   26 |   6 |   18 |    10/134/18/26 |    14/4/4 (4,1 MB) |   1681 |    139 |    6 |   16,8
+   55 | grumari · manha · pequeno · alto→alto · variado +replay        |   339 |   13,28 |   19 |   4 |   10 |     8/106/10/16 |   23/6/16 (6,2 MB) |   1958 |    146 |    6 |   16,8
+   56 | macumba · amanhecer · medio · medio→medio · excelente          |   930 |   13,65 |   26 |   6 |   18 |    10/134/18/26 |   16/4/12 (4,1 MB) |   2273 |    136 |    6 |   16,8
+   57 | arpoador · noite · grande · auto→medio · casual                |   902 |   13,56 |   26 |   6 |   18 |    10/135/18/26 |   16/4/12 (4,1 MB) |   2333 |    147 |    6 |   16,8
+   58 | cacimba · por-do-sol · pequeno · baixo→baixo · beginner        |   538 |   13,57 |   26 |   6 |   18 |    10/135/18/26 |   16/4/12 (4,1 MB) |   1468 |    143 |    6 |   16,8
+   59 | cacimba · por-do-sol · pequeno · baixo→baixo · tube (outra onda) +replay |   723 |   13,33 |   20 |   4 |   11 |     8/110/11/17 |    23/6/8 (6,2 MB) |   1469 |    140 |    6 |   16,8
+   60 | boldro · meio-dia · grande · medio→medio · aerial              |   541 |   13,54 |   25 |   6 |   17 |    10/132/17/25 |   15/4/12 (4,1 MB) |   1485 |    137 |    6 |   16,8
+   61 | bode · manha · pequeno · auto→medio · variado                  |   902 |   13,61 |   25 |   6 |   17 |    10/133/17/25 |   15/4/12 (4,1 MB) |   1520 |    136 |    6 |   16,8
+   62 | conceicao · amanhecer · medio · baixo→baixo · excelente        |   902 |   13,61 |   26 |   6 |   18 |    10/137/18/26 |   16/4/12 (4,1 MB) |   1548 |    140 |    6 |   16,9
+   63 | maresias · manha · grande · alto→alto · casual +replay         |   390 |   13,34 |   19 |   4 |   10 |     8/110/10/16 |   23/6/16 (6,2 MB) |   1634 |    144 |    6 |   16,9
+   64 | maresias · manha · grande · alto→alto · beginner (outra onda)  |   402 |   13,57 |   25 |   6 |   17 |    10/135/17/25 |    14/4/4 (4,1 MB) |   1613 |    142 |    6 |   16,9
+   65 | camburi · tarde · medio · auto→alto · tube                     |   676 |   13,56 |   26 |   6 |   18 |    10/139/18/26 |   16/4/12 (4,1 MB) |   1613 |    146 |    6 |   16,9
+   66 | felix · meio-dia · grande · baixo→baixo · aerial               |   572 |   13,53 |   25 |   6 |   17 |    10/137/17/25 |   15/4/12 (4,1 MB) |   1611 |    137 |    6 |   16,9
+   67 | praia-grande · manha · pequeno · alto→alto · variado +replay   |   908 |   13,48 |   19 |   4 |   10 |     8/112/10/16 |   23/6/16 (6,2 MB) |   1747 |    133 |    6 |   16,9
+   68 | prainha · amanhecer · medio · medio→medio · excelente          |   889 |   13,61 |   26 |   6 |   18 |    10/140/18/26 |   16/4/12 (4,1 MB) |   2009 |    136 |    6 |   16,9
+   69 | prainha · amanhecer · medio · medio→medio · casual (outra onda) |   902 |   13,59 |   26 |   6 |   18 |    10/140/18/26 |    14/4/4 (4,1 MB) |   1991 |    142 |    6 |   16,9
+   70 | macumba · por-do-sol · pequeno · baixo→baixo · beginner        |   902 |   13,64 |   26 |   6 |   18 |    10/140/18/26 |   16/4/12 (4,1 MB) |   2124 |    140 |    6 |   16,9
+   71 | arpoador · tarde · medio · alto→alto · tube +replay            |   902 |   13,49 |   20 |   4 |   11 |     8/115/11/17 |   25/6/16 (6,2 MB) |   2409 |    147 |    6 |   16,9
+   72 | cacimba · meio-dia · grande · medio→medio · aerial             |   592 |   13,65 |   25 |   6 |   17 |    10/137/17/25 |   15/4/12 (4,1 MB) |   1461 |    134 |    6 |   16,9
+   73 | itauna · manha · pequeno · auto→alto · variado                 |   950 |   13,69 |   25 |   6 |   17 |    10/138/17/25 |   16/4/12 (4,1 MB) |   2089 |    136 |    6 |   16,9
+   74 | itauna · manha · pequeno · auto→alto · excelente (outra onda)  |   682 |   13,70 |   25 |   6 |   17 |    10/138/17/25 |    14/4/4 (4,1 MB) |   2059 |    133 |    6 |   16,9
+   75 | bode · manha · grande · alto→alto · casual +replay             |   739 |   13,53 |   19 |   4 |   10 |     8/114/10/16 |   23/6/16 (6,2 MB) |   1477 |    142 |    6 |   16,9
+   76 | conceicao · por-do-sol · pequeno · medio→medio · beginner      |   902 |   13,67 |   26 |   6 |   18 |    10/143/18/26 |   16/4/12 (4,1 MB) |   1482 |    141 |    6 |   16,9
+   77 | maresias · tarde · medio · auto→medio · tube                   |   727 |   13,71 |   26 |   6 |   18 |    10/144/18/26 |   16/4/12 (4,1 MB) |   1624 |    144 |    6 |   16,9
+   78 | itamambuca · meio-dia · grande · baixo→baixo · aerial          |   925 |   13,53 |   25 |   6 |   17 |    10/141/17/25 |   15/4/12 (4,1 MB) |   1603 |    137 |    6 |   16,9
+   79 | itamambuca · meio-dia · grande · baixo→baixo · variado (outra onda) +replay |   902 |   13,48 |   19 |   4 |   10 |     8/116/10/16 |    22/6/8 (6,2 MB) |   1664 |    142 |    6 |   17,7
+   80 | felix · amanhecer · medio · medio→medio · excelente            |   473 |   13,70 |   26 |   6 |   18 |    10/144/18/26 |   16/4/12 (4,1 MB) |   1623 |    139 |    6 |   17,7
+   81 | praia-grande · tarde · grande · auto→medio · casual            |   902 |   13,74 |   26 |   6 |   18 |    10/145/18/26 |   16/4/12 (4,1 MB) |   1699 |    145 |    6 |   17,7
+   82 | prainha · por-do-sol · pequeno · baixo→baixo · beginner        |   913 |   13,78 |   26 |   6 |   18 |    10/146/18/26 |   16/4/12 (4,1 MB) |   1972 |    136 |    6 |   17,7
+   83 | grumari · tarde · medio · alto→alto · tube +replay             |   840 |   13,58 |   20 |   4 |   11 |     8/122/11/17 |   25/6/16 (6,2 MB) |   1956 |    137 |    6 |   17,7
+   84 | grumari · tarde · medio · alto→alto · aerial (outra onda)      |   662 |   13,77 |   26 |   6 |   18 |    10/147/18/26 |    14/4/4 (4,1 MB) |   1965 |    132 |    6 |   17,7
+   85 | arpoador · manha · pequeno · auto→alto · variado               |   902 |   13,81 |   25 |   6 |   17 |    10/145/17/25 |   15/4/12 (4,1 MB) |   2450 |    136 |    6 |   17,7
+   86 | cacimba · amanhecer · medio · baixo→baixo · excelente          |   723 |   13,80 |   26 |   6 |   18 |    10/148/18/26 |   16/4/12 (4,1 MB) |   1482 |    142 |    6 |   17,7
+   87 | itauna · manha · grande · alto→alto · casual +replay           |   750 |   13,60 |   19 |   4 |   10 |     8/120/10/16 |   23/6/16 (6,2 MB) |   2029 |    136 |    6 |   17,7
+   88 | boldro · por-do-sol · pequeno · medio→medio · beginner         |   620 |   13,79 |   26 |   6 |   18 |    10/148/18/26 |   16/4/12 (4,1 MB) |   1499 |    137 |    6 |   17,7
+   89 | boldro · por-do-sol · pequeno · medio→medio · tube (outra onda) |   698 |   13,79 |   26 |   6 |   18 |    10/149/18/26 |    14/4/4 (4,1 MB) |   1483 |    144 |    6 |   17,7
+   90 | conceicao · meio-dia · grande · baixo→baixo · aerial           |   772 |   13,88 |   25 |   6 |   17 |    10/146/17/25 |   15/4/12 (4,1 MB) |   1493 |    140 |    6 |   17,7
+   91 | maresias · manha · pequeno · alto→alto · variado +replay       |   851 |   13,70 |   19 |   4 |   10 |     8/122/10/16 |   23/6/16 (6,2 MB) |   1651 |    133 |    6 |   17,7
+   92 | itamambuca · amanhecer · medio · medio→medio · excelente       |   902 |   13,66 |   25 |   6 |   17 |    10/147/17/25 |   15/4/12 (4,1 MB) |   1667 |    141 |    6 |   17,7
+   93 | camburi · tarde · grande · auto→medio · casual                 |   535 |   13,69 |   26 |   6 |   18 |    10/151/18/26 |   16/4/12 (4,1 MB) |   1633 |    140 |    6 |   17,7
+   94 | camburi · tarde · grande · auto→medio · beginner (outra onda)  |   476 |   13,82 |   26 |   6 |   18 |    10/152/18/26 |    14/4/4 (4,1 MB) |   1612 |    148 |    6 |   17,7
+   95 | praia-grande · tarde · medio · alto→alto · tube +replay        |   902 |   13,49 |   20 |   4 |   11 |     8/128/11/17 |   25/6/16 (6,2 MB) |   1647 |    141 |    6 |   17,7
+   96 | prainha · meio-dia · grande · medio→medio · aerial             |   779 |   13,73 |   25 |   6 |   17 |    10/150/17/25 |   15/4/12 (4,1 MB) |   1967 |    136 |    6 |   17,7
+   97 | grumari · manha · pequeno · auto→medio · variado               |   435 |   13,87 |   25 |   6 |   17 |    10/151/17/25 |   15/4/12 (4,1 MB) |   1982 |    146 |    6 |   17,7
+   98 | macumba · amanhecer · medio · baixo→baixo · excelente          |   902 |   13,90 |   26 |   6 |   18 |    10/155/18/26 |   16/4/12 (4,1 MB) |   2265 |    137 |    6 |   17,7
+   99 | macumba · amanhecer · medio · baixo→baixo · casual (outra onda) +replay |   902 |   13,69 |   20 |   4 |   11 |     8/130/11/17 |    23/6/8 (6,2 MB) |   2244 |    140 |    6 |   17,7
+  100 | cacimba · por-do-sol · pequeno · medio→medio · beginner        |   431 |   13,86 |   26 |   6 |   18 |    10/155/18/26 |   16/4/12 (4,1 MB) |   1468 |    141 |    6 |   17,7
+  101 | itauna · tarde · medio · auto→alto · tube                      |   902 |   13,93 |   26 |   6 |   18 |    10/155/18/26 |   18/4/12 (4,1 MB) |   2026 |    148 |    6 |   17,7
+  102 | boldro · meio-dia · grande · baixo→baixo · aerial              |   504 |   13,89 |   25 |   6 |   17 |    10/152/17/25 |   15/4/12 (4,1 MB) |   1484 |    138 |    6 |   17,7
+  103 | bode · manha · pequeno · alto→alto · variado +replay           |   902 |   13,74 |   19 |   4 |   10 |     8/127/10/16 |   23/6/16 (6,2 MB) |   1522 |    138 |    6 |   17,7
+  104 | bode · manha · pequeno · alto→alto · excelente (outra onda)    |   902 |   13,94 |   25 |   6 |   17 |    10/153/17/25 |    14/4/4 (4,1 MB) |   1518 |    134 |    6 |   17,7
+  105 | maresias · manha · grande · auto→alto · casual                 |   457 |   13,81 |   25 |   6 |   17 |    10/154/17/25 |   15/4/12 (4,1 MB) |   1641 |    144 |    6 |   17,7
+  106 | itamambuca · por-do-sol · pequeno · baixo→baixo · beginner     |   902 |   13,83 |   25 |   6 |   17 |    10/154/17/25 |   15/4/12 (4,1 MB) |   1615 |    143 |    6 |   17,7
+  107 | camburi · tarde · medio · alto→alto · tube +replay             |   757 |   13,69 |   20 |   4 |   11 |     8/132/11/17 |   25/6/16 (6,2 MB) |   1616 |    136 |    6 |   17,7
+  108 | felix · meio-dia · grande · medio→medio · aerial               |   528 |   13,81 |   25 |   6 |   17 |    10/154/17/25 |   15/4/12 (4,1 MB) |   1626 |    137 |    6 |   17,7
+  109 | felix · meio-dia · grande · medio→medio · variado (outra onda) |   687 |   13,92 |   25 |   6 |   17 |    10/155/17/25 |    14/4/4 (4,1 MB) |   1609 |    141 |    6 |   17,7
+  110 | prainha · amanhecer · medio · baixo→baixo · excelente          |   838 |   13,93 |   26 |   6 |   18 |    10/159/18/26 |   16/4/12 (4,1 MB) |   1999 |    137 |    6 |   17,7
+  111 | grumari · tarde · grande · alto→alto · casual +replay          |   695 |   13,71 |   20 |   4 |   11 |     8/135/11/17 |   25/6/16 (6,2 MB) |   1989 |    138 |    6 |   17,7
+  112 | macumba · por-do-sol · pequeno · medio→medio · beginner        |   902 |   13,89 |   26 |   6 |   18 |    10/160/18/26 |   16/4/12 (4,1 MB) |   2118 |    136 |    6 |   17,7
+  113 | arpoador · tarde · medio · auto→medio · tube                   |   902 |   13,98 |   26 |   6 |   18 |    10/161/18/26 |   16/4/12 (4,1 MB) |   2406 |    151 |    6 |   17,7
+  114 | arpoador · tarde · medio · auto→medio · aerial (outra onda)    |   908 |   14,00 |   26 |   6 |   18 |    10/161/18/26 |    14/4/4 (4,1 MB) |   2416 |    133 |    6 |   17,7
+  115 | itauna · manha · pequeno · alto→alto · variado +replay         |   902 |   13,85 |   19 |   4 |   10 |     8/134/10/16 |   23/6/16 (6,2 MB) |   2050 |    133 |    6 |   17,7
+  116 | boldro · amanhecer · medio · medio→medio · excelente           |   902 |   14,01 |   26 |   6 |   18 |    10/162/18/26 |   16/4/12 (4,1 MB) |   1507 |    138 |    6 |   17,7
+  117 | bode · manha · grande · auto→medio · casual                    |   418 |   13,99 |   25 |   6 |   17 |    10/160/17/25 |   15/4/12 (4,1 MB) |   1475 |    137 |    6 |   17,7
+  118 | conceicao · por-do-sol · pequeno · baixo→baixo · beginner      |   902 |   13,99 |   26 |   6 |   18 |    10/163/18/26 |   16/4/12 (4,1 MB) |   1482 |    143 |    6 |   17,7
+  119 | conceicao · por-do-sol · pequeno · baixo→baixo · tube (outra onda) +replay |   902 |   13,80 |   20 |   4 |   11 |     8/138/11/17 |    23/6/8 (6,2 MB) |   1484 |    147 |    6 |   17,7
+  120 | itamambuca · meio-dia · grande · medio→medio · aerial          |   918 |   13,89 |   25 |   6 |   17 |    10/160/17/25 |   15/4/12 (4,1 MB) |   1603 |    137 |    6 |   17,7
+
+# Tendência nas ondas 11..120 (depois de coleta forçada)
+série                        | onda 11 | última | mín–máx | inclinação por onda | r²
+heap JS (bytes)              |  11,90 MB |  13,89 MB | 11,90 MB–14,01 MB |    14,2 kB | 0,79
+ArrayBuffers (n)             |       414 |       364 | 359–419 |      -0,02 | 0,00
+geometrias three             |        20 |        25 | 19–26 |       0,00 | 0,00
+texturas three               |         4 |         6 | 4–6 |       0,00 | 0,00
+programas three              |        11 |        17 | 10–18 |       0,00 | 0,00
+texturas WebGL vivas         |         8 |        10 | 8–10 |       0,00 | 0,00
+buffers WebGL vivos          |        86 |       160 | 86–163 |       0,47 | 0,65
+programas WebGL vivos        |        11 |        17 | 10–18 |       0,00 | 0,00
+VAOs WebGL vivos             |        17 |        25 | 16–26 |       0,00 | 0,00
+objetos na cena              |        69 |        68 | 68–69 |      -0,00 | 0,00
+nós de DOM                   |      1637 |      1603 | 1461–2465 |      -0,10 | 0,00
+ouvintes de evento           |       144 |       137 | 132–151 |      -0,01 | 0,00
+localStorage (caracteres)    |     35888 |     18153 | 17207–36052 |    -186,75 | 0,66
+replays guardados            |         6 |         6 | 6–6 |       0,00 | 0,00
+
+# Recursos de GPU criados por transição (média; ondas 2..N)
+  troca de praia                     (71×): 15,6 programas compilados · 4,0 texturas · 61 buffers · 12,0 canvases 2D (0,00 MP pintados e enviados) · 4,1 MB de textura enviados
+  troca de praia + replay            (24×): 24,0 programas compilados · 6,0 texturas · 93 buffers · 16,0 canvases 2D (0,00 MP pintados e enviados) · 6,2 MB de textura enviados
+  outra onda (mesma praia)           (18×): 14,0 programas compilados · 4,0 texturas · 50 buffers · 4,0 canvases 2D (0,00 MP pintados e enviados) · 4,1 MB de textura enviados
+  outra onda (mesma praia) + replay  (6×): 22,7 programas compilados · 6,0 texturas · 82 buffers · 8,0 canvases 2D (0,00 MP pintados e enviados) · 6,2 MB de textura enviados
+# Envios de textura (tamanho, formato interno, origem → quantas vezes em toda a bateria)
+   271×  512×1024 fmt 0x8c43 de texStorage2D×11
+   271×  128×128 fmt 0x8c43 de texStorage2D×8
+     7×  1×1 fmt 0x1908 de Uint8Array
+     2×  256×256 fmt 0x8058 de texStorage2D×9
+     1×  16×16 fmt 0x822f de texStorage2D×1
+     1×  16×16 fmt 0x8814 de texStorage2D×1
+
+texturas WebGL criadas no total: 550 · buffers criados: 8118 · programas criados: 2108 · canvases criados: 1370 (no DOM: 1)
+replays: 6 guardados (máximo por praia 2); maior replay 2910 caracteres; último replay 238 caracteres; perfil em localStorage 17,7 kB
+
+# Quem segura memória alocada nas ondas 11..120 e ainda viva no fim (amostragem; total ≈ 1436 kB)
+     324,6 kB  exec — (nativo) ← parseUniform — three.js ← WebGLUniforms — three.js ← onFirstUse — three.js
+     244,3 kB  replace — (nativo) ← postcardSvg — src/ui/postal.js ← postal — src/ui/pecas.js ← render — src/ui/telas/praias.js
+     120,2 kB  replace — (nativo) ← WebGLProgram — three.js ← getProgram — three.js ← setProgram — three.js
+     112,2 kB  exec — (nativo) ← WebGLUniforms — three.js ← onFirstUse — three.js ← setProgram — three.js
+      88,9 kB  cloneUniforms — three.js ← getProgram — three.js ← setProgram — three.js ← WebGLRenderer.renderBufferDirect — three.js
+      63,4 kB  join — (nativo) ← WebGLProgram — three.js ← getProgram — three.js ← setProgram — three.js
+      42,2 kB  hypot — (nativo) ← update — src/render/waveMesh.js ← advance — src/render/view.js ← update — src/app/adapters.js
+      36,1 kB  replace — (nativo) ← resolveIncludes — three.js ← WebGLProgram — three.js ← acquireProgram — three.js
+      24,2 kB  WebGLUniforms — three.js ← onFirstUse — three.js ← setProgram — three.js ← WebGLRenderer.renderBufferDirect — three.js
+      12,2 kB  buildScenery — src/render/scenery.js ← _buildScenery — src/render/view.js ← setBeach — src/render/view.js ← setBeach — src/app/adapters.js
+
+# Instantâneos do heap: onda 10 → onda 120 (objetos vivos, bytes próprios): 44,06 MB → 46,85 MB (25,9 kB por onda)
+  o que mais cresceu (tipo · nome | bytes a mais | objetos a mais | por onda):
+     +1407,6 kB |   +3167 |  12,80 kB | code · (código compilado e metadados de função)
+      +999,7 kB |      -2 |   9,09 kB | native · system / JSArrayBufferData
+      +257,1 kB |    +875 |   2,34 kB | string · (texto)
+      +121,8 kB |    +919 |   1,11 kB | native · system / WeakArrayList
+       +24,2 kB |    +141 |   0,22 kB | native · PerformanceLongAnimationFrameTiming
+       +17,2 kB |     +10 |   0,16 kB | native · blink::GridSizingTrackCollection
+       +14,6 kB |    +374 |   0,13 kB | object shape · system / Map
+        +9,9 kB |    +301 |   0,09 kB | object · Object
+        +8,7 kB |     +62 |   0,08 kB | native · blink::CachedMatchedProperties
+        +8,3 kB |     +77 |   0,08 kB | object shape · system / DescriptorArray
+        +6,5 kB |    +765 |   0,06 kB | number · (número)
+        +5,6 kB |     +79 |   0,05 kB | native · blink::ComputedStyle
+        +4,6 kB |     +59 |   0,04 kB | native · blink::ComputedStyleBase::StyleSVGData
+        +4,3 kB |    +111 |   0,04 kB | native · blink::SampledEffect
+        +3,9 kB |    +126 |   0,04 kB | native · blink::cssvalue::CSSColor
+        +3,9 kB |     +50 |   0,04 kB | native · WebGLBuffer
+  o que mais encolheu:
+       -32,0 kB |       0 | native · blink::HeapHashTableBacking<blink::HashTable<unsigned int, b…
+       -29,1 kB |      39 | native · system / ExternalStringData
+       -10,9 kB |      14 | array · (object elements)
+        -3,1 kB |     -40 | native · AudioParam
+
+# Isolamento do vazamento de GPU — cada operação repetida 12 vezes; "sobras" = buffers criados nas 10 primeiras repetições e ainda vivos
+  troca de nível médio ↔ alto no meio da onda    | buffers vivos +0 | sobras: nenhuma
+  nova onda, mesma praia e mesmo nível           | buffers vivos +7 | sobras: 5 × índice Uint16Array de 220968 B (estático) = 1079 kB de GPU
+  troca de praia, mesmo nível                    | buffers vivos +12 | sobras: 7 × índice Uint16Array de 220968 B (estático) = 1511 kB de GPU
+  troca de hora                                  | buffers vivos +4 | sobras: 2 × índice Uint16Array de 220968 B (estático) = 432 kB de GPU
+  troca de tamanho                               | buffers vivos +5 | sobras: 4 × índice Uint16Array de 220968 B (estático) = 863 kB de GPU
+  24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais: 8 trocas de lado → +11 buffers vivos
+
+salvo em tools/perf/out/memoria-120.json

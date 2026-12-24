@@ -1,0 +1,4292 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T04:08:30Z",
+ "remendo": null,
+ "ondas": [
+  {
+   "i": 1,
+   "pedido": {
+    "praia": "arpoador",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "auto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "arpoador",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "auto",
+   "heap": 9746564,
+   "heapTotal": 10555392,
+   "arrayBuffers": 379,
+   "nos": 914,
+   "ouvintes": 119,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 15,
+   "gl": {
+    "texturas": 10,
+    "buffers": 105,
+    "programas": 15,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 14,
+    "criadas": {
+     "texturas": 14,
+     "buffers": 173,
+     "programas": 32
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 7014428,
+    "canvasPx": 0,
+    "bufN": 173
+   },
+   "localStorageChars": 3045,
+   "replaysGuardados": 1,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 1770,
+   "ultimoReplayChars": 1770,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 17,
+    "texturas": 4,
+    "buffers": 66,
+    "canvases": 10,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 2,
+   "pedido": {
+    "praia": "cacimba",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "baixo",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "cacimba",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 577,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 11058180,
+   "heapTotal": 11866112,
+   "arrayBuffers": 391,
+   "nos": 1479,
+   "ouvintes": 148,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 16,
+   "gl": {
+    "texturas": 10,
+    "buffers": 109,
+    "programas": 16,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 26,
+    "criadas": {
+     "texturas": 18,
+     "buffers": 232,
+     "programas": 48
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 11339804,
+    "canvasPx": 0,
+    "bufN": 232
+   },
+   "localStorageChars": 6101,
+   "replaysGuardados": 2,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2462,
+   "ultimoReplayChars": 2462,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 59,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 3,
+   "pedido": {
+    "praia": "itauna",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "alto",
+    "bot": "casual",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "itauna",
+   "hora": "manha",
+   "tamanho": "grande",
+   "quadros": 503,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 11101224,
+   "heapTotal": 12128256,
+   "arrayBuffers": 404,
+   "nos": 2011,
+   "ouvintes": 148,
+   "documentos": 1,
+   "geometrias": 19,
+   "texturas": 4,
+   "programas": 9,
+   "gl": {
+    "texturas": 8,
+    "buffers": 82,
+    "programas": 9,
+    "shaders": 0,
+    "vaos": 16,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 42,
+    "criadas": {
+     "texturas": 24,
+     "buffers": 322,
+     "programas": 72
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 17827868,
+    "canvasPx": 0,
+    "bufN": 322
+   },
+   "localStorageChars": 6259,
+   "replaysGuardados": 2,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2462,
+   "ultimoReplayChars": 82,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 24,
+    "texturas": 6,
+    "buffers": 90,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 4,
+   "pedido": {
+    "praia": "boldro",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "medio",
+    "bot": "beginner",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "itauna",
+   "hora": "manha",
+   "tamanho": "grande",
+   "quadros": 822,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 11548688,
+   "heapTotal": 12652544,
+   "arrayBuffers": 385,
+   "nos": 2017,
+   "ouvintes": 134,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 16,
+   "gl": {
+    "texturas": 10,
+    "buffers": 107,
+    "programas": 16,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 46,
+    "criadas": {
+     "texturas": 28,
+     "buffers": 372,
+     "programas": 86
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 22153244,
+    "canvasPx": 0,
+    "bufN": 372
+   },
+   "localStorageChars": 22084,
+   "replaysGuardados": 3,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 15418,
+   "ultimoReplayChars": 15418,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 50,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 5,
+   "pedido": {
+    "praia": "bode",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "auto",
+    "bot": "tube",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "bode",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "auto",
+   "heap": 11683312,
+   "heapTotal": 12652544,
+   "arrayBuffers": 395,
+   "nos": 1465,
+   "ouvintes": 146,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 111,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 58,
+    "criadas": {
+     "texturas": 32,
+     "buffers": 431,
+     "programas": 102
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 26478620,
+    "canvasPx": 0,
+    "bufN": 431
+   },
+   "localStorageChars": 27167,
+   "replaysGuardados": 4,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 15418,
+   "ultimoReplayChars": 4530,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 59,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 6,
+   "pedido": {
+    "praia": "conceicao",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "baixo",
+    "bot": "aerial",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "conceicao",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 620,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 11931556,
+   "heapTotal": 12914688,
+   "arrayBuffers": 382,
+   "nos": 1496,
+   "ouvintes": 138,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 16,
+   "gl": {
+    "texturas": 10,
+    "buffers": 109,
+    "programas": 16,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 70,
+    "criadas": {
+     "texturas": 36,
+     "buffers": 491,
+     "programas": 117
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 30803996,
+    "canvasPx": 0,
+    "bufN": 491
+   },
+   "localStorageChars": 27908,
+   "replaysGuardados": 5,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 15418,
+   "ultimoReplayChars": 118,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 7,
+   "pedido": {
+    "praia": "maresias",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "alto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "maresias",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 580,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 12054652,
+   "heapTotal": 13176832,
+   "arrayBuffers": 412,
+   "nos": 1670,
+   "ouvintes": 142,
+   "documentos": 1,
+   "geometrias": 19,
+   "texturas": 4,
+   "programas": 9,
+   "gl": {
+    "texturas": 8,
+    "buffers": 84,
+    "programas": 9,
+    "shaders": 0,
+    "vaos": 16,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 86,
+    "criadas": {
+     "texturas": 42,
+     "buffers": 581,
+     "programas": 140
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 37292060,
+    "canvasPx": 0,
+    "bufN": 581
+   },
+   "localStorageChars": 31246,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 15418,
+   "ultimoReplayChars": 2742,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 23,
+    "texturas": 6,
+    "buffers": 90,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 8,
+   "pedido": {
+    "praia": "itamambuca",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "medio",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "itamambuca",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 12456808,
+   "heapTotal": 13176832,
+   "arrayBuffers": 367,
+   "nos": 1646,
+   "ouvintes": 141,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 109,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 98,
+    "criadas": {
+     "texturas": 46,
+     "buffers": 641,
+     "programas": 156
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 41617436,
+    "canvasPx": 0,
+    "bufN": 641
+   },
+   "localStorageChars": 18763,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 4530,
+   "ultimoReplayChars": 2670,
+   "cenaObjetos": 68,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 9,
+   "pedido": {
+    "praia": "camburi",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "auto",
+    "bot": "casual",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "itamambuca",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 910,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 12587292,
+   "heapTotal": 13701120,
+   "arrayBuffers": 363,
+   "nos": 1600,
+   "ouvintes": 141,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 109,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 102,
+    "criadas": {
+     "texturas": 50,
+     "buffers": 691,
+     "programas": 170
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 45942812,
+    "canvasPx": 0,
+    "bufN": 691
+   },
+   "localStorageChars": 18763,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 4530,
+   "ultimoReplayChars": 198,
+   "cenaObjetos": 68,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 50,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 10,
+   "pedido": {
+    "praia": "felix",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "baixo",
+    "bot": "beginner",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "felix",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 676,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 12628348,
+   "heapTotal": 13701120,
+   "arrayBuffers": 366,
+   "nos": 1613,
+   "ouvintes": 150,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 112,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 114,
+    "criadas": {
+     "texturas": 54,
+     "buffers": 754,
+     "programas": 186
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 50268188,
+    "canvasPx": 0,
+    "bufN": 754
+   },
+   "localStorageChars": 18926,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 4530,
+   "ultimoReplayChars": 7382,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 11,
+   "pedido": {
+    "praia": "praia-grande",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "alto",
+    "bot": "tube",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "praia-grande",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 12479980,
+   "heapTotal": 13701120,
+   "arrayBuffers": 414,
+   "nos": 1637,
+   "ouvintes": 144,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 88,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 130,
+    "criadas": {
+     "texturas": 60,
+     "buffers": 850,
+     "programas": 211
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 56756252,
+    "canvasPx": 0,
+    "bufN": 850
+   },
+   "localStorageChars": 19106,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 4530,
+   "ultimoReplayChars": 2110,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 25,
+    "texturas": 6,
+    "buffers": 96,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 12,
+   "pedido": {
+    "praia": "prainha",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "medio",
+    "bot": "aerial",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "prainha",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 516,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 12740932,
+   "heapTotal": 13701120,
+   "arrayBuffers": 380,
+   "nos": 1965,
+   "ouvintes": 136,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 111,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 142,
+    "criadas": {
+     "texturas": 64,
+     "buffers": 910,
+     "programas": 226
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 61081628,
+    "canvasPx": 0,
+    "bufN": 910
+   },
+   "localStorageChars": 19271,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 4530,
+   "ultimoReplayChars": 102,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 13,
+   "pedido": {
+    "praia": "grumari",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "auto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "grumari",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "auto",
+   "heap": 12942372,
+   "heapTotal": 13963264,
+   "arrayBuffers": 387,
+   "nos": 2003,
+   "ouvintes": 140,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 112,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 154,
+    "criadas": {
+     "texturas": 68,
+     "buffers": 976,
+     "programas": 242
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 65407004,
+    "canvasPx": 0,
+    "bufN": 976
+   },
+   "localStorageChars": 16620,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 1650,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 66,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 14,
+   "pedido": {
+    "praia": "macumba",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "baixo",
+    "bot": "excelente",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "grumari",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 438,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "auto",
+   "heap": 12688060,
+   "heapTotal": 13701120,
+   "arrayBuffers": 387,
+   "nos": 1970,
+   "ouvintes": 132,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 112,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 158,
+    "criadas": {
+     "texturas": 72,
+     "buffers": 1026,
+     "programas": 256
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 69732380,
+    "canvasPx": 0,
+    "bufN": 1026
+   },
+   "localStorageChars": 16643,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 1110,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 50,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 15,
+   "pedido": {
+    "praia": "arpoador",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "alto",
+    "bot": "casual",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "arpoador",
+   "hora": "noite",
+   "tamanho": "grande",
+   "quadros": 851,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 12782732,
+   "heapTotal": 13701120,
+   "arrayBuffers": 405,
+   "nos": 2334,
+   "ouvintes": 136,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 91,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 174,
+    "criadas": {
+     "texturas": 78,
+     "buffers": 1118,
+     "programas": 281
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 76220444,
+    "canvasPx": 0,
+    "bufN": 1118
+   },
+   "localStorageChars": 16663,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 138,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 25,
+    "texturas": 6,
+    "buffers": 92,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 16,
+   "pedido": {
+    "praia": "cacimba",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "medio",
+    "bot": "beginner",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "cacimba",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 549,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13066000,
+   "heapTotal": 14225408,
+   "arrayBuffers": 400,
+   "nos": 1475,
+   "ouvintes": 142,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 116,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 186,
+    "criadas": {
+     "texturas": 82,
+     "buffers": 1181,
+     "programas": 297
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 80545820,
+    "canvasPx": 0,
+    "bufN": 1181
+   },
+   "localStorageChars": 16666,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 8398,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 17,
+   "pedido": {
+    "praia": "itauna",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "auto",
+    "bot": "tube",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "itauna",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "auto",
+   "heap": 13106036,
+   "heapTotal": 14225408,
+   "arrayBuffers": 390,
+   "nos": 2027,
+   "ouvintes": 138,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 117,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 198,
+    "criadas": {
+     "texturas": 86,
+     "buffers": 1253,
+     "programas": 315
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 84871196,
+    "canvasPx": 0,
+    "bufN": 1253
+   },
+   "localStorageChars": 16662,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 4442,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 18,
+    "texturas": 4,
+    "buffers": 72,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 18,
+   "pedido": {
+    "praia": "boldro",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "baixo",
+    "bot": "aerial",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "boldro",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 706,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13117444,
+   "heapTotal": 14225408,
+   "arrayBuffers": 384,
+   "nos": 1482,
+   "ouvintes": 138,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 114,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 210,
+    "criadas": {
+     "texturas": 90,
+     "buffers": 1313,
+     "programas": 330
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 89196572,
+    "canvasPx": 0,
+    "bufN": 1313
+   },
+   "localStorageChars": 16829,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 142,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 19,
+   "pedido": {
+    "praia": "bode",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "alto",
+    "bot": "variado",
+    "mesma": true,
+    "replay": true
+   },
+   "praia": "boldro",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 434,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 12991968,
+   "heapTotal": 13963264,
+   "arrayBuffers": 407,
+   "nos": 1473,
+   "ouvintes": 156,
+   "documentos": 1,
+   "geometrias": 19,
+   "texturas": 4,
+   "programas": 10,
+   "gl": {
+    "texturas": 8,
+    "buffers": 89,
+    "programas": 10,
+    "shaders": 0,
+    "vaos": 16,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 218,
+    "criadas": {
+     "texturas": 96,
+     "buffers": 1393,
+     "programas": 352
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 95684636,
+    "canvasPx": 0,
+    "bufN": 1393
+   },
+   "localStorageChars": 16846,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 2782,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 22,
+    "texturas": 6,
+    "buffers": 80,
+    "canvases": 8,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 20,
+   "pedido": {
+    "praia": "conceicao",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "medio",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "conceicao",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13209172,
+   "heapTotal": 14225408,
+   "arrayBuffers": 392,
+   "nos": 1538,
+   "ouvintes": 143,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 118,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 230,
+    "criadas": {
+     "texturas": 100,
+     "buffers": 1456,
+     "programas": 368
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 100010012,
+    "canvasPx": 0,
+    "bufN": 1456
+   },
+   "localStorageChars": 17156,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 382,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 21,
+   "pedido": {
+    "praia": "maresias",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "auto",
+    "bot": "casual",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "maresias",
+   "hora": "manha",
+   "tamanho": "grande",
+   "quadros": 526,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "auto",
+   "heap": 13138192,
+   "heapTotal": 14225408,
+   "arrayBuffers": 391,
+   "nos": 1633,
+   "ouvintes": 144,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 116,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 242,
+    "criadas": {
+     "texturas": 104,
+     "buffers": 1512,
+     "programas": 383
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 104335388,
+    "canvasPx": 0,
+    "bufN": 1512
+   },
+   "localStorageChars": 17153,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 90,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 56,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 22,
+   "pedido": {
+    "praia": "itamambuca",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "baixo",
+    "bot": "beginner",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "itamambuca",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13179836,
+   "heapTotal": 14225408,
+   "arrayBuffers": 363,
+   "nos": 1607,
+   "ouvintes": 137,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 117,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 254,
+    "criadas": {
+     "texturas": 108,
+     "buffers": 1572,
+     "programas": 398
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 108660764,
+    "canvasPx": 0,
+    "bufN": 1572
+   },
+   "localStorageChars": 17159,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 10090,
+   "cenaObjetos": 68,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 23,
+   "pedido": {
+    "praia": "camburi",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "alto",
+    "bot": "tube",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "camburi",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 643,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 13104904,
+   "heapTotal": 13963264,
+   "arrayBuffers": 414,
+   "nos": 1621,
+   "ouvintes": 138,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 95,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 270,
+    "criadas": {
+     "texturas": 114,
+     "buffers": 1668,
+     "programas": 423
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 115148828,
+    "canvasPx": 0,
+    "bufN": 1668
+   },
+   "localStorageChars": 17319,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 3418,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 25,
+    "texturas": 6,
+    "buffers": 96,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 24,
+   "pedido": {
+    "praia": "felix",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "medio",
+    "bot": "aerial",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "camburi",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 668,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 13357512,
+   "heapTotal": 14225408,
+   "arrayBuffers": 391,
+   "nos": 1613,
+   "ouvintes": 138,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 121,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 274,
+    "criadas": {
+     "texturas": 118,
+     "buffers": 1719,
+     "programas": 437
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 119474204,
+    "canvasPx": 0,
+    "bufN": 1719
+   },
+   "localStorageChars": 17319,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 138,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 51,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 25,
+   "pedido": {
+    "praia": "praia-grande",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "auto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "praia-grande",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "alto",
+   "qualidade": "auto",
+   "heap": 13475712,
+   "heapTotal": 14487552,
+   "arrayBuffers": 395,
+   "nos": 1744,
+   "ouvintes": 132,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 119,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 286,
+    "criadas": {
+     "texturas": 122,
+     "buffers": 1775,
+     "programas": 452
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 123799580,
+    "canvasPx": 0,
+    "bufN": 1775
+   },
+   "localStorageChars": 15752,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 790,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 56,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 26,
+   "pedido": {
+    "praia": "prainha",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "baixo",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "prainha",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 625,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13415536,
+   "heapTotal": 14225408,
+   "arrayBuffers": 380,
+   "nos": 2001,
+   "ouvintes": 145,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 122,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 298,
+    "criadas": {
+     "texturas": 126,
+     "buffers": 1838,
+     "programas": 468
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 128124956,
+    "canvasPx": 0,
+    "bufN": 1838
+   },
+   "localStorageChars": 16559,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 2582,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 27,
+   "pedido": {
+    "praia": "grumari",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "alto",
+    "bot": "casual",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "grumari",
+   "hora": "tarde",
+   "tamanho": "grande",
+   "quadros": 713,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 13269568,
+   "heapTotal": 14225408,
+   "arrayBuffers": 405,
+   "nos": 1968,
+   "ouvintes": 136,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 97,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 314,
+    "criadas": {
+     "texturas": 132,
+     "buffers": 1934,
+     "programas": 493
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 134613020,
+    "canvasPx": 0,
+    "bufN": 1934
+   },
+   "localStorageChars": 16557,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 102,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 25,
+    "texturas": 6,
+    "buffers": 96,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 28,
+   "pedido": {
+    "praia": "macumba",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "medio",
+    "bot": "beginner",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "macumba",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13588444,
+   "heapTotal": 14487552,
+   "arrayBuffers": 384,
+   "nos": 2114,
+   "ouvintes": 139,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 122,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 326,
+    "criadas": {
+     "texturas": 136,
+     "buffers": 1997,
+     "programas": 509
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 138938396,
+    "canvasPx": 0,
+    "bufN": 1997
+   },
+   "localStorageChars": 16729,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 18330,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 29,
+   "pedido": {
+    "praia": "arpoador",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "auto",
+    "bot": "tube",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "macumba",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13719068,
+   "heapTotal": 14749696,
+   "arrayBuffers": 384,
+   "nos": 2108,
+   "ouvintes": 142,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 122,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 330,
+    "criadas": {
+     "texturas": 140,
+     "buffers": 2047,
+     "programas": 523
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 143263772,
+    "canvasPx": 0,
+    "bufN": 2047
+   },
+   "localStorageChars": 16729,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 1858,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 50,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 30,
+   "pedido": {
+    "praia": "cacimba",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "baixo",
+    "bot": "aerial",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "cacimba",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 623,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13775768,
+   "heapTotal": 15011840,
+   "arrayBuffers": 389,
+   "nos": 1470,
+   "ouvintes": 134,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 120,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 342,
+    "criadas": {
+     "texturas": 144,
+     "buffers": 2107,
+     "programas": 538
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 147589148,
+    "canvasPx": 0,
+    "bufN": 2107
+   },
+   "localStorageChars": 16726,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 2742,
+   "ultimoReplayChars": 130,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 31,
+   "pedido": {
+    "praia": "itauna",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "alto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "itauna",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 13631132,
+   "heapTotal": 14749696,
+   "arrayBuffers": 409,
+   "nos": 2073,
+   "ouvintes": 133,
+   "documentos": 1,
+   "geometrias": 19,
+   "texturas": 4,
+   "programas": 10,
+   "gl": {
+    "texturas": 8,
+    "buffers": 96,
+    "programas": 10,
+    "shaders": 0,
+    "vaos": 16,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 358,
+    "criadas": {
+     "texturas": 150,
+     "buffers": 2197,
+     "programas": 561
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 154077212,
+    "canvasPx": 0,
+    "bufN": 2197
+   },
+   "localStorageChars": 19846,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 3922,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 23,
+    "texturas": 6,
+    "buffers": 90,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 32,
+   "pedido": {
+    "praia": "boldro",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "medio",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "boldro",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 664,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13750740,
+   "heapTotal": 15011840,
+   "arrayBuffers": 395,
+   "nos": 1519,
+   "ouvintes": 146,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 124,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 370,
+    "criadas": {
+     "texturas": 154,
+     "buffers": 2260,
+     "programas": 577
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 158402588,
+    "canvasPx": 0,
+    "bufN": 2260
+   },
+   "localStorageChars": 19847,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 1798,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 33,
+   "pedido": {
+    "praia": "bode",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "auto",
+    "bot": "casual",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "bode",
+   "hora": "manha",
+   "tamanho": "grande",
+   "quadros": 824,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "auto",
+   "heap": 13818360,
+   "heapTotal": 14749696,
+   "arrayBuffers": 393,
+   "nos": 1487,
+   "ouvintes": 135,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 122,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 382,
+    "criadas": {
+     "texturas": 158,
+     "buffers": 2316,
+     "programas": 592
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 162727964,
+    "canvasPx": 0,
+    "bufN": 2316
+   },
+   "localStorageChars": 19845,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 142,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 56,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 34,
+   "pedido": {
+    "praia": "conceicao",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "baixo",
+    "bot": "beginner",
+    "mesma": true,
+    "replay": false
+   },
+   "praia": "bode",
+   "hora": "manha",
+   "tamanho": "grande",
+   "quadros": 894,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "auto",
+   "heap": 13818116,
+   "heapTotal": 14749696,
+   "arrayBuffers": 399,
+   "nos": 1477,
+   "ouvintes": 147,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 123,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 386,
+    "criadas": {
+     "texturas": 162,
+     "buffers": 2367,
+     "programas": 606
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 167053340,
+    "canvasPx": 0,
+    "bufN": 2367
+   },
+   "localStorageChars": 19845,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 13258,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 14,
+    "texturas": 4,
+    "buffers": 51,
+    "canvases": 4,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 35,
+   "pedido": {
+    "praia": "maresias",
+    "hora": "tarde",
+    "tamanho": "medio",
+    "nivel": "alto",
+    "bot": "tube",
+    "mesma": false,
+    "replay": true
+   },
+   "praia": "maresias",
+   "hora": "tarde",
+   "tamanho": "medio",
+   "quadros": 695,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "alto",
+   "qualidade": "alto",
+   "heap": 13682188,
+   "heapTotal": 14749696,
+   "arrayBuffers": 414,
+   "nos": 1634,
+   "ouvintes": 142,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 101,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 402,
+    "criadas": {
+     "texturas": 168,
+     "buffers": 2463,
+     "programas": 631
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 173541404,
+    "canvasPx": 0,
+    "bufN": 2463
+   },
+   "localStorageChars": 19835,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 3418,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 25,
+    "texturas": 6,
+    "buffers": 96,
+    "canvases": 16,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 36,
+   "pedido": {
+    "praia": "itamambuca",
+    "hora": "meio-dia",
+    "tamanho": "grande",
+    "nivel": "medio",
+    "bot": "aerial",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "itamambuca",
+   "hora": "meio-dia",
+   "tamanho": "grande",
+   "quadros": 858,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 13815724,
+   "heapTotal": 15011840,
+   "arrayBuffers": 363,
+   "nos": 1603,
+   "ouvintes": 137,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 123,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 414,
+    "criadas": {
+     "texturas": 172,
+     "buffers": 2523,
+     "programas": 646
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 177866780,
+    "canvasPx": 0,
+    "bufN": 2523
+   },
+   "localStorageChars": 19836,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 182,
+   "cenaObjetos": 68,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 60,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 37,
+   "pedido": {
+    "praia": "camburi",
+    "hora": "manha",
+    "tamanho": "pequeno",
+    "nivel": "auto",
+    "bot": "variado",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "camburi",
+   "hora": "manha",
+   "tamanho": "pequeno",
+   "quadros": 692,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "auto",
+   "heap": 13912756,
+   "heapTotal": 15273984,
+   "arrayBuffers": 395,
+   "nos": 1660,
+   "ouvintes": 142,
+   "documentos": 1,
+   "geometrias": 25,
+   "texturas": 6,
+   "programas": 17,
+   "gl": {
+    "texturas": 10,
+    "buffers": 124,
+    "programas": 17,
+    "shaders": 0,
+    "vaos": 25,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 426,
+    "criadas": {
+     "texturas": 176,
+     "buffers": 2579,
+     "programas": 661
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 182192156,
+    "canvasPx": 0,
+    "bufN": 2579
+   },
+   "localStorageChars": 20103,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 2990,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 15,
+    "texturas": 4,
+    "buffers": 56,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 38,
+   "pedido": {
+    "praia": "felix",
+    "hora": "amanhecer",
+    "tamanho": "medio",
+    "nivel": "baixo",
+    "bot": "excelente",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "felix",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 529,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13988100,
+   "heapTotal": 15273984,
+   "arrayBuffers": 366,
+   "nos": 1617,
+   "ouvintes": 154,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 128,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 438,
+    "criadas": {
+     "texturas": 180,
+     "buffers": 2642,
+     "programas": 677
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 186517532,
+    "canvasPx": 0,
+    "bufN": 2642
+   },
+   "localStorageChars": 20101,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 2590,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 39,
+   "pedido": {
+    "praia": "praia-grande",
+    "hora": "noite",
+    "tamanho": "grande",
+    "nivel": "alto",
+    "bot": "casual",
+    "mesma": true,
+    "replay": true
+   },
+   "praia": "felix",
+   "hora": "amanhecer",
+   "tamanho": "medio",
+   "quadros": 694,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": true,
+   "nivel": "baixo",
+   "qualidade": "baixo",
+   "heap": 13680508,
+   "heapTotal": 14749696,
+   "arrayBuffers": 381,
+   "nos": 1629,
+   "ouvintes": 137,
+   "documentos": 1,
+   "geometrias": 20,
+   "texturas": 4,
+   "programas": 11,
+   "gl": {
+    "texturas": 8,
+    "buffers": 103,
+    "programas": 11,
+    "shaders": 0,
+    "vaos": 17,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 446,
+    "criadas": {
+     "texturas": 186,
+     "buffers": 2725,
+     "programas": 700
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 193005596,
+    "canvasPx": 0,
+    "bufN": 2725
+   },
+   "localStorageChars": 20099,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 130,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 23,
+    "texturas": 6,
+    "buffers": 83,
+    "canvases": 8,
+    "texturaMB": 6.1875,
+    "canvasMP": 0
+   }
+  },
+  {
+   "i": 40,
+   "pedido": {
+    "praia": "prainha",
+    "hora": "por-do-sol",
+    "tamanho": "pequeno",
+    "nivel": "medio",
+    "bot": "beginner",
+    "mesma": false,
+    "replay": false
+   },
+   "praia": "prainha",
+   "hora": "por-do-sol",
+   "tamanho": "pequeno",
+   "quadros": 902,
+   "estado": "resultado",
+   "depois": "resultado",
+   "replay": false,
+   "nivel": "medio",
+   "qualidade": "medio",
+   "heap": 14011656,
+   "heapTotal": 15273984,
+   "arrayBuffers": 384,
+   "nos": 1972,
+   "ouvintes": 141,
+   "documentos": 1,
+   "geometrias": 26,
+   "texturas": 6,
+   "programas": 18,
+   "gl": {
+    "texturas": 10,
+    "buffers": 128,
+    "programas": 18,
+    "shaders": 0,
+    "vaos": 26,
+    "framebuffers": 3,
+    "renderbuffers": 0,
+    "canvases": 458,
+    "criadas": {
+     "texturas": 190,
+     "buffers": 2788,
+     "programas": 716
+    },
+    "envios": [
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ],
+     [
+      512,
+      1024,
+      35907,
+      "texStorage2D×11"
+     ],
+     [
+      128,
+      128,
+      35907,
+      "texStorage2D×8"
+     ]
+    ],
+    "bytesEnviados": 197330972,
+    "canvasPx": 0,
+    "bufN": 2788
+   },
+   "localStorageChars": 20105,
+   "replaysGuardados": 6,
+   "replaysPorPraia": 1,
+   "maiorReplayChars": 3922,
+   "ultimoReplayChars": 15598,
+   "cenaObjetos": 69,
+   "canvasesNoDom": 1,
+   "nestaOnda": {
+    "programas": 16,
+    "texturas": 4,
+    "buffers": 63,
+    "canvases": 12,
+    "texturaMB": 4.125,
+    "canvasMP": 0
+   }
+  }
+ ],
+ "erros": [],
+ "inicio": {
+  "heap": 8196472,
+  "heapTotal": 10555392,
+  "arrayBuffers": 323,
+  "nos": 677,
+  "ouvintes": 101,
+  "documentos": 1,
+  "geometrias": 26,
+  "texturas": 6,
+  "programas": 15,
+  "gl": {
+   "texturas": 10,
+   "buffers": 107,
+   "programas": 15,
+   "shaders": 0,
+   "vaos": 26,
+   "framebuffers": 3,
+   "renderbuffers": 0,
+   "canvases": 4,
+   "criadas": {
+    "texturas": 10,
+    "buffers": 107,
+    "programas": 15
+   },
+   "envios": [
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     1,
+     1,
+     6408,
+     "Uint8Array"
+    ],
+    [
+     256,
+     256,
+     32856,
+     "texStorage2D×9"
+    ],
+    [
+     256,
+     256,
+     32856,
+     "texStorage2D×9"
+    ],
+    [
+     16,
+     16,
+     33327,
+     "texStorage2D×1"
+    ],
+    [
+     512,
+     1024,
+     35907,
+     "texStorage2D×11"
+    ],
+    [
+     128,
+     128,
+     35907,
+     "texStorage2D×8"
+    ],
+    [
+     16,
+     16,
+     34836,
+     "texStorage2D×1"
+    ]
+   ],
+   "bytesEnviados": 2689052,
+   "canvasPx": 0,
+   "bufN": 107
+  },
+  "localStorageChars": 0,
+  "replaysGuardados": 0,
+  "replaysPorPraia": 0,
+  "maiorReplayChars": 0,
+  "ultimoReplayChars": 0,
+  "cenaObjetos": 69,
+  "canvasesNoDom": 1
+ },
+ "instantaneos": {
+  "onda10": 46134937,
+  "ultima": 46891861,
+  "cresceu": [
+   {
+    "quem": "code · (código compilado e metadados de função)",
+    "bytes": 1068648,
+    "n": 2021,
+    "agora": 7791480
+   },
+   {
+    "quem": "string · (texto)",
+    "bytes": 187160,
+    "n": 667,
+    "agora": 1874336
+   },
+   {
+    "quem": "native · SVGAnimatedLength",
+    "bytes": 120128,
+    "n": 1877,
+    "agora": 263232
+   },
+   {
+    "quem": "native · system / WeakArrayList",
+    "bytes": 67128,
+    "n": 382,
+    "agora": 329352
+   },
+   {
+    "quem": "native · blink::SVGLength",
+    "bytes": 60064,
+    "n": 1877,
+    "agora": 131616
+   },
+   {
+    "quem": "native · blink::CSSNumericLiteralValue",
+    "bytes": 46368,
+    "n": 1932,
+    "agora": 114288
+   },
+   {
+    "quem": "native · SVGRectElement",
+    "bytes": 43928,
+    "n": 323,
+    "agora": 86088
+   },
+   {
+    "quem": "native · blink::UniqueElementData",
+    "bytes": 40432,
+    "n": 361,
+    "agora": 179424
+   },
+   {
+    "quem": "native · blink::ImmutableCSSPropertyValueSet",
+    "bytes": 34064,
+    "n": 357,
+    "agora": 163456
+   },
+   {
+    "quem": "native · blink::HeapHashTableBacking<blink::HashTable<unsigned int, b…",
+    "bytes": 32768,
+    "n": 0,
+    "agora": 66008
+   },
+   {
+    "quem": "native · SVGAnimatedTransformList",
+    "bytes": 22592,
+    "n": 353,
+    "agora": 75008
+   },
+   {
+    "quem": "array · (object elements)",
+    "bytes": 19524,
+    "n": 26,
+    "agora": 296716
+   },
+   {
+    "quem": "native · PerformanceLongAnimationFrameTiming",
+    "bytes": 11440,
+    "n": 65,
+    "agora": 14608
+   },
+   {
+    "quem": "native · blink::SVGTransformList",
+    "bytes": 11296,
+    "n": 353,
+    "agora": 37504
+   },
+   {
+    "quem": "object shape · system / Map",
+    "bytes": 11120,
+    "n": 278,
+    "agora": 386400
+   },
+   {
+    "quem": "native · blink::GridSizingTrackCollection",
+    "bytes": 10560,
+    "n": 6,
+    "agora": 95040
+   },
+   {
+    "quem": "native · system / ExternalStringData",
+    "bytes": 9669,
+    "n": 45,
+    "agora": 4265684
+   },
+   {
+    "quem": "object · Object",
+    "bytes": 7652,
+    "n": 229,
+    "agora": 715108
+   },
+   {
+    "quem": "object shape · system / DescriptorArray",
+    "bytes": 7392,
+    "n": 63,
+    "agora": 293420
+   },
+   {
+    "quem": "native · SVGPathElement",
+    "bytes": 5600,
+    "n": 50,
+    "agora": 49056
+   },
+   {
+    "quem": "number · (número)",
+    "bytes": 4896,
+    "n": 561,
+    "agora": 810348
+   },
+   {
+    "quem": "native · blink::StylePath",
+    "bytes": 3600,
+    "n": 50,
+    "agora": 28224
+   },
+   {
+    "quem": "native · blink::cssvalue::CSSColor",
+    "bytes": 3136,
+    "n": 98,
+    "agora": 14208
+   },
+   {
+    "quem": "native · blink::ComputedStyleBase::StyleSurroundData",
+    "bytes": 2496,
+    "n": 8,
+    "agora": 28704
+   },
+   {
+    "quem": "native · system / ProtectedFixedArray",
+    "bytes": 2160,
+    "n": 123,
+    "agora": 9656
+   }
+  ],
+  "encolheu": [
+   {
+    "quem": "native · system / JSArrayBufferData",
+    "bytes": -1068265,
+    "n": 18,
+    "agora": 25868481
+   },
+   {
+    "quem": "native · AudioParam",
+    "bytes": -4032,
+    "n": -51,
+    "agora": 26672
+   },
+   {
+    "quem": "native · blink::GeometryMapperTransformCache::PlaneRootTransform",
+    "bytes": -3744,
+    "n": -13,
+    "agora": 1440
+   },
+   {
+    "quem": "native · blink::ComputedStyleBase::StyleFillData",
+    "bytes": -2688,
+    "n": -28,
+    "agora": 7680
+   },
+   {
+    "quem": "native · blink::HeapHashTableBacking<blink::HashTable<blink::Property…",
+    "bytes": -2640,
+    "n": -10,
+    "agora": 528
+   },
+   {
+    "quem": "native · SVGCircleElement",
+    "bytes": -2280,
+    "n": -19,
+    "agora": 3000
+   },
+   {
+    "quem": "native · AudioBufferSourceNode",
+    "bytes": -1920,
+    "n": -12,
+    "agora": 3040
+   },
+   {
+    "quem": "native · Animation",
+    "bytes": -1368,
+    "n": -3,
+    "agora": 0
+   }
+  ]
+ },
+ "vivos": {
+  "total": 893256,
+  "topo": [
+   {
+    "quem": "replace — (nativo) ← postcardSvg — src/ui/postal.js ← postal — src/ui/pecas.js ← render — src/ui/telas/praias.js",
+    "bytes": 175260
+   },
+   {
+    "quem": "exec — (nativo) ← parseUniform — three.js ← WebGLUniforms — three.js ← onFirstUse — three.js",
+    "bytes": 119012
+   },
+   {
+    "quem": "cloneUniforms — three.js ← getProgram — three.js ← setProgram — three.js ← WebGLRenderer.renderBufferDirect — three.js",
+    "bytes": 86756
+   },
+   {
+    "quem": "replace — (nativo) ← resolveIncludes — three.js ← WebGLProgram — three.js ← acquireProgram — three.js",
+    "bytes": 42736
+   },
+   {
+    "quem": "getBindingState — three.js ← setup — three.js ← WebGLRenderer.renderBufferDirect — three.js ← renderObject — three.js",
+    "bytes": 30376
+   },
+   {
+    "quem": "join — (nativo) ← WebGLProgram — three.js ← getProgram — three.js ← setProgram — three.js",
+    "bytes": 28964
+   },
+   {
+    "quem": "parseUniform — three.js ← WebGLUniforms — three.js ← onFirstUse — three.js ← setProgram — three.js",
+    "bytes": 28956
+   },
+   {
+    "quem": "buildScenery — src/render/scenery.js ← _buildScenery — src/render/view.js ← setBeach — src/render/view.js ← setBeach — src/app/adapters.js",
+    "bytes": 26812
+   },
+   {
+    "quem": "hypot — (nativo) ← update — src/render/waveMesh.js ← advance — src/render/view.js ← update — src/app/adapters.js",
+    "bytes": 16848
+   },
+   {
+    "quem": "setValueV3f — three.js ← setProgram — three.js ← WebGLRenderer.renderBufferDirect — three.js ← renderObject — three.js",
+    "bytes": 12528
+   },
+   {
+    "quem": "tick — src/audio/musica.js ← frame — src/app/adapters.js ← _frame — src/app/game.js ← manualFrame — src/app/game.js",
+    "bytes": 12360
+   },
+   {
+    "quem": "hypot — (nativo) ← update — src/render/waveMesh.js ← advance — src/render/view.js ← _frame — src/app/game.js",
+    "bytes": 11664
+   },
+   {
+    "quem": "front — src/sim/wave.js ← update — src/render/waveMesh.js ← advance — src/render/view.js ← _frame — src/app/game.js",
+    "bytes": 8316
+   },
+   {
+    "quem": "_Object3D — three.js ← Mesh — three.js ← SkinnedMesh — three.js ← _applyLook — src/render/surfer/body.js",
+    "bytes": 8240
+   }
+  ]
+ },
+ "tendencia": {
+  "heap JS (bytes)": {
+   "porOnda": 45879.85850945495,
+   "r2": 0.9118518926982926,
+   "de": 12479980,
+   "ate": 14011656,
+   "min": 12479980,
+   "max": 14011656
+  },
+  "ArrayBuffers (n)": {
+   "porOnda": -0.3281423804226919,
+   "r2": 0.04383381030406546,
+   "de": 414,
+   "ate": 384,
+   "min": 363,
+   "max": 414
+  },
+  "geometrias three": {
+   "porOnda": 0.016017797552836485,
+   "r2": 0.002914289312173754,
+   "de": 20,
+   "ate": 26,
+   "min": 19,
+   "max": 26
+  },
+  "texturas three": {
+   "porOnda": 0.003559510567296997,
+   "r2": 0.001213469511578522,
+   "de": 4,
+   "ate": 6,
+   "min": 4,
+   "max": 6
+  },
+  "programas three": {
+   "porOnda": 0.01779755283648498,
+   "r2": 0.002630180222140637,
+   "de": 11,
+   "ate": 18,
+   "min": 10,
+   "max": 18
+  },
+  "texturas WebGL vivas": {
+   "porOnda": 0.003559510567296997,
+   "r2": 0.001213469511578522,
+   "de": 8,
+   "ate": 10,
+   "min": 8,
+   "max": 10
+  },
+  "buffers WebGL vivos": {
+   "porOnda": 0.5737486095661847,
+   "r2": 0.17428849037737126,
+   "de": 88,
+   "ate": 128,
+   "min": 88,
+   "max": 128
+  },
+  "programas WebGL vivos": {
+   "porOnda": 0.01779755283648498,
+   "r2": 0.002630180222140637,
+   "de": 11,
+   "ate": 18,
+   "min": 10,
+   "max": 18
+  },
+  "VAOs WebGL vivos": {
+   "porOnda": 0.02135706340378198,
+   "r2": 0.002270686008671446,
+   "de": 17,
+   "ate": 26,
+   "min": 16,
+   "max": 26
+  },
+  "objetos na cena": {
+   "porOnda": -0.003114571746384872,
+   "r2": 0.01167964404894327,
+   "de": 69,
+   "ate": 69,
+   "min": 68,
+   "max": 69
+  },
+  "nós de DOM": {
+   "porOnda": -5.657842046718576,
+   "r2": 0.03989027395623261,
+   "de": 1637,
+   "ate": 1972,
+   "min": 1470,
+   "max": 2334
+  },
+  "ouvintes de evento": {
+   "porOnda": 0.0814238042269188,
+   "r2": 0.01569360641784105,
+   "de": 144,
+   "ate": 141,
+   "min": 132,
+   "max": 156
+  },
+  "localStorage (caracteres)": {
+   "porOnda": 111.55684093437152,
+   "r2": 0.4006336921445262,
+   "de": 19106,
+   "ate": 20105,
+   "min": 15752,
+   "max": 20105
+  },
+  "replays guardados": {
+   "porOnda": 0,
+   "r2": 0,
+   "de": 6,
+   "ate": 6,
+   "min": 6,
+   "max": 6
+  }
+ },
+ "porTipo": {
+  "troca de praia": {
+   "n": 23,
+   "programas": 15.652173913043478,
+   "texturas": 4,
+   "buffers": 61.04347826086956,
+   "canvases": 12,
+   "texturaMB": 4.125,
+   "canvasMP": 0
+  },
+  "troca de praia + replay": {
+   "n": 8,
+   "programas": 24.375,
+   "texturas": 6,
+   "buffers": 93.25,
+   "canvases": 16,
+   "texturaMB": 6.1875,
+   "canvasMP": 0
+  },
+  "outra onda (mesma praia)": {
+   "n": 6,
+   "programas": 14,
+   "texturas": 4,
+   "buffers": 50.333333333333336,
+   "canvases": 4,
+   "texturaMB": 4.125,
+   "canvasMP": 0
+  },
+  "outra onda (mesma praia) + replay": {
+   "n": 2,
+   "programas": 22.5,
+   "texturas": 6,
+   "buffers": 81.5,
+   "canvases": 8,
+   "texturaMB": 6.1875,
+   "canvasMP": 0
+  }
+ },
+ "envios": {
+  "1×1 fmt 0x1908 de Uint8Array": 7,
+  "256×256 fmt 0x8058 de texStorage2D×9": 2,
+  "16×16 fmt 0x822f de texStorage2D×1": 1,
+  "512×1024 fmt 0x8c43 de texStorage2D×11": 91,
+  "128×128 fmt 0x8c43 de texStorage2D×8": 91,
+  "16×16 fmt 0x8814 de texStorage2D×1": 1
+ },
+ "isolamento": [
+  {
+   "nome": "troca de nível médio ↔ alto no meio da onda",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "nova onda, mesma praia e mesmo nível",
+   "vezes": 12,
+   "delta": 10,
+   "sobras": {
+    "índice Uint16Array de 220968 B (estático)": 8
+   },
+   "bytes": 1767744,
+   "lados": 1
+  },
+  {
+   "nome": "troca de praia, mesmo nível",
+   "vezes": 12,
+   "delta": 8,
+   "sobras": {
+    "índice Uint16Array de 220968 B (estático)": 7
+   },
+   "bytes": 1546776,
+   "lados": 1
+  },
+  {
+   "nome": "troca de hora",
+   "vezes": 12,
+   "delta": 4,
+   "sobras": {
+    "índice Uint16Array de 220968 B (estático)": 4
+   },
+   "bytes": 883872,
+   "lados": 1
+  },
+  {
+   "nome": "troca de tamanho",
+   "vezes": 12,
+   "delta": 6,
+   "sobras": {
+    "índice Uint16Array de 220968 B (estático)": 6
+   },
+   "bytes": 1325808,
+   "lados": 1
+  },
+  {
+   "nome": "24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais",
+   "trocasDeLado": 2,
+   "delta": 5
+  }
+ ]
+}

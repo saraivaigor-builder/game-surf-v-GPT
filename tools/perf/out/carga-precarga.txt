@@ -1,0 +1,12 @@
+# perf-carga  2026-12-24T04:11:52Z  commit ec2131c  pacote 6f35d84fdd (1109071 B)
+
+# 5. Ordem de carga — 4G lento, brotli, 2 cargas a frio por variante (menor valor); tempos de PAREDE em ms
+variante do index.html                                                  | marca (FCP) | game.js chegou | abertura interativa | modelos prontos | fontes chegaram | bytes
+como está (3 fontes pré-carregadas; modelos só depois do game.js rodar)  |   1529 |   3430 |   4387 |   8530 |   2127 (3) | 914275
++ pré-carga dos 2 modelos no HTML                                        |   1572 |   6047 |   6940 |   7916 |   2368 (3) | 914275
+sem pré-carga de fontes (font-display: swap já está no CSS)              |   1312 |   2756 |   3545 |   8101 |   4439 (2) | 873639
+pré-carga dos 2 modelos + só a fonte do título                           |   1509 |   5602 |   6384 |   6696 |   6794 (3) | 914275
+pré-carga dos 2 modelos + nenhuma fonte                                  |   1435 |   5371 |   6114 |   6391 |   6564 (2) | 873639
+  (parede desta máquina com a rede estrangulada pelo DevTools: vale a DIFERENÇA entre variantes; o CPU do iPhone muda a parte depois do game.js chegar)
+
+salvo em tools/perf/out/carga.json

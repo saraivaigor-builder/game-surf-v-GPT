@@ -1,0 +1,12 @@
+ok     o painel monta na abertura
+ok     conta quadros no estado "surf"
+ok     o painel mostra quadros, quadros longos e o estado do governador
+ok     um toque na região do painel chega ao jogo (pointer-events: none)
+ok     registra a troca de nível com a hora
+ok     o botão "copiar" entrega o resumo em JSON durante a onda
+ok     separa os quadros do estado "pausa"
+ok     o favorito tem 5022 caracteres (cabe num favorito do Safari)
+ok     o favorito remonta o painel (sem duplicar)
+ok     nenhum erro de página
+
+medidor: tudo certo

@@ -1,0 +1,60 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T04:03:57Z",
+ "remendo": "tools/perf/remendos/indice-da-onda-sem-vazar.mjs",
+ "ondas": [],
+ "erros": [],
+ "isolamento": [
+  {
+   "nome": "troca de nível médio ↔ alto no meio da onda",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "nova onda, mesma praia e mesmo nível",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "troca de praia, mesmo nível",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "troca de hora",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "troca de tamanho",
+   "vezes": 12,
+   "delta": 0,
+   "sobras": {},
+   "bytes": 0,
+   "lados": 1
+  },
+  {
+   "nome": "24 ondas seguidas: trocas de lado (esquerda ↔ direita) × buffers a mais",
+   "trocasDeLado": 4,
+   "delta": 0
+  }
+ ]
+}

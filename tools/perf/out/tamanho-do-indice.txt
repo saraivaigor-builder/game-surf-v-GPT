@@ -1,0 +1,4 @@
+nível | faixas | colunas (máx) | vértices (máx) | índices | tipo | bytes
+baixo | 67 | 135 | 9045 | 53064 | Uint16Array | 106128
+medio | 94 | 199 | 18706 | 110484 | Uint16Array | 220968
+alto  | 135 | 281 | 37935 | 225120 | Uint16Array | 450240

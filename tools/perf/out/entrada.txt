@@ -1,0 +1,32 @@
+# perf-entrada  2026-12-24T03:45:03Z  commit ec2131c
+
+# 1. Ouvintes de toque, ponteiro e roda
+  window | ATIVO   (captura)                           pointerup, click, click, mousemove, pointerdown, touchstart, touchend, touchcancel, mousedown, mouseup
+  window | passivo (captura)                           pointerup, click, touchend, mouseup
+  window | passivo                                     pointermove
+  window | ATIVO                                       pointerup, pointerup, pointercancel, pointercancel
+  document | ATIVO                                     gesturestart, gesturechange, gestureend, touchmove
+  superfície de toque (#touch) | ATIVO                 touchstart, touchmove, touchend, touchcancel, pointerdown, wheel
+  botão de pausa | ATIVO                               touchstart, touchmove, touchend, touchcancel, pointerdown
+  touch-action: html none · body none · #touch none · #gl auto
+
+# 2. Custo por evento de toque — ms de CPU do fio principal por EventDispatch (todos os ouvintes somados)
+situação                              | evento      |    n | mediana |   p95 |   máx | com layout/estilo forçado dentro | custo desse layout (mediana)
+um quadro do jogo entre os eventos    | touchstart  |   40 |   0,129 | 0,206 | 0,223 |    0 de 40   (0 Layout, 0 estilo) | –
+um quadro do jogo entre os eventos    | touchmove   |  310 |   0,076 | 0,121 | 0,220 |    0 de 310  (0 Layout, 0 estilo) | –
+um quadro do jogo entre os eventos    | touchend    |   40 |   0,165 | 0,227 | 0,251 |    0 de 40   (0 Layout, 0 estilo) | –
+eventos em rajada (sem quadro)        | touchstart  |   40 |   0,111 | 0,146 | 0,157 |    0 de 40   (0 Layout, 0 estilo) | –
+eventos em rajada (sem quadro)        | touchmove   |  310 |   0,059 | 0,093 | 0,129 |    0 de 310  (0 Layout, 0 estilo) | –
+eventos em rajada (sem quadro)        | touchend    |   40 |   0,137 | 0,201 | 0,268 |    0 de 40   (0 Layout, 0 estilo) | –
+  contadores do navegador durante a rodada com quadros: 36 layouts, 509 recálculos de estilo (fora dos eventos de toque: é o HUD mudando de texto a cada quadro)
+  controle do método: com um ouvinte de teste que suja o estilo e lê offsetWidth, o layout forçado apareceu em 5 de 5 touchstart
+
+# 4. Lixo por touchmove: ≈ 740 bytes por evento (amostragem; pacote minificado, nomes de função não dizem nada)
+
+# 3. Atraso do touchmove até o passo de simulação que o lê (128 eventos; laço de verdade, navegador sem tela)
+  intervalo entre quadros do laço durante a medida: mediana 16,7 ms (p95 16,7) — é o relógio deste navegador sem tela, não o do aparelho
+  PARTE DO JOGO — do ouvinte de toque até o primeiro passo de simulação que lê o Intent: mediana 0,16 ms · p95 2,37 ms · máx 3,26 ms  (0,01 do intervalo entre quadros na mediana, 0,20 no pior caso)
+  parte do navegador sem tela (injeção por CDP → ouvinte; NÃO é o atraso de toque de aparelho nenhum): mediana 35,10 ms · p95 51,94 ms
+  o passo seguinte já enxerga o valor novo do dedo em 100 % dos eventos (comando com o sinal do lado em que o dedo foi parar)
+
+salvo em tools/perf/out/entrada.json

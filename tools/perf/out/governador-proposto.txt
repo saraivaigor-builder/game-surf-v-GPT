@@ -1,0 +1,61 @@
+# perf-governador  2026-12-24T04:22:42Z  commit ec2131c  pacote 6f35d84fdd
+
+*** Governor de RASCUNHO: tools/perf/remendos/governador-proposto.mjs · recebendo o tempo real do quadro (sem o corte do laço) — proposta, não é o código do jogo ***
+
+# A1. Tempo de quadro constante (aparelho que não melhora ao baixar a qualidade, ou taxa travada), início em automático = médio no teto, 5 min
+ms/quadro | 1ª queda de resolução | 1ª queda de nível | última mudança | estado final (nível, escala, pixel ratio) | mudanças
+   8,3 |      – s |      – s |  67.49 s | alto 1 (2) | 6: 6.26s→A0.3(1.3) 18.71s→A0.47(1.47) 30.9s→A0.64(1.64) 43.1s→A0.81(1.81) 55.29s→A0.98(1.98) 67.49s→A1(2)
+  14,0 |      – s |      – s |  67.23 s | alto 1 (2) | 6: 6.33s→A0.3(1.3) 18.84s→A0.47(1.47) 30.94s→A0.64(1.64) 43.04s→A0.81(1.81) 55.13s→A0.98(1.98) 67.23s→A1(2)
+  16,7 |      – s |      – s |  69.03 s | alto 1 (2) | 6: 6.53s→A0.3(1.3) 19.43s→A0.47(1.47) 31.83s→A0.64(1.64) 44.23s→A0.81(1.81) 56.63s→A0.98(1.98) 69.03s→A1(2)
+  18,0 |      – s |      – s |      0 s | medio 1 (1.6) | 0: 
+  20,0 |    0.9 s |    5.4 s |  227.2 s | alto 1 (2) | 27: 0.9s→M0.83(1.47) 1.4s→M0.66(1.34) 1.9s→M0.49(1.22) 2.4s→M0.32(1.09) 2.9s→M0.15(0.96) 3.4s→M0(0.85) 5.4s→B0.6(1.03) 6.5s→B0.43(0.94) 7s→B0.26(0.84) … +18
+  22,0 |   0.95 s |    5.5 s | 230.12 s | alto 1 (2) | 27: 0.95s→M0.83(1.47) 1.45s→M0.66(1.34) 1.96s→M0.49(1.22) 2.46s→M0.32(1.09) 2.97s→M0.15(0.96) 3.48s→M0(0.85) 5.5s→B0.6(1.03) 6.67s→B0.43(0.94) 7.17s→B0.26(0.84) … +18
+  30,0 |   1.11 s |   4.17 s | 229.89 s | alto 1 (2) | 22: 1.11s→M0.66(1.34) 1.62s→M0.32(1.09) 2.13s→M0(0.85) 4.17s→B0.6(1.03) 5.46s→B0.26(0.84) 5.97s→B0(0.7) 8.01s→B0.6(1.03) 14.13s→B0.77(1.12) 20.25s→B0.94(1.22) … +13
+  33,3 |    1.2 s |    4.4 s | 240.38 s | alto 1 (2) | 22: 1.2s→M0.66(1.34) 1.73s→M0.32(1.09) 2.27s→M0(0.85) 4.4s→B0.6(1.03) 5.73s→B0.26(0.84) 6.27s→B0(0.7) 8.4s→B0.6(1.03) 14.8s→B0.77(1.12) 21.2s→B0.94(1.22) … +13
+  50,0 |    1.3 s |    2.4 s |  243.9 s | alto 1 (2) | 19: 1.3s→M0(0.85) 2.4s→B0.6(1.03) 3.7s→B0(0.7) 4.8s→B0.6(1.03) 11.4s→B0.77(1.12) 18s→B0.94(1.22) 24.6s→B1(1.25) 31.2s→M0.3(1.07) 45.15s→M0.47(1.2) … +10
+ 100,0 |    1.3 s |    2.3 s |  222.2 s | alto 1 (2) | 19: 1.3s→M0(0.85) 2.3s→B0.6(1.03) 3.6s→B0(0.7) 4.6s→B0.6(1.03) 10.6s→B0.77(1.12) 16.6s→B0.94(1.22) 22.6s→B1(1.25) 28.6s→M0.3(1.07) 41.4s→M0.47(1.2) … +10
+ 200,0 |    1.4 s |    2.6 s |    266 s | alto 1 (2) | 19: 1.4s→M0(0.85) 2.6s→B0.6(1.03) 4s→B0(0.7) 5.2s→B0.6(1.03) 12.4s→B0.77(1.12) 19.6s→B0.94(1.22) 26.8s→B1(1.25) 34s→M0.3(1.07) 49.2s→M0.47(1.2) … +10
+
+# A2. Um pico isolado num jogo a 16,7 ms, aos 100 s (o governador já está parado em alto, escala 1). 30 posições do pico dentro da janela de 0,5 s
+pico | o governador vê | sem queda | −1 passo | −2 passos | direto ao piso | caiu de nível | tempo para voltar à escala 1 (mín–máx)
+   34 ms |   34 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+   50 ms |   50 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+   67 ms |   67 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+   84 ms |   84 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+  100 ms |  100 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+  250 ms |  250 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+  500 ms |  500 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+  900 ms |  900 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+ 1500 ms | 1500 ms | 30/30 |  0/30 |  0/30 |  0/30 |  0/30 | – – –
+  dois engasgos de 100 ms com 1 s de intervalo: sem queda 30/30 · só resolução 0/30 · resolução no piso 0/30 · caiu de nível 0/30
+  500 ms entregue direto ao governador: sem queda 30/30
+
+# A3. Aparelhos-modelo INVENTADOS (custo = CPU do nível + GPU por megapixel; tela de 60 Hz: quadro = múltiplo de 16,7 ms), iPhone 844×390 pontos, 10 min
+modelo | 1ª queda de res. | 1ª queda de nível | último quadro lento (>25 ms) | estado final | trocas de nível em 10 min | mudanças nos últimos 4 min | s em quadro lento
+sobra em tudo (alto no teto custa 15 ms)
+   – s | – s | 0 s | alto 1 (2), espera 12 s | 1 | 0 | 0 s de 600
+   6.53s→A0.3(1.3) 19.43s→A0.47(1.47) 31.83s→A0.64(1.64) 44.23s→A0.81(1.81) 56.63s→A0.98(1.98) 69.03s→A1(2)
+GPU no limite do alto (teto 18 ms; um passo abaixo cabe)
+   57.17 s | – s | 551.7 s | alto 0.64 (1.64), espera 136.7 s | 1 | 5 | 3.2 s de 600
+   6.53s→A0.3(1.3) 19.43s→A0.47(1.47) 31.83s→A0.64(1.64) 44.23s→A0.81(1.81) 56.63s→A0.98(1.98) 57.17s→A0.64(1.64) 75.77s→A0.81(1.81) 94.37s→A0.98(1.98) 94.9s→A0.64(1.64) 122.8s→A0.81(1.81) 150.7s→A0.98(1.98) 151.23s→A0.64(1.64) 193.08s→A0.81(1.81) 234.93s→A0.98(1.98) 235.47s→A0.64(1.64) 298.5s→A0.81(1.81) … +5
+GPU só aguenta o médio em resolução baixa
+   1.2 s | – s | 392.9 s | medio 0.83 (1.47), espera 102.5 s | 0 | 3 | 4.4 s de 600
+   1.2s→M0.66(1.34) 10.5s→M0.83(1.47) 19.8s→M1(1.6) 20.33s→M0.66(1.34) 34.28s→M0.83(1.47) 48.23s→M1(1.6) 48.77s→M0.66(1.34) 69.95s→M0.83(1.47) 91.13s→M1(1.6) 91.67s→M0.66(1.34) 123.18s→M0.83(1.47) 154.7s→M1(1.6) 155.23s→M0.66(1.34) 202.77s→M0.83(1.47) 250.3s→M1(1.6) 250.83s→M0.66(1.34) … +4
+CPU não aguenta a malha do alto (19 ms), resto sobra
+   7.87 s | 10 s | 315.5 s | medio 0.77 (1.43), espera 162 s | 6 | 1 | 10.4 s de 600
+   6.53s→A0.3(1.3) 7.87s→A0(1) 10s→M0.6(1.3) 29.1s→M0.77(1.43) 47.7s→M0.94(1.56) 66.3s→M1(1.6) 84.9s→A0.3(1.3) 86.23s→A0(1) 88.37s→M0.6(1.3) 144.67s→M0.77(1.43) 200.47s→M0.94(1.56) 256.27s→M1(1.6) 312.07s→A0.3(1.3) 313.4s→A0(1) 315.53s→M0.6(1.3) 483.43s→M0.77(1.43)
+CPU não aguenta nem o médio (baixo 12, médio 18)
+   1.2 s | 4.4 s | 349.2 s | baixo 0.77 (1.12), espera 182.3 s | 5 | 1 | 11.3 s de 600
+   1.2s→M0.66(1.34) 1.73s→M0.32(1.09) 2.27s→M0(0.85) 4.4s→B0.6(1.03) 26.08s→B0.77(1.12) 47.27s→B0.94(1.22) 68.45s→B1(1.25) 89.63s→M0.3(1.07) 90.97s→M0(0.85) 93.1s→B0.6(1.03) 156.63s→B0.77(1.12) 219.67s→B0.94(1.22) 282.7s→B1(1.25) 345.73s→M0.3(1.07) 347.07s→M0(0.85) 349.2s→B0.6(1.03) … +1
+lento: só o baixo no piso cabe (CPU 9, GPU cara)
+   1.33 s | 3.47 s | 576.8 s | baixo 0.09 (0.75), espera 153.8 s | 1 | 5 | 8 s de 600
+   1.33s→M0(0.85) 3.47s→B0.6(1.03) 4.8s→B0.26(0.84) 18.75s→B0.43(0.94) 19.28s→B0.09(0.75) 40.47s→B0.26(0.84) 61.65s→B0.43(0.94) 62.18s→B0.09(0.75) 93.7s→B0.26(0.84) 125.22s→B0.43(0.94) 125.75s→B0.09(0.75) 173.28s→B0.26(0.84) 220.82s→B0.43(0.94) 221.35s→B0.09(0.75) 292.13s→B0.26(0.84) 362.92s→B0.43(0.94) … +4
+não cabe em nada (baixo no piso = 25 ms)
+   1.25 s | 2.35 s | 600 s | baixo 0.77 (1.12), espera 102.5 s | 1 | 3 | 600 s de 600
+   1.25s→M0(0.85) 2.35s→B0.6(1.03) 3.68s→B0.26(0.84) 4.22s→B0(0.7) 6.35s→B0.6(1.03) 12.75s→B0.77(1.12) 19.15s→B0.94(1.22) 19.7s→B0.6(1.03) 29.3s→B0.77(1.12) 38.9s→B0.94(1.22) 39.45s→B0.6(1.03) 53.85s→B0.77(1.12) 68.25s→B0.94(1.22) 68.8s→B0.6(1.03) 90.67s→B0.77(1.12) 112.53s→B0.94(1.22) … +11
+
+# A4. Taxa travada pelo sistema (Modo Pouca Energia do iOS limita o rAF a 30 por segundo): o aparelho tem folga, mas todo quadro dura 33,3 ms
+   1ª queda de resolução 1.2 s · piso do médio … nível baixo aos 4.4 s · estado final alto 1 (pixel ratio 2) · última mudança aos 240.4 s (0 mudanças nos últimos 4 min)
+   1.2s→M0.66(1.34) 1.73s→M0.32(1.09) 2.27s→M0(0.85) 4.4s→B0.6(1.03) 5.73s→B0.26(0.84) 6.27s→B0(0.7) 8.4s→B0.6(1.03) 14.8s→B0.77(1.12) 21.2s→B0.94(1.22) 27.6s→B1(1.25) 34s→M0.3(1.07) 47.6s→M0.47(1.2) 60.4s→M0.64(1.33) 73.2s→M0.81(1.46) 86s→M0.98(1.59) 98.8s→M1(1.6) 111.6s→A0.3(1.3) 138s→A0.47(1.47) 163.6s→A0.64(1.64) 189.2s→A0.81(1.81) 214.8s→A0.98(1.98) 240.4s→A1(2)
+
+salvo em tools/perf/out/governador-proposto.json

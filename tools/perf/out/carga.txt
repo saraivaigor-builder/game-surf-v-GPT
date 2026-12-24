@@ -1,0 +1,123 @@
+# perf-carga  2026-12-24T04:06:39Z  commit ec2131c  pacote 6f35d84fdd (1109071 B)
+
+# 1. Tamanhos (bytes)
+arquivo                                              |     cru |    gzip |  brotli
+assets/game.js                                       | 1109071 |  338692 |  284816
+assets/character/surfer-m.bin                        |  647920 |  381798 |  247474
+assets/character/surfer-f.bin                        |  634536 |  371258 |  245829
+css/mare-alta.css                                    |   74572 |   14608 |   12516
+fonts/SofiaSansExtraCondensed-Italic-VF.woff2        |   40684 |   40717 |   40688
+fonts/SofiaSans-VF.woff2                             |   40520 |   40553 |   40524
+fonts/SofiaSansExtraCondensed-VF.woff2               |   40336 |   40369 |   40340
+icons/icon-512.png                                   |   19588 |   19159 |   18981
+icons/icon-maskable-512.png                          |   17099 |   16334 |   16140
+icons/icon-192.png                                   |    6131 |    6154 |    6135
+icons/apple-touch-icon.png                           |    5702 |    5719 |    5691
+index.html                                           |    4481 |    1965 |    1577
+fonts/OFL.txt                                        |    4393 |    1971 |    1415
+assets/character/manifest.json                       |    1223 |     451 |     371
+manifest.webmanifest                                 |     841 |     374 |     332
+fonts/LEIA-ME.txt                                    |     741 |     470 |     407
+icons/favicon.svg                                    |     611 |     374 |     332
+= TUDO                                               | 2648449 | 1280966 |  963568
+= caminho crítico: html + css + game.js              | 1188124 |  355265 |  298909
+= fontes pré-carregadas (3 × woff2, já comprimidas)  |  121540 |  121639 |  121552
+= modelos do surfista (2 × .bin)                     | 1282456 |  753056 |  493303
+
+# 2. Carga a frio — tempos de PAREDE em ms desde o início da navegação
+rede        | compressão | HTML | marca visível (FCP) | game.js chegou | abertura interativa | 1ª chamada de desenho 3D | modelos prontos | bytes na rede | requisições
+sem limite  | cru        |    9 |      116 |      103 |     1288 |      416 |     1963 |  2589739 | 7
+sem limite  | brotli     |    8 |      122 |       90 |     1387 |      463 |     2078 |   914275 | 7
+4G lento    | cru        |  597 |     2641 |     8123 |     9359 |     8423 |    16029 |  2589739 | 7
+4G lento    | gzip       |  580 |     1603 |     3717 |     4782 |     4058 |     9932 |  1229996 | 7
+4G lento    | brotli     |  581 |     1523 |     3416 |     4239 |     3673 |     8089 |   914275 | 7
+
+Cascata no 4G lento com brotli (início → fim em ms, bytes transferidos, quem pediu):
+     601 →   2049    40984 B  fonts/SofiaSansExtraCondensed-Italic-VF.woff2    link
+     602 →   2104    40636 B  fonts/SofiaSansExtraCondensed-VF.woff2           link
+     602 →   2113    40820 B  fonts/SofiaSans-VF.woff2                         link
+     602 →   1509    12816 B  css/mare-alta.css                                link  [bloqueia a pintura]
+     603 →   3416   285116 B  assets/game.js                                   script
+    3591 →   6786   247774 B  assets/character/surfer-m.bin                    fetch
+    3592 →   6781   246129 B  assets/character/surfer-f.bin                    fetch
+
+# 3. CPU da partida (sem limite de rede) — ms de CPU do fio principal desde o início da navegação
+(mediana de 3 cargas a frio; entre parênteses, mínimo–máximo)
+  até o módulo terminar de rodar (window.__game existe)      196 ms  (194–198)
+  até a abertura interativa                                  196 ms  (194–198)
+  até a 1ª chamada de desenho 3D                             184 ms  (181–184)
+  até os modelos do surfista prontos                         256 ms  (249–297)
+  avaliar o módulo game.js (rodar o código de topo até o fim do boot síncrono): 145 ms · coletas de lixo: 10 ms
+  tarefas do fio acima de 50 ms: 1 / 1 / 1 · as três maiores (ms de CPU): 145, 36, 21 / 146, 35, 34 / 142, 36, 19
+  programas de shader compilados e ligados: 15 / 15 / 15 até os modelos ficarem prontos (30 / 30 / 30 shaders), dos quais 7 / 7 / 7 antes da abertura interativa · nível inicial: medio
+  (o TEMPO de compilar e ligar esses programas está dentro dos números acima, mas é o do SwiftShader; o do iPhone é outro e não é medido aqui)
+
+Quem gasta CPU na partida (perfil por amostragem, pacote legível; 945 ms amostrados — parede desta máquina, valem as PROPORÇÕES):
+  tempo total (com o que a função chama) — só código do jogo:
+    69.7%  _tick — src/app/loop.js
+      69%  _frame — src/app/game.js
+      69%  frame — src/app/game.js
+      69%  update — src/render/view.js
+      69%  update — src/app/adapters.js
+    60.6%  WebGLRenderer.render — three.js
+    60.6%  render — src/render/view.js
+    56.9%  renderScene — three.js
+    56.9%  renderObject — three.js
+    56.9%  renderObjects — three.js
+    56.8%  WebGLRenderer.renderBufferDirect — three.js
+      55%  setProgram — three.js
+    50.3%  WebGLProgram.getUniforms — three.js
+    50.3%  onFirstUse — three.js
+    20.7%  (anônima) — three.js
+      16%  GameView — src/render/view.js
+  tempo próprio:
+      50%  onFirstUse — three.js
+     3.8%  hash2 — src/render/textures.js
+     2.6%  (garbage collector) — (navegador)
+     2.2%  worley — src/render/textures.js
+     2.1%  valueNoise — src/render/textures.js
+       2%  update — src/render/waveMesh.js
+     1.5%  makeNoiseTextures — src/render/textures.js
+     1.4%  advance — src/render/view.js
+     1.2%  decodeMesh — src/render/surfer/assets.js
+     1.1%  fbm — src/render/textures.js
+
+# 4. Transições — ms de CPU do fio principal (JavaScript; sem o tempo de GPU e sem o tempo de compilar shader no driver)
+transição                                                                        |  n | mediana |   máx | programas compilados nela
+primeiro toque: audio.unlock() (cria o AudioContext e o grafo)                   |  1 |    42,3 |  42,3 | 0–0
+primeiro toque: maior tarefa do fio principal no 1º segundo (toque + troca de te |  1 |    70,5 |  70,5 | 0–0
+abrir a seleção e escolher a praia (1ª vez)                                      |  1 |    37,2 |  37,2 | 0–0
+tocar em Surfar (1ª onda da sessão)                                              |  1 |    60,4 |  60,4 | 0–0
+1º quadro da 1ª onda (simulação + cena + lado JS do render)                      |  1 |    30,1 |  30,1 | 7–7
+programas de shader compilados NO MEIO da onda (quadros 2..600)                  |  7 |       – |     – | 0–0  em que quadros: [[],[],[],[],[],[],[]]
+troca de nível no meio da onda: governor.set() (malha, partículas, cenário)      |  4 |     8,6 |  13,1 | 0–0
+1º quadro depois da troca de nível                                               |  4 |     6,0 |  17,4 | 1–3
+fim da onda: _finishWave() inteiro                                               |  7 |    13,4 |  29,2 | 0–0
+  · gravar o perfil (localStorage, síncrono)                                     |  7 |     0,1 |   0,3 | 0–0
+  · montar a tela de resultado (DOM)                                             |  7 |     3,0 |   4,6 | 0–0
+  · replay de fundo: reexecutar a onda sem desenhar até o melhor momento         |  7 |     9,6 |  23,6 | 0–0  passos reexecutados: 2622, 646, 1716, 3218, 681, 650, 2621
+1º quadro da tela de resultado (replay de fundo)                                 |  7 |    22,4 |  27,8 | 7–7
+trocar de praia (sair do resultado + escolher outra)                             |  6 |    56,5 |  82,3 | 0–0
+tocar em Surfar (ondas seguintes)                                                |  6 |    15,0 |  19,5 | 0–0
+1º quadro das ondas seguintes                                                    |  6 |    22,7 |  27,5 | 7–7
+tocar em "outra onda"                                                            |  3 |     3,4 |   4,4 | 0–0
+1º quadro depois de "outra onda"                                                 |  3 |    19,5 |  25,8 | 7–7
+
+Quem usa os programas compilados em cada momento (objeto <pai> [material]; cada linha é uma passagem pelo momento):
+  ao escolher a praia
+     2× → 6: corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial] · Mesh <cenario:arpoador> [ShaderMaterial] · Points <cenario:arpoador> [ShaderMaterial]
+     1× → 11: casco <prancha> [MeshPhysicalMaterial] · deck antiderrapante <prancha> [MeshStandardMaterial] · quilha <prancha> [MeshPhysicalMaterial] · corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial] · Mesh <cenario:arpoador> [ShaderMaterial] · Points <cenario:arpoador> [ShaderMaterial]
+     1× → 11: casco <prancha> [MeshPhysicalMaterial] · deck antiderrapante <prancha> [MeshStandardMaterial] · quilha <prancha> [MeshPhysicalMaterial] · corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial] · Mesh <cenario:cacimba> [ShaderMaterial] · Points <cenario:cacimba> [ShaderMaterial]
+     1× → 5: corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial] · Mesh <cenario:itauna> [ShaderMaterial]
+  no 1º quadro da onda
+     7× → 9: casco <prancha> [MeshPhysicalMaterial] · deck antiderrapante <prancha> [MeshStandardMaterial] · quilha <prancha> [MeshPhysicalMaterial] · corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial]
+  depois da troca de nível
+     2× → 3: Mesh [ShaderMaterial] · Mesh <cenario:arpoador> [ShaderMaterial] · Points <cenario:arpoador> [ShaderMaterial]
+     1× → 1: Mesh <cenario:itauna> [ShaderMaterial]
+     1× → 3: Mesh [ShaderMaterial] · Mesh <cenario:boldro> [ShaderMaterial] · Points <cenario:boldro> [ShaderMaterial]
+  no 1º quadro do resultado
+     10× → 9: casco <prancha> [MeshPhysicalMaterial] · deck antiderrapante <prancha> [MeshStandardMaterial] · quilha <prancha> [MeshPhysicalMaterial] · corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial]
+  no 1º quadro de "outra onda"
+     3× → 9: casco <prancha> [MeshPhysicalMaterial] · deck antiderrapante <prancha> [MeshStandardMaterial] · quilha <prancha> [MeshPhysicalMaterial] · corpo <surfista> [MeshStandardMaterial] · olhos <surfista> [MeshStandardMaterial] · boardshort <surfista> [MeshStandardMaterial] · cabelo <surfista> [MeshStandardMaterial]
+
+salvo em tools/perf/out/carga.json

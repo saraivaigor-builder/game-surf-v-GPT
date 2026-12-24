@@ -1,0 +1,8 @@
+# perf-cobertura  2026-12-24T04:46:40Z  commit ec2131c  pacote 6f35d84fdd  nível medio, janela 844×390, uma amostra a cada 45 quadros
+praia      | amostras | água: mediana (mín–máx) | céu e fundo | cenário | spray (partículas) | rastro | surfista e prancha
+arpoador   |  20 | 47,5 % (38,7–49,3) | 44,5 % (42,0–51,0) | 7,5 % (6,7–10,0) | 1,3 % (0,3–8,0) | 0,2 % (0,0–1,3) | 0,7 % (0,4–0,8)
+cacimba    |  20 | 63,5 % (45,0–80,3) | 32,8 % (14,3–47,2) | 3,8 % (0,1–7,6) | 1,5 % (0,4–6,5) | 0,3 % (0,0–1,3) | 0,8 % (0,4–1,2)
+itauna     |  20 | 55,8 % (41,1–78,5) | 42,3 % (18,3–56,0) | 1,3 % (0,0–2,2) | 1,0 % (0,2–7,9) | 0,3 % (0,0–0,9) | 0,7 % (0,6–1,3)
+
+(pixels cuja cor final depende de cada objeto; as colunas somam mais de 100 % onde há transparência por cima da água)
+salvo em tools/perf/out/cobertura.json

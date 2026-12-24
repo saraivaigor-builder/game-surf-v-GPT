@@ -16,3 +16,6 @@ docs/relatorios/audio-amostras/*.wav
 .env
 .env.*
 .netlify/
+
+# saídas de build das medições de desempenho (regeneráveis)
+tools/perf/out/*/

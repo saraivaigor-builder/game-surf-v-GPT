@@ -1,0 +1,39 @@
+# perf-cpu  2026-12-24T04:01:41Z  commit ec2131c  pacote 6f35d84fdd (1109071 B)  Intel(R) Xeon(R) Processor @ 2.30GHz ×4  carga 5.19,7.37,8.47
+
+## itauna · alto   (onda de 31,6 s, H0 2,38 m; malha 210×135 = 28350 vértices; 97291 triângulos, 17 chamadas de desenho, 15 programas, 25 geometrias, 6 texturas)
+ms de CPU do fio principal                 mediana     p95     p99     máx   média
+QUADRO 1× 1 passada, com robô (04:02:01Z)    7,095   8,410   8,797   10,38   6,896
+   régua (trabalho fixo): 3,28 ms
+   parede/fio (carga da máquina): 1,1× · carga 5.28→5.77 · coletas de lixo: 433 menores + 0 maiores em 900 quadros (0,22 ms medianos, 0,43 máx; pior quadro +0,43 ms)
+QUADRO 1× sem robô [partes] (04:02:11Z)     4,528   5,324   6,424    7,16   4,619
+   menor de 5 repetições por quadro e por subsistema · mediana de cada repetição: 7,05 / 7,15 / 6,33 / 5,10 / 4,88
+  quadro sem render                         4,129   4,873   5,988    6,59   4,215
+  sim                                       0,014   0,032   0,051    0,08   0,016
+  entrada                                   0,014   0,022   0,027    0,04   0,015
+  eventos                                   0,000   0,000   0,267    0,50   0,007
+  app (resto do passo)                      0,000   0,002   0,005    0,01   0,000
+  hud                                       0,001   0,016   0,022    0,04   0,005
+  audio                                     0,006   0,025   0,032    0,04   0,010
+  governador                                0,000   0,000   0,001    0,00   0,000
+  advance                                   4,062   4,749   5,866    6,44   4,137
+  malha                                     3,931   4,600   5,639    6,21   4,000
+  surfista                                  0,055   0,072   0,082    0,09   0,056
+  camera                                    0,006   0,010   0,013    0,02   0,007
+  emissores                                 0,008   0,013   0,015    0,02   0,009
+  rastro                                    0,037   0,042   0,058    0,06   0,036
+  cenario                                   0,000   0,000   0,001    0,00   0,000
+  flush                                     0,000   0,001   0,001    0,00   0,000
+  advance: resto                            0,011   0,020   0,025    0,03   0,012
+  render                                    0,377   0,455   0,508    0,55   0,379
+  robo                                      0,001   0,001   0,003    0,00   0,001
+   custo de uma marca: 0,97 µs (descontado)
+QUADRO com regulador 4× (04:02:50Z)        22,786  38,326  43,339   47,95  24,236
+   régua (trabalho fixo): 16,84 ms
+   fator efetivo do regulador pela régua: 5,33× (nominal 4×) · PROJEÇÃO NOMINAL (conta: 1× medido × 4): mediana 18,11  p95 21,30  p99 25,69 ms
+   parede/fio (carga da máquina): 1,0× · carga 5.42→5.96 · coletas de lixo: 142 menores + 0 maiores em 600 quadros (1,41 ms medianos, 5,53 máx; pior quadro +5,53 ms)
+QUADRO com regulador 6× (04:03:07Z)        43,060  62,392  64,980   74,10  43,308
+   régua (trabalho fixo): 19,37 ms
+   fator efetivo do regulador pela régua: 6,14× (nominal 6×) · PROJEÇÃO NOMINAL (conta: 1× medido × 6): mediana 27,17  p95 31,95  p99 38,54 ms
+   parede/fio (carga da máquina): 1,0× · carga 5.96→5.34 · coletas de lixo: 142 menores + 0 maiores em 600 quadros (2,34 ms medianos, 7,90 máx; pior quadro +7,90 ms)
+
+salvo em tools/perf/out/cpu-itauna-alto.json

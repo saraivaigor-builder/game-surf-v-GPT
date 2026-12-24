@@ -1,0 +1,49 @@
+# perf-alocacao  2026-12-24T03:54:41Z  commit ec2131c  pacote legível COM REMENDO de rascunho (tools/perf/remendos/malha-e-dorso-sem-hypot.mjs) → tools/perf/out/legivel-remendo/game.js (2116145 B)
+
+## arpoador · medio (2026-12-24T03:54:55Z; malha 154×94 = 14476 vértices; 600 quadros)
+alocação por quadro: 435,8 kB (perfil por amostragem) · 431,2 kB (coletas no rastro)  = 25,5 MB por segundo a 60 quadros
+coletas menores: 130 em 600 quadros (uma a cada 4.6 quadros, 1991 kB cada) · pausa 0,78 ms mediana, 1,05 p95, 1,68 máx · coletas maiores: 0
+quem aloca (função que fez a alocação):
+    243409 B/quadro  54.5%  update — src/render/waveMesh.js (pacote legível, linha 30469)  ← advance ← update ← _frame ← manualFrame
+    107949 B/quadro  24.2%  hypot — (nativo) (pacote legível, linha 0)  ← update ← advance ← update ← _frame
+     10945 B/quadro   2.5%  update — src/render/trail.js (pacote legível, linha 32079)  ← advance ← update ← _frame ← manualFrame
+      9653 B/quadro   2.2%  computeVertexNormals — three.js (pacote legível, linha 10487)  ← updateLeash ← update ← advance ← update
+      8017 B/quadro   1.8%  back — src/sim/wave.js (pacote legível, linha 42271)  ← update ← advance ← update ← _frame
+      6501 B/quadro   1.5%  setValueV3f — three.js (pacote legível, linha 21449)  ← setValue ← setValue ← upload ← setProgram
+      6045 B/quadro   1.4%  _blend — src/sim/wave.js (pacote legível, linha 42123)  ← column ← update ← advance ← update
+      4847 B/quadro   1.1%  _stepFace — src/sim/surfer.js (pacote legível, linha 43146)  ← step ← step ← _step ← manualFrame
+      4109 B/quadro   0.9%  front — src/sim/wave.js (pacote legível, linha 42247)  ← update ← advance ← update ← update
+      3697 B/quadro   0.8%  apply — src/render/surfer/rig.js (pacote legível, linha 51361)  ← update ← update ← advance ← update
+por dono (código do jogo mais próximo na pilha):
+    348453 B/quadro  78.1%  update — src/render/waveMesh.js
+     15153 B/quadro   3.4%  updateLeash — src/render/surfer/index.js
+     11885 B/quadro   2.7%  update — src/render/trail.js
+      8083 B/quadro   1.8%  back — src/sim/wave.js
+      6045 B/quadro   1.4%  _blend — src/sim/wave.js
+      5833 B/quadro   1.3%  front — src/sim/wave.js
+      5163 B/quadro   1.2%  _stepFace — src/sim/surfer.js
+
+## arpoador · alto (2026-12-24T03:55:16Z; malha 216×135 = 29160 vértices; 600 quadros)
+alocação por quadro: 812,7 kB (perfil por amostragem) · 808,2 kB (coletas no rastro)  = 47,6 MB por segundo a 60 quadros
+coletas menores: 242 em 600 quadros (uma a cada 2.5 quadros, 1998 kB cada) · pausa 0,64 ms mediana, 0,92 p95, 2,12 máx · coletas maiores: 0
+quem aloca (função que fez a alocação):
+    505399 B/quadro  60.7%  update — src/render/waveMesh.js (pacote legível, linha 30469)  ← advance ← update ← _frame ← manualFrame
+    224238 B/quadro  26.9%  hypot — (nativo) (pacote legível, linha 0)  ← update ← advance ← update ← _frame
+     12640 B/quadro   1.5%  back — src/sim/wave.js (pacote legível, linha 42271)  ← update ← advance ← update ← _frame
+     10784 B/quadro   1.3%  update — src/render/trail.js (pacote legível, linha 32079)  ← advance ← update ← _frame ← manualFrame
+      9757 B/quadro   1.2%  computeVertexNormals — three.js (pacote legível, linha 10487)  ← updateLeash ← update ← advance ← update
+      7362 B/quadro   0.9%  _blend — src/sim/wave.js (pacote legível, linha 42123)  ← column ← update ← advance ← update
+      6506 B/quadro   0.8%  setValueV3f — three.js (pacote legível, linha 21449)  ← setValue ← setValue ← upload ← setProgram
+      4855 B/quadro   0.6%  _stepFace — src/sim/surfer.js (pacote legível, linha 43146)  ← step ← step ← _step ← manualFrame
+      3966 B/quadro   0.5%  front — src/sim/wave.js (pacote legível, linha 42247)  ← update ← advance ← update ← _frame
+      3719 B/quadro   0.4%  apply — src/render/surfer/rig.js (pacote legível, linha 51361)  ← update ← update ← advance ← update
+por dono (código do jogo mais próximo na pilha):
+    726731 B/quadro  87.3%  update — src/render/waveMesh.js
+     15279 B/quadro   1.8%  updateLeash — src/render/surfer/index.js
+     12801 B/quadro   1.5%  back — src/sim/wave.js
+     11719 B/quadro   1.4%  update — src/render/trail.js
+      7362 B/quadro   0.9%  _blend — src/sim/wave.js
+      5577 B/quadro   0.7%  front — src/sim/wave.js
+      5170 B/quadro   0.6%  _stepFace — src/sim/surfer.js
+
+salvo em tools/perf/out/alocacao-malha-e-dorso-sem-hypot.json

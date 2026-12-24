@@ -6,6 +6,12 @@
 //   - Valem: tempos de CPU do fio principal (JavaScript), contagens, tamanhos, memória, lógica do governador.
 //   - NÃO valem: quadros por segundo, tempo de GPU, tempo de compilação de shader em Metal, comportamento do iOS.
 //
+// RELÓGIO: a máquina é dividida com outras frentes (carga 15–30 em 4 núcleos). Relógio de parede
+// (`performance.now()`) sai 4–6× inflado e não serve. Os tempos de CPU daqui vêm do RELÓGIO DE CPU DO FIO
+// principal: `console.timeStamp()` gera um evento de rastreamento (CDP Tracing, categoria devtools.timeline)
+// que carrega `tts` = tempo de CPU consumido pelo fio até ali, em µs. Tempo em que o fio ficou fora do
+// processador não conta. As coletas de lixo (MinorGC/MajorGC) saem do mesmo rastro.
+//
 // Pré-requisito: build de produção servido na porta 5193:
 //   node tools/build.mjs --out dist-perf && node tools/build.mjs --out dist-perf --serve --port 5193
 const { chromium } = require('playwright');
@@ -42,9 +48,16 @@ function salvar(nome, dados) {
 
 /** Hash curto do pacote medido, para o relatório dizer exatamente que build foi medido. */
 function idDoBuild() {
+  let commit = null, sujo = null;
+  try {
+    const { execSync } = require('node:child_process');
+    commit = execSync('git rev-parse --short HEAD', { cwd: RAIZ, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    // código de jogo diferente do commit? (só leitura: não altera o repositório)
+    sujo = execSync('git status --porcelain -- src public tools/build.mjs', { cwd: RAIZ, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().split('\n').filter(Boolean).length;
+  } catch { /* fora de um repositório */ }
   try {
     const b = fs.readFileSync(path.join(RAIZ, 'dist-perf', 'assets', 'game.js'));
-    return { bytes: b.length, sha1: require('node:crypto').createHash('sha1').update(b).digest('hex').slice(0, 10), mtime: fs.statSync(path.join(RAIZ, 'dist-perf', 'assets', 'game.js')).mtime.toISOString().replace(/\.\d+Z$/, 'Z') };
+    return { commit, arquivosForaDoCommit: sujo, bytes: b.length, sha1: require('node:crypto').createHash('sha1').update(b).digest('hex').slice(0, 10), mtime: fs.statSync(path.join(RAIZ, 'dist-perf', 'assets', 'game.js')).mtime.toISOString().replace(/\.\d+Z$/, 'Z') };
   } catch { return null; }
 }
 
@@ -92,7 +105,7 @@ async function abrir(o = {}) {
 /**
  * Entra numa onda com um robô da simulação no lugar do toque. Para o laço do jogo (rAF): quem avança é o teste.
  * @param {import('playwright').Page} page
- * @param {{praia?:string, hora?:string, tamanho?:string, nivel?:'baixo'|'medio'|'alto'|'auto', bot?:string, tocar?:boolean}} o
+ * @param {{praia?:string, hora?:string, tamanho?:string, nivel?:'baixo'|'medio'|'alto'|'auto', fixo?:boolean, semente?:number, bot?:string, tocar?:boolean}} o
  */
 async function entrarNaOnda(page, o = {}) {
   if (o.tocar !== false) {
@@ -109,6 +122,15 @@ async function entrarNaOnda(page, o = {}) {
     if (o.tamanho) g.action('condicao', { key: 'size', value: o.tamanho });
     if (o.hora) g.action('condicao', { key: 'hour', value: o.hora });
     if (o.nivel) g.view.raw.setOptions({ quality: o.nivel });
+    if (o.nivel && o.nivel !== 'auto' && o.fixo !== false) {
+      // nível fixo DE VERDADE para medir: no jogo, escolher um nível só põe um teto; o governador continua
+      // podendo baixar resolução e nível (ver relatório, item 6). Aqui ele fica desligado.
+      const gov = g.view.raw.governor;
+      gov.adaptativo = false;
+      if (gov.nivel !== o.nivel) gov.set(o.nivel, o.nivel);
+      gov.escala = 1; g.view.raw._applyScale();
+    }
+    if (o.semente != null) { g._sessionSeed = o.semente >>> 0; g._waveCount = 0; }   // mesma sequência de ondas a cada chamada
     g.action('surfar');
     const fn = g.bots(o.bot || 'variado');
     g.autopilot = (st, ride) => fn(st, ride);
@@ -133,4 +155,40 @@ async function calibrarThrottle(page, cdp, taxas = [1, 4, 6]) {
   return out;
 }
 
-module.exports = { chromium, RAIZ, SAIDA, PORTA, URL, arg, flag, utc, carga, pct, resumo, f, salvar, idDoBuild, abrir, entrarNaOnda, calibrarThrottle };
+/**
+ * Roda `fn` com o rastreamento do Chromium ligado e devolve os eventos que interessam.
+ * @param {import('playwright').CDPSession} cdp
+ * @param {() => Promise<any>} fn
+ * @param {{categorias?: string[], filtro?: (e: object) => boolean}} [o]
+ */
+async function comRastro(cdp, fn, o = {}) {
+  const evs = [];
+  const filtro = o.filtro || ((e) => e.name === 'TimeStamp' || e.name === 'MinorGC' || e.name === 'MajorGC');
+  const h = (d) => { for (const e of d.value) if (filtro(e)) evs.push(e); };
+  cdp.on('Tracing.dataCollected', h);
+  const fim = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
+  await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordUntilFull', includedCategories: o.categorias || ['devtools.timeline'], excludedCategories: ['*'] } });
+  let r;
+  try { r = await fn(); } finally { await cdp.send('Tracing.end'); await fim; cdp.off('Tracing.dataCollected', h); }
+  return { r, evs };
+}
+
+/**
+ * Eventos do rastro → marcas (`console.timeStamp`) e coletas de lixo do fio principal, em ordem.
+ * Tempos em ms: `t` = relógio de CPU do fio; `w` = relógio de parede.
+ */
+function linhaDoTempo(evs) {
+  const ts = evs.filter((e) => e.name === 'TimeStamp' && e.args && e.args.data && typeof e.tts === 'number');
+  if (!ts.length) throw new Error('rastro sem marcas com relógio de fio (tts)');
+  const porFio = {}; for (const e of ts) porFio[e.pid + ':' + e.tid] = (porFio[e.pid + ':' + e.tid] || 0) + 1;
+  const fio = Object.entries(porFio).sort((a, b) => b[1] - a[1])[0][0];
+  const doFio = (e) => e.pid + ':' + e.tid === fio;
+  const marcas = ts.filter(doFio).map((e) => ({ m: e.args.data.message, t: e.tts / 1000, w: e.ts / 1000 })).sort((a, b) => a.t - b.t || a.w - b.w);
+  const gcs = evs.filter((e) => (e.name === 'MinorGC' || e.name === 'MajorGC') && e.ph === 'X' && doFio(e)).map((e) => ({
+    tipo: e.name, t: e.tts / 1000, td: (e.tdur || 0) / 1000, w: e.ts / 1000, d: (e.dur || 0) / 1000,
+    antes: e.args && e.args.usedHeapSizeBefore, depois: e.args && e.args.usedHeapSizeAfter,
+  })).sort((a, b) => a.t - b.t);
+  return { marcas, gcs };
+}
+
+module.exports = { chromium, RAIZ, SAIDA, PORTA, URL, arg, flag, utc, carga, pct, resumo, f, salvar, idDoBuild, abrir, entrarNaOnda, calibrarThrottle, comRastro, linhaDoTempo };

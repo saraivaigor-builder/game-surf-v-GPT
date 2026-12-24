@@ -1,0 +1,25 @@
+# perf-hud  2026-12-24T04:17:55Z  commit ec2131c  pacote 6f35d84fdd
+
+## surfando, HUD ligado (como no jogo)  (86 quadros, estado surf, 527 nós na interface)
+ms de CPU do fio principal por quadro          | mediana |   p95 |   p99 |   máx | média | vezes por quadro
+JavaScript do quadro (callback do rAF)         |   3,143 | 6,707 | 7,606 |  8,68 | 3,686 | 
+NAVEGADOR depois do JavaScript (soma)          |   0,058 | 0,546 | 0,578 |  0,60 | 0,154 | 
+  pré-pintura                                  |   0,054 | 0,091 | 0,118 |  0,14 | 0,059 | 1,18
+  layout                                       |   0,000 | 0,214 | 0,262 |  0,28 | 0,040 | 0,19
+  pintura (gravação)                           |   0,000 | 0,100 | 0,136 |  0,23 | 0,020 | 0,39
+  teste de toque                               |   0,000 | 0,070 | 0,079 |  0,09 | 0,017 | 0,33
+  camadas                                      |   0,001 | 0,079 | 0,101 |  0,10 | 0,014 | 0,98
+  estilo                                       |   0,000 | 0,000 | 0,080 |  0,11 | 0,003 | 0,05
+
+## surfando, HUD escondido (#ui com display: none) — referência  (88 quadros, estado surf, 1868 nós na interface)
+ms de CPU do fio principal por quadro          | mediana |   p95 |   p99 |   máx | média | vezes por quadro
+JavaScript do quadro (callback do rAF)         |   3,028 | 3,520 | 3,849 |  4,63 | 3,082 | 
+NAVEGADOR depois do JavaScript (soma)          |   0,057 | 0,103 | 0,130 |  0,13 | 0,064 | 
+  pré-pintura                                  |   0,055 | 0,093 | 0,103 |  0,11 | 0,057 | 1,00
+  teste de toque                               |   0,000 | 0,038 | 0,041 |  0,04 | 0,005 | 0,16
+  camadas                                      |   0,001 | 0,002 | 0,016 |  0,03 | 0,002 | 1,00
+
+Custo do HUD em DOM no fio principal (com − sem): 0,001 ms por quadro na mediana, 0,443 no p95
+(rasterização e composição do HUD por cima do canvas não entram: são de outros fios e, no aparelho, da GPU)
+
+salvo em tools/perf/out/hud.json

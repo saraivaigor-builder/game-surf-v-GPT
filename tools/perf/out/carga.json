@@ -1,0 +1,1878 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T04:11:52Z",
+ "tamanhos": [
+  {
+   "arquivo": "assets/game.js",
+   "cru": 1109071,
+   "gzip": 338692,
+   "brotli": 284816
+  },
+  {
+   "arquivo": "assets/character/surfer-m.bin",
+   "cru": 647920,
+   "gzip": 381798,
+   "brotli": 247474
+  },
+  {
+   "arquivo": "assets/character/surfer-f.bin",
+   "cru": 634536,
+   "gzip": 371258,
+   "brotli": 245829
+  },
+  {
+   "arquivo": "css/mare-alta.css",
+   "cru": 74572,
+   "gzip": 14608,
+   "brotli": 12516
+  },
+  {
+   "arquivo": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+   "cru": 40684,
+   "gzip": 40717,
+   "brotli": 40688
+  },
+  {
+   "arquivo": "fonts/SofiaSans-VF.woff2",
+   "cru": 40520,
+   "gzip": 40553,
+   "brotli": 40524
+  },
+  {
+   "arquivo": "fonts/SofiaSansExtraCondensed-VF.woff2",
+   "cru": 40336,
+   "gzip": 40369,
+   "brotli": 40340
+  },
+  {
+   "arquivo": "icons/icon-512.png",
+   "cru": 19588,
+   "gzip": 19159,
+   "brotli": 18981
+  },
+  {
+   "arquivo": "icons/icon-maskable-512.png",
+   "cru": 17099,
+   "gzip": 16334,
+   "brotli": 16140
+  },
+  {
+   "arquivo": "icons/icon-192.png",
+   "cru": 6131,
+   "gzip": 6154,
+   "brotli": 6135
+  },
+  {
+   "arquivo": "icons/apple-touch-icon.png",
+   "cru": 5702,
+   "gzip": 5719,
+   "brotli": 5691
+  },
+  {
+   "arquivo": "index.html",
+   "cru": 4481,
+   "gzip": 1965,
+   "brotli": 1577
+  },
+  {
+   "arquivo": "fonts/OFL.txt",
+   "cru": 4393,
+   "gzip": 1971,
+   "brotli": 1415
+  },
+  {
+   "arquivo": "assets/character/manifest.json",
+   "cru": 1223,
+   "gzip": 451,
+   "brotli": 371
+  },
+  {
+   "arquivo": "manifest.webmanifest",
+   "cru": 841,
+   "gzip": 374,
+   "brotli": 332
+  },
+  {
+   "arquivo": "fonts/LEIA-ME.txt",
+   "cru": 741,
+   "gzip": 470,
+   "brotli": 407
+  },
+  {
+   "arquivo": "icons/favicon.svg",
+   "cru": 611,
+   "gzip": 374,
+   "brotli": 332
+  }
+ ],
+ "grupo:TUDO": {
+  "cru": 2648449,
+  "gzip": 1280966,
+  "brotli": 963568
+ },
+ "grupo:caminho crítico: html + css + game.js": {
+  "cru": 1188124,
+  "gzip": 355265,
+  "brotli": 298909
+ },
+ "grupo:fontes pré-carregadas (3 × woff2, já comprimidas)": {
+  "cru": 121540,
+  "gzip": 121639,
+  "brotli": 121552
+ },
+ "grupo:modelos do surfista (2 × .bin)": {
+  "cru": 1282456,
+  "gzip": 753056,
+  "brotli": 493303
+ },
+ "rede": [
+  {
+   "modo": "cru",
+   "rede": "sem limite",
+   "utc": "2026-12-24T04:06:45Z",
+   "html": 8.945000000298023,
+   "fcp": 116.23499999940395,
+   "gameJs": 103,
+   "jogo": 1288.4200000017881,
+   "abertura": 1288.445000000298,
+   "desenho": 415.83500000089407,
+   "modelo": 1963.4700000025332,
+   "bytes": 2589739,
+   "n": 7,
+   "rec": [
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+     "ini": 71,
+     "fim": 73,
+     "transferido": 40984,
+     "corpo": 40684,
+     "cru": 40684,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-VF.woff2",
+     "ini": 73,
+     "fim": 93,
+     "transferido": 40636,
+     "corpo": 40336,
+     "cru": 40336,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSans-VF.woff2",
+     "ini": 73,
+     "fim": 102,
+     "transferido": 40820,
+     "corpo": 40520,
+     "cru": 40520,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "css/mare-alta.css",
+     "ini": 73,
+     "fim": 100,
+     "transferido": 74872,
+     "corpo": 74572,
+     "cru": 74572,
+     "iniciador": "link",
+     "bloqueia": "blocking"
+    },
+    {
+     "nome": "assets/game.js",
+     "ini": 73,
+     "fim": 103,
+     "transferido": 1109371,
+     "corpo": 1109071,
+     "cru": 1109071,
+     "iniciador": "script",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-m.bin",
+     "ini": 301,
+     "fim": 304,
+     "transferido": 648220,
+     "corpo": 647920,
+     "cru": 647920,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-f.bin",
+     "ini": 308,
+     "fim": 311,
+     "transferido": 634836,
+     "corpo": 634536,
+     "cru": 634536,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    }
+   ],
+   "progs": 15,
+   "shaders": 30,
+   "erros": []
+  },
+  {
+   "modo": "brotli",
+   "rede": "sem limite",
+   "utc": "2026-12-24T04:06:54Z",
+   "html": 7.560000002384186,
+   "fcp": 121.86500000208616,
+   "gameJs": 90,
+   "jogo": 1386.675000000745,
+   "abertura": 1386.695000000298,
+   "desenho": 463.160000000149,
+   "modelo": 2077.900000002235,
+   "bytes": 914275,
+   "n": 7,
+   "rec": [
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+     "ini": 54,
+     "fim": 56,
+     "transferido": 40984,
+     "corpo": 40684,
+     "cru": 40684,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-VF.woff2",
+     "ini": 56,
+     "fim": 74,
+     "transferido": 40636,
+     "corpo": 40336,
+     "cru": 40336,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSans-VF.woff2",
+     "ini": 56,
+     "fim": 88,
+     "transferido": 40820,
+     "corpo": 40520,
+     "cru": 40520,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "css/mare-alta.css",
+     "ini": 56,
+     "fim": 86,
+     "transferido": 12816,
+     "corpo": 12516,
+     "cru": 74572,
+     "iniciador": "link",
+     "bloqueia": "blocking"
+    },
+    {
+     "nome": "assets/game.js",
+     "ini": 56,
+     "fim": 90,
+     "transferido": 285116,
+     "corpo": 284816,
+     "cru": 1109071,
+     "iniciador": "script",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-m.bin",
+     "ini": 318,
+     "fim": 355,
+     "transferido": 247774,
+     "corpo": 247474,
+     "cru": 647920,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-f.bin",
+     "ini": 321,
+     "fim": 367,
+     "transferido": 246129,
+     "corpo": 245829,
+     "cru": 634536,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    }
+   ],
+   "progs": 15,
+   "shaders": 30,
+   "erros": []
+  },
+  {
+   "modo": "cru",
+   "rede": "4G lento",
+   "utc": "2026-12-24T04:07:06Z",
+   "html": 597.0849999971688,
+   "fcp": 2640.704999998212,
+   "gameJs": 8123,
+   "jogo": 9359.214999999851,
+   "abertura": 9359.23999999836,
+   "desenho": 8422.730000000447,
+   "modelo": 16028.875,
+   "bytes": 2589739,
+   "n": 7,
+   "rec": [
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+     "ini": 619,
+     "fim": 2195,
+     "transferido": 40984,
+     "corpo": 40684,
+     "cru": 40684,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-VF.woff2",
+     "ini": 622,
+     "fim": 2274,
+     "transferido": 40636,
+     "corpo": 40336,
+     "cru": 40336,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSans-VF.woff2",
+     "ini": 622,
+     "fim": 2282,
+     "transferido": 40820,
+     "corpo": 40520,
+     "cru": 40520,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "css/mare-alta.css",
+     "ini": 622,
+     "fim": 2632,
+     "transferido": 74872,
+     "corpo": 74572,
+     "cru": 74572,
+     "iniciador": "link",
+     "bloqueia": "blocking"
+    },
+    {
+     "nome": "assets/game.js",
+     "ini": 622,
+     "fim": 8123,
+     "transferido": 1109371,
+     "corpo": 1109071,
+     "cru": 1109071,
+     "iniciador": "script",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-m.bin",
+     "ini": 8347,
+     "fim": 15728,
+     "transferido": 648220,
+     "corpo": 647920,
+     "cru": 647920,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-f.bin",
+     "ini": 8347,
+     "fim": 15656,
+     "transferido": 634836,
+     "corpo": 634536,
+     "cru": 634536,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    }
+   ],
+   "progs": 18,
+   "shaders": 36,
+   "erros": []
+  },
+  {
+   "modo": "gzip",
+   "rede": "4G lento",
+   "utc": "2026-12-24T04:07:20Z",
+   "html": 580.0950000025332,
+   "fcp": 1603.120000001043,
+   "gameJs": 3717,
+   "jogo": 4781.485000003129,
+   "abertura": 4781.515000000596,
+   "desenho": 4057.615000002086,
+   "modelo": 9931.755000002682,
+   "bytes": 1229996,
+   "n": 7,
+   "rec": [
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+     "ini": 615,
+     "fim": 2087,
+     "transferido": 40984,
+     "corpo": 40684,
+     "cru": 40684,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-VF.woff2",
+     "ini": 617,
+     "fim": 2112,
+     "transferido": 40636,
+     "corpo": 40336,
+     "cru": 40336,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSans-VF.woff2",
+     "ini": 618,
+     "fim": 2136,
+     "transferido": 40820,
+     "corpo": 40520,
+     "cru": 40520,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "css/mare-alta.css",
+     "ini": 618,
+     "fim": 1579,
+     "transferido": 14908,
+     "corpo": 14608,
+     "cru": 74572,
+     "iniciador": "link",
+     "bloqueia": "blocking"
+    },
+    {
+     "nome": "assets/game.js",
+     "ini": 618,
+     "fim": 3717,
+     "transferido": 338992,
+     "corpo": 338692,
+     "cru": 1109071,
+     "iniciador": "script",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-m.bin",
+     "ini": 3955,
+     "fim": 8527,
+     "transferido": 382098,
+     "corpo": 381798,
+     "cru": 647920,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-f.bin",
+     "ini": 3959,
+     "fim": 8470,
+     "transferido": 371558,
+     "corpo": 371258,
+     "cru": 634536,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    }
+   ],
+   "progs": 15,
+   "shaders": 30,
+   "erros": []
+  },
+  {
+   "modo": "brotli",
+   "rede": "4G lento",
+   "utc": "2026-12-24T04:07:36Z",
+   "html": 581.0500000007451,
+   "fcp": 1522.7599999979138,
+   "gameJs": 3416,
+   "jogo": 4239.304999999702,
+   "abertura": 4239.324999999255,
+   "desenho": 3672.75,
+   "modelo": 8089.414999999106,
+   "bytes": 914275,
+   "n": 7,
+   "rec": [
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-Italic-VF.woff2",
+     "ini": 601,
+     "fim": 2049,
+     "transferido": 40984,
+     "corpo": 40684,
+     "cru": 40684,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSansExtraCondensed-VF.woff2",
+     "ini": 602,
+     "fim": 2104,
+     "transferido": 40636,
+     "corpo": 40336,
+     "cru": 40336,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "fonts/SofiaSans-VF.woff2",
+     "ini": 602,
+     "fim": 2113,
+     "transferido": 40820,
+     "corpo": 40520,
+     "cru": 40520,
+     "iniciador": "link",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "css/mare-alta.css",
+     "ini": 602,
+     "fim": 1509,
+     "transferido": 12816,
+     "corpo": 12516,
+     "cru": 74572,
+     "iniciador": "link",
+     "bloqueia": "blocking"
+    },
+    {
+     "nome": "assets/game.js",
+     "ini": 603,
+     "fim": 3416,
+     "transferido": 285116,
+     "corpo": 284816,
+     "cru": 1109071,
+     "iniciador": "script",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-m.bin",
+     "ini": 3591,
+     "fim": 6786,
+     "transferido": 247774,
+     "corpo": 247474,
+     "cru": 647920,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    },
+    {
+     "nome": "assets/character/surfer-f.bin",
+     "ini": 3592,
+     "fim": 6781,
+     "transferido": 246129,
+     "corpo": 245829,
+     "cru": 634536,
+     "iniciador": "fetch",
+     "bloqueia": "non-blocking"
+    }
+   ],
+   "progs": 15,
+   "shaders": 30,
+   "erros": []
+  }
+ ],
+ "cpuPartida": [
+  {
+   "zero": "RunTask",
+   "marcas": {
+    "marcaNoDom": {
+     "cpu": 9.937,
+     "parede": 14.16
+    },
+    "desenho": {
+     "cpu": 184.272,
+     "parede": 282.526
+    },
+    "jogo": {
+     "cpu": 197.64,
+     "parede": 856.725
+    },
+    "abertura": {
+     "cpu": 197.654,
+     "parede": 856.74
+    },
+    "modelo": {
+     "cpu": 256.15,
+     "parede": 1427
+    }
+   },
+   "avaliarModulo": 144.946,
+   "compilar": 0.053,
+   "maioresTarefas": [
+    145.479,
+    36.179,
+    20.692
+   ],
+   "tarefasAcimaDe50ms": 1,
+   "progs": 15,
+   "progsAteAbertura": 7,
+   "progsAteDesenho": 1,
+   "gc": 10.122,
+   "progsAteModelo": 15,
+   "shaders": 30,
+   "nivel": "medio"
+  },
+  {
+   "zero": "RunTask",
+   "marcas": {
+    "marcaNoDom": {
+     "cpu": 9.57,
+     "parede": 25.902
+    },
+    "desenho": {
+     "cpu": 183.996,
+     "parede": 332.785
+    },
+    "jogo": {
+     "cpu": 196.297,
+     "parede": 916.367
+    },
+    "abertura": {
+     "cpu": 196.314,
+     "parede": 916.384
+    },
+    "modelo": {
+     "cpu": 297.106,
+     "parede": 2557.605
+    }
+   },
+   "avaliarModulo": 145.325,
+   "compilar": 0.05,
+   "maioresTarefas": [
+    145.919,
+    35.047,
+    33.935
+   ],
+   "tarefasAcimaDe50ms": 1,
+   "progs": 15,
+   "progsAteAbertura": 7,
+   "progsAteDesenho": 1,
+   "gc": 9.991,
+   "progsAteModelo": 15,
+   "shaders": 30,
+   "nivel": "medio"
+  },
+  {
+   "zero": "RunTask",
+   "marcas": {
+    "marcaNoDom": {
+     "cpu": 10.723,
+     "parede": 17.336
+    },
+    "desenho": {
+     "cpu": 180.932,
+     "parede": 300.168
+    },
+    "jogo": {
+     "cpu": 194.459,
+     "parede": 1009.293
+    },
+    "abertura": {
+     "cpu": 194.475,
+     "parede": 1009.31
+    },
+    "modelo": {
+     "cpu": 249.24,
+     "parede": 1620.477
+    }
+   },
+   "avaliarModulo": 141.352,
+   "compilar": 0.041,
+   "maioresTarefas": [
+    141.879,
+    35.723,
+    19.328
+   ],
+   "tarefasAcimaDe50ms": 1,
+   "progs": 15,
+   "progsAteAbertura": 7,
+   "progsAteDesenho": 1,
+   "gc": 9.511,
+   "progsAteModelo": 15,
+   "shaders": 30,
+   "nivel": "medio"
+  }
+ ],
+ "quemGastaNaPartida": {
+  "totalMs": 945.419,
+  "proprio": [
+   {
+    "quem": "onFirstUse — three.js",
+    "ms": 472.5,
+    "pct": 50
+   },
+   {
+    "quem": "hash2 — src/render/textures.js",
+    "ms": 36,
+    "pct": 3.8
+   },
+   {
+    "quem": "(garbage collector) — (navegador)",
+    "ms": 24.4,
+    "pct": 2.6
+   },
+   {
+    "quem": "worley — src/render/textures.js",
+    "ms": 20.8,
+    "pct": 2.2
+   },
+   {
+    "quem": "valueNoise — src/render/textures.js",
+    "ms": 20.2,
+    "pct": 2.1
+   },
+   {
+    "quem": "update — src/render/waveMesh.js",
+    "ms": 18.8,
+    "pct": 2
+   },
+   {
+    "quem": "makeNoiseTextures — src/render/textures.js",
+    "ms": 14.5,
+    "pct": 1.5
+   },
+   {
+    "quem": "advance — src/render/view.js",
+    "ms": 13.2,
+    "pct": 1.4
+   },
+   {
+    "quem": "decodeMesh — src/render/surfer/assets.js",
+    "ms": 11.8,
+    "pct": 1.2
+   },
+   {
+    "quem": "fbm — src/render/textures.js",
+    "ms": 10.4,
+    "pct": 1.1
+   },
+   {
+    "quem": "(nativo) — (navegador)",
+    "ms": 8,
+    "pct": 0.8
+   },
+   {
+    "quem": "back — src/sim/wave.js",
+    "ms": 7.8,
+    "pct": 0.8
+   },
+   {
+    "quem": "WebGLShader — three.js",
+    "ms": 7.5,
+    "pct": 0.8
+   },
+   {
+    "quem": "smooth — src/core/math.js",
+    "ms": 6.4,
+    "pct": 0.7
+   }
+  ],
+  "inclusivo": [
+   {
+    "quem": "_tick — src/app/loop.js",
+    "ms": 659.3,
+    "pct": 69.7
+   },
+   {
+    "quem": "_frame — src/app/game.js",
+    "ms": 652.4,
+    "pct": 69
+   },
+   {
+    "quem": "frame — src/app/game.js",
+    "ms": 652.4,
+    "pct": 69
+   },
+   {
+    "quem": "update — src/render/view.js",
+    "ms": 652.1,
+    "pct": 69
+   },
+   {
+    "quem": "update — src/app/adapters.js",
+    "ms": 652.1,
+    "pct": 69
+   },
+   {
+    "quem": "WebGLRenderer.render — three.js",
+    "ms": 573.3,
+    "pct": 60.6
+   },
+   {
+    "quem": "render — src/render/view.js",
+    "ms": 573.3,
+    "pct": 60.6
+   },
+   {
+    "quem": "renderScene — three.js",
+    "ms": 537.8,
+    "pct": 56.9
+   },
+   {
+    "quem": "renderObject — three.js",
+    "ms": 537.7,
+    "pct": 56.9
+   },
+   {
+    "quem": "renderObjects — three.js",
+    "ms": 537.7,
+    "pct": 56.9
+   },
+   {
+    "quem": "WebGLRenderer.renderBufferDirect — three.js",
+    "ms": 537.1,
+    "pct": 56.8
+   },
+   {
+    "quem": "setProgram — three.js",
+    "ms": 520.2,
+    "pct": 55
+   },
+   {
+    "quem": "WebGLProgram.getUniforms — three.js",
+    "ms": 475.4,
+    "pct": 50.3
+   },
+   {
+    "quem": "onFirstUse — three.js",
+    "ms": 475.1,
+    "pct": 50.3
+   },
+   {
+    "quem": "(anônima) — three.js",
+    "ms": 196.1,
+    "pct": 20.7
+   },
+   {
+    "quem": "boot — src/app/boot.js",
+    "ms": 190.5,
+    "pct": 20.2
+   },
+   {
+    "quem": "GameView — src/render/view.js",
+    "ms": 151.7,
+    "pct": 16
+   },
+   {
+    "quem": "makeNoiseTextures — src/render/textures.js",
+    "ms": 102.2,
+    "pct": 10.8
+   },
+   {
+    "quem": "advance — src/render/view.js",
+    "ms": 78.5,
+    "pct": 8.3
+   },
+   {
+    "quem": "fbm — src/render/textures.js",
+    "ms": 47.8,
+    "pct": 5.1
+   },
+   {
+    "quem": "update — src/render/waveMesh.js",
+    "ms": 47.1,
+    "pct": 5
+   },
+   {
+    "quem": "setBeach — src/render/view.js",
+    "ms": 38.6,
+    "pct": 4.1
+   },
+   {
+    "quem": "worley — src/render/textures.js",
+    "ms": 38.6,
+    "pct": 4.1
+   },
+   {
+    "quem": "_buildScenery — src/render/view.js",
+    "ms": 38.1,
+    "pct": 4
+   },
+   {
+    "quem": "buildScenery — src/render/scenery.js",
+    "ms": 37.8,
+    "pct": 4
+   },
+   {
+    "quem": "valueNoise — src/render/textures.js",
+    "ms": 36.5,
+    "pct": 3.9
+   },
+   {
+    "quem": "hash2 — src/render/textures.js",
+    "ms": 36,
+    "pct": 3.8
+   },
+   {
+    "quem": "projectObject — three.js",
+    "ms": 31.6,
+    "pct": 3.3
+   },
+   {
+    "quem": "createSurfer — src/main.js",
+    "ms": 30.2,
+    "pct": 3.2
+   },
+   {
+    "quem": "createSurfer — src/render/surfer/index.js",
+    "ms": 28.9,
+    "pct": 3.1
+   },
+   {
+    "quem": "start — src/app/game.js",
+    "ms": 28.6,
+    "pct": 3
+   },
+   {
+    "quem": "_build — src/render/surfer/board.js",
+    "ms": 27.6,
+    "pct": 2.9
+   },
+   {
+    "quem": "getProgram — three.js",
+    "ms": 23.7,
+    "pct": 2.5
+   },
+   {
+    "quem": "setBeach — src/app/adapters.js",
+    "ms": 22.2,
+    "pct": 2.3
+   },
+   {
+    "quem": "Board — src/render/surfer/board.js",
+    "ms": 21.6,
+    "pct": 2.3
+   },
+   {
+    "quem": "grade — src/render/scenery/malha.js",
+    "ms": 21.5,
+    "pct": 2.3
+   },
+   {
+    "quem": "arpoador — src/render/scenery/praias.js",
+    "ms": 20.6,
+    "pct": 2.2
+   },
+   {
+    "quem": "computeBoundingSphere — three.js",
+    "ms": 19.5,
+    "pct": 2.1
+   },
+   {
+    "quem": "acquireProgram — three.js",
+    "ms": 17.8,
+    "pct": 1.9
+   },
+   {
+    "quem": "WebGLProgram — three.js",
+    "ms": 17.6,
+    "pct": 1.9
+   }
+  ]
+ },
+ "transicoes": {
+  "primeiro toque: audio.unlock() (cria o AudioContext e o grafo)": [
+   {
+    "ms": 42.32,
+    "progs": 0,
+    "chamadas": 1
+   }
+  ],
+  "primeiro toque: maior tarefa do fio principal no 1º segundo (toque + troca de tela + áudio)": [
+   {
+    "ms": 70.5,
+    "progs": 0,
+    "segunda": 25.2,
+    "soma": 586.5
+   }
+  ],
+  "abrir a seleção e escolher a praia (1ª vez)": [
+   {
+    "ms": 37.24,
+    "progs": 0,
+    "gcMs": 1.21,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em Surfar (1ª onda da sessão)": [
+   {
+    "ms": 60.4,
+    "progs": 0,
+    "gcMs": 1.12,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "1º quadro da 1ª onda (simulação + cena + lado JS do render)": [
+   {
+    "ms": 30.05,
+    "progs": 7,
+    "gcMs": 0.75,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "programas de shader compilados NO MEIO da onda (quadros 2..600)": [
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": null,
+    "progs": 0,
+    "em": [],
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "troca de nível no meio da onda: governor.set() (malha, partículas, cenário)": [
+   {
+    "ms": 13.11,
+    "progs": 0,
+    "gcMs": 0.29,
+    "de": "medio",
+    "para": "alto"
+   },
+   {
+    "ms": 6.3,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "alto",
+    "para": "medio"
+   },
+   {
+    "ms": 3.95,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "baixo",
+    "para": "medio"
+   },
+   {
+    "ms": 10.8,
+    "progs": 0,
+    "gcMs": 0,
+    "de": "medio",
+    "para": "alto"
+   }
+  ],
+  "1º quadro depois da troca de nível": [
+   {
+    "ms": 17.35,
+    "progs": 3,
+    "gcMs": 0.23,
+    "de": "medio",
+    "para": "alto"
+   },
+   {
+    "ms": 4.02,
+    "progs": 1,
+    "gcMs": 0,
+    "de": "alto",
+    "para": "medio"
+   },
+   {
+    "ms": 4.25,
+    "progs": 3,
+    "gcMs": 0,
+    "de": "baixo",
+    "para": "medio"
+   },
+   {
+    "ms": 7.79,
+    "progs": 3,
+    "gcMs": 0,
+    "de": "medio",
+    "para": "alto"
+   }
+  ],
+  "fim da onda: _finishWave() inteiro": [
+   {
+    "ms": 29.21,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 8.84,
+    "progs": 0,
+    "praia": "cacimba",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 14.77,
+    "progs": 0,
+    "praia": "itauna",
+    "nivel": "alto",
+    "estado": "resultado"
+   },
+   {
+    "ms": 15.79,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "alto",
+    "estado": "resultado"
+   },
+   {
+    "ms": 12.92,
+    "progs": 0,
+    "praia": "boldro",
+    "nivel": "baixo",
+    "estado": "resultado"
+   },
+   {
+    "ms": 7.18,
+    "progs": 0,
+    "praia": "maresias",
+    "nivel": "medio",
+    "estado": "resultado"
+   },
+   {
+    "ms": 13.36,
+    "progs": 0,
+    "praia": "arpoador",
+    "nivel": "medio",
+    "estado": "resultado"
+   }
+  ],
+  "  · gravar o perfil (localStorage, síncrono)": [
+   {
+    "ms": 0.14,
+    "progs": 0
+   },
+   {
+    "ms": 0.13,
+    "progs": 0
+   },
+   {
+    "ms": 0.23,
+    "progs": 0
+   },
+   {
+    "ms": 0.28,
+    "progs": 0
+   },
+   {
+    "ms": 0.17,
+    "progs": 0
+   },
+   {
+    "ms": 0.14,
+    "progs": 0
+   },
+   {
+    "ms": 0.15,
+    "progs": 0
+   }
+  ],
+  "  · montar a tela de resultado (DOM)": [
+   {
+    "ms": 4.58,
+    "progs": 0
+   },
+   {
+    "ms": 2.46,
+    "progs": 0
+   },
+   {
+    "ms": 4.37,
+    "progs": 0
+   },
+   {
+    "ms": 2.58,
+    "progs": 0
+   },
+   {
+    "ms": 3.34,
+    "progs": 0
+   },
+   {
+    "ms": 2.22,
+    "progs": 0
+   },
+   {
+    "ms": 3.03,
+    "progs": 0
+   }
+  ],
+  "  · replay de fundo: reexecutar a onda sem desenhar até o melhor momento": [
+   {
+    "ms": 23.58,
+    "progs": 0,
+    "passos": 2622
+   },
+   {
+    "ms": 5.61,
+    "progs": 0,
+    "passos": 646
+   },
+   {
+    "ms": 9.58,
+    "progs": 0,
+    "passos": 1716
+   },
+   {
+    "ms": 12.53,
+    "progs": 0,
+    "passos": 3218
+   },
+   {
+    "ms": 8.57,
+    "progs": 0,
+    "passos": 681
+   },
+   {
+    "ms": 4.42,
+    "progs": 0,
+    "passos": 650
+   },
+   {
+    "ms": 9.8,
+    "progs": 0,
+    "passos": 2621
+   }
+  ],
+  "1º quadro da tela de resultado (replay de fundo)": [
+   {
+    "ms": 27.78,
+    "progs": 7,
+    "gcMs": 0.85,
+    "praia": "arpoador",
+    "nivel": "medio"
+   },
+   {
+    "ms": 19.13,
+    "progs": 7,
+    "gcMs": 0.57,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 22.99,
+    "progs": 7,
+    "gcMs": 0.55,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 22.7,
+    "progs": 7,
+    "gcMs": 0.73,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 22.36,
+    "progs": 7,
+    "gcMs": 0.39,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 18.62,
+    "progs": 7,
+    "gcMs": 0.77,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 21.93,
+    "progs": 7,
+    "gcMs": 0.67,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "trocar de praia (sair do resultado + escolher outra)": [
+   {
+    "ms": 82.35,
+    "progs": 0,
+    "gcMs": 2.35,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 56.44,
+    "progs": 0,
+    "gcMs": 0.58,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 82.12,
+    "progs": 0,
+    "gcMs": 0.82,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 55.33,
+    "progs": 0,
+    "gcMs": 0.92,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 50,
+    "progs": 0,
+    "gcMs": 0.77,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 56.58,
+    "progs": 0,
+    "gcMs": 1,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em Surfar (ondas seguintes)": [
+   {
+    "ms": 19.28,
+    "progs": 0,
+    "gcMs": 0.26,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 15.23,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 4.88,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 19.48,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 4.49,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 14.8,
+    "progs": 0,
+    "gcMs": 0,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "1º quadro das ondas seguintes": [
+   {
+    "ms": 25.61,
+    "progs": 7,
+    "gcMs": 0.47,
+    "praia": "cacimba",
+    "nivel": "medio"
+   },
+   {
+    "ms": 22.68,
+    "progs": 7,
+    "gcMs": 0.67,
+    "praia": "itauna",
+    "nivel": "alto"
+   },
+   {
+    "ms": 27.54,
+    "progs": 7,
+    "gcMs": 0.67,
+    "praia": "arpoador",
+    "nivel": "alto"
+   },
+   {
+    "ms": 20.3,
+    "progs": 7,
+    "gcMs": 0.31,
+    "praia": "boldro",
+    "nivel": "baixo"
+   },
+   {
+    "ms": 22.63,
+    "progs": 7,
+    "gcMs": 0.87,
+    "praia": "maresias",
+    "nivel": "medio"
+   },
+   {
+    "ms": 19.49,
+    "progs": 7,
+    "gcMs": 0.34,
+    "praia": "arpoador",
+    "nivel": "medio"
+   }
+  ],
+  "tocar em \"outra onda\"": [
+   {
+    "ms": 3.35,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 3.09,
+    "progs": 0,
+    "gcMs": 0
+   },
+   {
+    "ms": 4.44,
+    "progs": 0,
+    "gcMs": 0
+   }
+  ],
+  "1º quadro depois de \"outra onda\"": [
+   {
+    "ms": 19.21,
+    "progs": 7,
+    "gcMs": 0.58
+   },
+   {
+    "ms": 25.75,
+    "progs": 7,
+    "gcMs": 0.67
+   },
+   {
+    "ms": 19.54,
+    "progs": 7,
+    "gcMs": 0.66
+   }
+  ]
+ },
+ "programasNovos": {
+  "ao escolher a praia": [
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:cacimba> [ShaderMaterial]",
+    "Points <cenario:cacimba> [ShaderMaterial]"
+   ],
+   [
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:itauna> [ShaderMaterial]"
+   ],
+   [
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:boldro> [ShaderMaterial]",
+    "Points <cenario:boldro> [ShaderMaterial]"
+   ],
+   [
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:maresias> [ShaderMaterial]"
+   ],
+   [
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ]
+  ],
+  "no 1º quadro da onda": [
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ]
+  ],
+  "depois da troca de nível": [
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ],
+   [
+    "Mesh <cenario:itauna> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:boldro> [ShaderMaterial]",
+    "Points <cenario:boldro> [ShaderMaterial]"
+   ],
+   [
+    "Mesh [ShaderMaterial]",
+    "Mesh <cenario:arpoador> [ShaderMaterial]",
+    "Points <cenario:arpoador> [ShaderMaterial]"
+   ]
+  ],
+  "no 1º quadro do resultado": [
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ]
+  ],
+  "no 1º quadro de \"outra onda\"": [
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ],
+   [
+    "casco <prancha> [MeshPhysicalMaterial]",
+    "deck antiderrapante <prancha> [MeshStandardMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "quilha <prancha> [MeshPhysicalMaterial]",
+    "corpo <surfista> [MeshStandardMaterial]",
+    "olhos <surfista> [MeshStandardMaterial]",
+    "boardshort <surfista> [MeshStandardMaterial]",
+    "cabelo <surfista> [MeshStandardMaterial]"
+   ]
+  ]
+ },
+ "errosTransicoes": [],
+ "precarga": [
+  {
+   "variante": "como está (3 fontes pré-carregadas; modelos só depois do game.js rodar)",
+   "fcp": 1529.445000000298,
+   "gameJs": 3430,
+   "abertura": 4387,
+   "modelo": 8530.445000000298,
+   "fontes": 2127,
+   "nFontes": 3,
+   "bytes": 914275,
+   "erros": []
+  },
+  {
+   "variante": "+ pré-carga dos 2 modelos no HTML",
+   "fcp": 1572.054999999702,
+   "gameJs": 6047,
+   "abertura": 6939.815000001341,
+   "modelo": 7916.114999998361,
+   "fontes": 2368,
+   "nFontes": 3,
+   "bytes": 914275,
+   "erros": []
+  },
+  {
+   "variante": "sem pré-carga de fontes (font-display: swap já está no CSS)",
+   "fcp": 1311.515000000596,
+   "gameJs": 2756,
+   "abertura": 3544.5,
+   "modelo": 8100.589999999851,
+   "fontes": 4439,
+   "nFontes": 2,
+   "bytes": 873639,
+   "erros": []
+  },
+  {
+   "variante": "pré-carga dos 2 modelos + só a fonte do título",
+   "fcp": 1509.3500000014901,
+   "gameJs": 5602,
+   "abertura": 6383.535000000149,
+   "modelo": 6696.375,
+   "fontes": 6794,
+   "nFontes": 3,
+   "bytes": 914275,
+   "erros": []
+  },
+  {
+   "variante": "pré-carga dos 2 modelos + nenhuma fonte",
+   "fcp": 1435.355000000447,
+   "gameJs": 5371,
+   "abertura": 6113.664999999106,
+   "modelo": 6391.02499999851,
+   "fontes": 6564,
+   "nFontes": 2,
+   "bytes": 873639,
+   "erros": []
+  }
+ ]
+}

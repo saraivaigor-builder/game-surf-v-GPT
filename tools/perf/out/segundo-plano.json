@@ -1,0 +1,281 @@
+{
+ "build": {
+  "commit": "ec2131c",
+  "arquivosForaDoCommit": 0,
+  "bytes": 1109071,
+  "sha1": "6f35d84fdd",
+  "mtime": "2026-12-24T02:50:24Z"
+ },
+ "geradoEm": "2026-12-24T04:05:06Z",
+ "janelaS": 4,
+ "linhas": [
+  {
+   "nome": "abertura, antes do primeiro toque",
+   "obs": "",
+   "s": 4.203,
+   "estado": "abertura",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 3.5688793718772303,
+   "rafPedidosPorS": 3.5688793718772303,
+   "intervalosPorS": 0,
+   "timeoutsPorS": 0,
+   "porAtraso": {},
+   "desenhosPorS": 64.23982869379014,
+   "ondaAndou": 1.4999999999999947,
+   "audio": "sem contexto",
+   "audioAndou": null,
+   "cpuFio": 0.02259695455626933,
+   "cpuScript": 0.018410896978348794,
+   "eventos": []
+  },
+  {
+   "nome": "menu depois do toque (onda de vitrine atrás)",
+   "obs": "",
+   "s": 4.287,
+   "estado": "inicio",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 7.697690692792163,
+   "rafPedidosPorS": 7.697690692792163,
+   "intervalosPorS": 5.5983205038488455,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 5.6
+   },
+   "desenhosPorS": 138.55843247025894,
+   "ondaAndou": 3.2333333333334586,
+   "audio": "running",
+   "audioAndou": 4.141859410430839,
+   "cpuFio": 0.06416771635176115,
+   "cpuScript": 0.05854606951247959,
+   "eventos": []
+  },
+  {
+   "nome": "surfando",
+   "obs": "",
+   "s": 4.203,
+   "estado": "surf",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 3.3309540804187483,
+   "rafPedidosPorS": 3.3309540804187483,
+   "intervalosPorS": 2.8551034975017844,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 2.9
+   },
+   "desenhosPorS": 59.95717344753747,
+   "ondaAndou": 1.399999999999995,
+   "audio": "running",
+   "audioAndou": 4.191201814058957,
+   "cpuFio": 0.05221698786581016,
+   "cpuScript": 0.04667975255769688,
+   "eventos": []
+  },
+  {
+   "nome": "pausado (menu de pausa)",
+   "obs": "",
+   "s": 4.245,
+   "estado": "pausa",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 4.004711425206125,
+   "rafPedidosPorS": 4.004711425206125,
+   "intervalosPorS": 2.8268551236749118,
+   "timeoutsPorS": 0.23557126030624262,
+   "porAtraso": {
+    "a cada 40 ms": 2.8
+   },
+   "desenhosPorS": 72.08480565371025,
+   "ondaAndou": 0,
+   "audio": "running",
+   "audioAndou": 4.0692970521541945,
+   "cpuFio": 0.03283486454652531,
+   "cpuScript": 0.02750789163722025,
+   "eventos": []
+  },
+  {
+   "nome": "surfando de novo (depois da contagem)",
+   "obs": "",
+   "s": 4.253,
+   "estado": "surf",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 4.937691041617682,
+   "rafPedidosPorS": 4.937691041617682,
+   "intervalosPorS": 3.7620503174229953,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 3.8
+   },
+   "desenhosPorS": 88.87843874911827,
+   "ondaAndou": 2.1000000000000614,
+   "audio": "running",
+   "audioAndou": 4.440816326530612,
+   "cpuFio": 0.02811403715024684,
+   "cpuScript": 0.020311074535621938,
+   "eventos": []
+  },
+  {
+   "nome": "A. escondido (evento), 0,3 s depois",
+   "obs": "rAF e timers ainda entregues pelo navegador",
+   "s": 4.003,
+   "estado": "surf",
+   "congelado": true,
+   "visibilidade": "hidden",
+   "rafPorS": 60.20484636522608,
+   "rafPedidosPorS": 60.20484636522608,
+   "intervalosPorS": 24.981264051961027,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 25
+   },
+   "desenhosPorS": 0,
+   "ondaAndou": 0,
+   "audio": "suspended",
+   "audioAndou": 0,
+   "cpuFio": 0.010263052710467145,
+   "cpuScript": 0.0015101174119410083,
+   "eventos": []
+  },
+  {
+   "nome": "A. escondido (evento), 10 s depois",
+   "obs": "",
+   "s": 4.005,
+   "estado": "surf",
+   "congelado": true,
+   "visibilidade": "hidden",
+   "rafPorS": 59.925093632958806,
+   "rafPedidosPorS": 59.925093632958806,
+   "intervalosPorS": 24.968789013732835,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 25
+   },
+   "desenhosPorS": 0,
+   "ondaAndou": 0,
+   "audio": "suspended",
+   "audioAndou": 0,
+   "cpuFio": 0.009364294631710358,
+   "cpuScript": 0.0014207240948813915,
+   "eventos": []
+  },
+  {
+   "nome": "de volta, surfando",
+   "obs": "",
+   "s": 4.128,
+   "estado": "surf",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 5.329457364341085,
+   "rafPedidosPorS": 5.329457364341085,
+   "intervalosPorS": 3.391472868217054,
+   "timeoutsPorS": 0.24224806201550386,
+   "porAtraso": {
+    "a cada 40 ms": 3.4
+   },
+   "desenhosPorS": 95.93023255813954,
+   "ondaAndou": 2.2000000000001094,
+   "audio": "running",
+   "audioAndou": 4.130249433106577,
+   "cpuFio": 0.02679457364341086,
+   "cpuScript": 0.019838662790697705,
+   "eventos": []
+  },
+  {
+   "nome": "de volta do congelamento",
+   "obs": "",
+   "s": 4.011,
+   "estado": "surf",
+   "congelado": false,
+   "visibilidade": "visible",
+   "rafPorS": 5.484916479680877,
+   "rafPedidosPorS": 5.484916479680877,
+   "intervalosPorS": 2.9917726252804786,
+   "timeoutsPorS": 0,
+   "porAtraso": {
+    "a cada 40 ms": 3
+   },
+   "desenhosPorS": 98.72849663425579,
+   "ondaAndou": 2.199999999999875,
+   "audio": "running",
+   "audioAndou": 4.008344671201812,
+   "cpuFio": 0.028547993019197207,
+   "cpuScript": 0.02088556469708301,
+   "eventos": []
+  }
+ ],
+ "erros": [],
+ "custoParado": {
+  "raf": {
+   "n": 121,
+   "ms": 7.14
+  },
+  "timer": {
+   "n": 50,
+   "ms": 2.57
+  },
+  "tarefas": {
+   "n": 1530,
+   "ms": 49.96
+  }
+ },
+ "voltaA": {
+  "estado": "surf",
+  "congelado": false,
+  "contagem": true,
+  "audio": "running",
+  "t": 5.400000000000059
+ },
+ "abaEscondidaDeVerdade": false,
+ "congelada": {
+  "nome": "C. congelada (Page.setWebLifecycleState)",
+  "rafNoPeriodo": 24,
+  "timersNoPeriodo": 15,
+  "desenhos": 432,
+  "ondaAndou": 2.3999999999998636,
+  "audioAndou": 4.728163265306122,
+  "cpuFio": 0.027851000000000015,
+  "eventos": [],
+  "audio": "running",
+  "estado": "surf",
+  "congelado": false,
+  "congelouDeVerdade": false
+ },
+ "avisos": [
+  {
+   "nome": "freeze / resume (document)",
+   "congelou": true,
+   "audioFora": "suspended",
+   "ondaAndouFora": 0,
+   "desenhosFora": 0,
+   "estadoFora": "surf",
+   "voltou": true,
+   "audioDeVolta": "running",
+   "estadoDeVolta": "surf"
+  },
+  {
+   "nome": "pagehide / pageshow (window)",
+   "congelou": true,
+   "audioFora": "suspended",
+   "ondaAndouFora": 0,
+   "desenhosFora": 0,
+   "estadoFora": "surf",
+   "voltou": true,
+   "audioDeVolta": "running",
+   "estadoDeVolta": "surf"
+  },
+  {
+   "nome": "blur / focus (window) — não deve congelar nem pausar",
+   "congelou": false,
+   "audioFora": "running",
+   "ondaAndouFora": 0.7999999999999545,
+   "desenhosFora": 144,
+   "estadoFora": "surf",
+   "voltou": true,
+   "audioDeVolta": "running",
+   "estadoDeVolta": "surf"
+  }
+ ]
+}
