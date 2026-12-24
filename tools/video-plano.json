@@ -1,0 +1,7 @@
+[
+  { "screen": "abertura", "seconds": 2.2, "after": 1.8 },
+  { "beach": "arpoador", "hour": "por-do-sol", "size": "medio", "bot": "bottomLip", "seconds": 24, "browse": 1.6, "result": 3.5 },
+  { "beach": "cacimba", "hour": "manha", "size": "grande", "bot": "tube", "seconds": 22, "browse": 1.4, "result": 3.0 },
+  { "beach": "maresias", "hour": "tarde", "size": "medio", "bot": "aerial", "seconds": 20, "browse": 1.4, "result": 3.0 },
+  { "beach": "itauna", "hour": "amanhecer", "size": "grande", "bot": "cutback", "seconds": 22, "browse": 1.4, "result": 3.5 }
+]

@@ -1,0 +1,50 @@
+{
+  "generatedBy": "tools/character/build.mjs",
+  "license": "Derivado de dados do MakeHuman liberados em CC0 1.0 Universal (ver tools/character/vendor/makehuman/LICENSE.md)",
+  "bodies": {
+    "m": {
+      "file": "surfer-m.bin",
+      "bytes": 647920,
+      "height": 1.7593,
+      "triangles": {
+        "body": 13140,
+        "eyes": 172,
+        "boardshort": 1612,
+        "lycra": 3069,
+        "shortjohn": 3383,
+        "top": 1160,
+        "bikini": 792,
+        "hair:curto": 784,
+        "hair:raspado": 784,
+        "hair:medio": 1184,
+        "hair:cacheado": 1142,
+        "hair:preso": 994,
+        "hair:rabo": 946,
+        "hair:tranca": 1026
+      },
+      "bodyVertices": 7116
+    },
+    "f": {
+      "file": "surfer-f.bin",
+      "bytes": 634536,
+      "height": 1.6837,
+      "triangles": {
+        "body": 13140,
+        "eyes": 172,
+        "boardshort": 1230,
+        "lycra": 3034,
+        "shortjohn": 3172,
+        "top": 1050,
+        "bikini": 707,
+        "hair:curto": 788,
+        "hair:raspado": 788,
+        "hair:medio": 1170,
+        "hair:cacheado": 1116,
+        "hair:preso": 1014,
+        "hair:rabo": 966,
+        "hair:tranca": 1046
+      },
+      "bodyVertices": 7142
+    }
+  }
+}

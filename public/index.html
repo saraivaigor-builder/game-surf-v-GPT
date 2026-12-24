@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Maré Alta</title>
+<meta name="description" content="Surfe nas ondas do Brasil: Fernando de Noronha, litoral de São Paulo e Rio de Janeiro.">
+<meta name="theme-color" content="#0b1418">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maré Alta">
+<meta name="application-name" content="Maré Alta">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/SofiaSansExtraCondensed-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SofiaSansExtraCondensed-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/SofiaSans-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/mare-alta.css">
+<style>
+  /* Base da página: nada rola, nada dá zoom, nada seleciona. O jogo ocupa a tela toda. */
+  html, body {
+    margin: 0; overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    position: fixed; inset: 0; overflow: hidden;
+  }
+  html { background: #0b1418; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { color: #f4f1ea; font: 500 15px/1.35 'Sofia Sans', system-ui, -apple-system, sans-serif; }
+  #app { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #0f2a3a 0%, #0b1418 100%); }
+  #gl { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+  #touch { position: absolute; inset: 0; z-index: 1; touch-action: none; }
+  #ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  /* Marca enquanto o JavaScript chega. Some sozinha quando a interface monta a primeira tela. */
+  #boot { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+  #boot svg { width: min(58vw, 250px); height: auto; }
+  #ui:not(:empty) ~ #boot { display: none; }
+  noscript { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); z-index: 4; padding: 0 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="touch"></div>
+  <div id="ui"></div>
+  <div id="boot" aria-hidden="true"><!-- marca:logo --><svg viewBox="0 0 349 262" aria-hidden="true" focusable="false"><path fill="#f4f1ea" fill-rule="evenodd" d="M118.9 144L160.4 44L186.4 44L188.9 144L165.4 144L166.4 80L142.4 144ZM216.4 44L250.4 44C268.4 44 276 56 272.7 73C270.2 86 261.9 95.5 250.5 100L260.9 144L236.4 144L229.8 106L227.3 106L219.9 144L196.9 144ZM235.5 64L244.5 64C249 64 250.7 68 249.5 74C248.4 80 244.9 85 240.4 85L231.4 85ZM287.4 44L339.4 44L335.5 64L306.5 64L302.6 84L326.6 84L322.9 103L298.9 103L294.8 124L323.8 124L319.9 144L267.9 144ZM35.1 81.4L42.4 44L69.4 44L74.3 77.7L85.9 76.6L103.4 44L130.4 44L124.7 73Z"/><path fill="#39e0c0" d="M22.9 144L34.1 86.5L75 82.7L76.7 94L83.1 81.9L123.7 78.1L110.9 144L87.9 144L99.6 84L77 128L63 128L57.6 84.3L57.5 84.3L45.9 144Z"/><path fill="#ff5a36" d="M280 37.1C289.9 21.6 304.6 7.9 322.5 4.4C336.7 1.9 347.3 9.6 348 23.4C341.8 15.6 332.5 14.8 323.8 19.9C315.9 25.1 309.5 31.1 304.9 37.1Z"/><path fill="#f4f1ea" fill-rule="evenodd" d="M0 262L41.4 162L67.4 162L70 262L46.5 262L47.4 198L23.5 262ZM94.4 162L117.4 162L101.9 242L128.9 242L125 262L75 262ZM151.4 162L209.4 162L205.6 182L188.1 182L172.5 262L149.5 262L165.1 182L147.6 182ZM192 262L233.4 162L259.4 162L262 262L238.5 262L239.4 198L215.5 262Z"/></svg><!-- /marca:logo --></div>
+  <noscript>Maré Alta precisa de JavaScript para entrar na água. Ative nas configurações do navegador e recarregue a página.</noscript>
+</div>
+<script type="module" src="assets/game.js"></script>
+</body>
+</html>

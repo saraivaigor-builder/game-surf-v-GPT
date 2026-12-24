@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Maré Alta — bancada da interface</title>
+<meta name="theme-color" content="#0b1418">
+<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/SofiaSansExtraCondensed-Italic-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/SofiaSansExtraCondensed-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/SofiaSans-VF.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/mare-alta.css">
+<style>
+  /* Mesma base de public/index.html */
+  html, body {
+    margin: 0; overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    position: fixed; inset: 0; overflow: hidden;
+  }
+  html { background: #0b1418; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { color: #f4f1ea; font: 500 15px/1.35 'Sofia Sans', system-ui, -apple-system, sans-serif; }
+  #app { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: linear-gradient(180deg, #0f2a3a 0%, #0b1418 100%); }
+  #gl { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+  #touch { position: absolute; inset: 0; z-index: 1; touch-action: none; }
+  #ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  /* Só da bancada: índice de telas (abre com ?painel=1) */
+  #painel { position: absolute; z-index: 9; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 8px 10px; border-radius: 10px; background: rgba(11, 20, 24, .92); font: 600 13px/1.9 'Sofia Sans', system-ui, sans-serif; touch-action: manipulation; }
+  #painel a { color: #39e0c0; margin-right: 10px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="touch"></div>
+  <div id="ui"></div>
+</div>
+<script type="module" src="./ui.entry.js"></script>
+</body>
+</html>

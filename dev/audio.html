@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MARÉ ALTA — bancada de áudio</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b1820; --card: #12262f; --linha: #214452; --txt: #e6f3f1; --sub: #8fb3b8; --acento: #2fd3b5; --quente: #ffb454; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); padding: 12px 12px 60px; }
+  h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: .04em; }
+  h2 { font-size: 12px; margin: 0 0 8px; color: var(--sub); text-transform: uppercase; letter-spacing: .1em; }
+  p { margin: 0 0 8px; color: var(--sub); }
+  .grade { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  section { background: var(--card); border: 1px solid var(--linha); border-radius: 10px; padding: 10px; }
+  button { font: inherit; color: var(--txt); background: #1b3a47; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; margin: 0 4px 6px 0; min-height: 36px; cursor: pointer; touch-action: manipulation; }
+  button:active { background: var(--acento); color: #04201b; }
+  button.on { border-color: var(--acento); color: var(--acento); }
+  button.grande { background: var(--acento); color: #04201b; font-weight: 700; padding: 12px 16px; }
+  label { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--sub); }
+  label.chk { display: inline-flex; gap: 6px; margin-right: 12px; }
+  input[type=range] { width: 100%; accent-color: var(--acento); }
+  select { font: inherit; background: #1b3a47; color: var(--txt); border: 1px solid var(--linha); border-radius: 6px; padding: 6px; }
+  output { font-variant-numeric: tabular-nums; color: var(--txt); text-align: right; }
+  #estado { font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--sub); white-space: pre-wrap; }
+  #medidor { height: 10px; background: #0a141a; border-radius: 5px; overflow: hidden; margin: 6px 0; position: relative; }
+  #medidor i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--acento), var(--quente)); width: 0; }
+  #medidor b { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; left: 0; }
+  #saidaLab { font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; max-height: 320px; overflow: auto; color: var(--sub); }
+</style>
+</head>
+<body>
+<h1>MARÉ ALTA · bancada de áudio</h1>
+<p>Tudo o que toca aqui é sintetizado na hora pelo motor do jogo. Toque em “Ativar áudio” primeiro.</p>
+
+<div class="grade">
+  <section>
+    <h2>Motor</h2>
+    <button id="ativar" class="grande">Ativar áudio</button>
+    <button id="suspender">Suspender</button>
+    <button id="retomar">Retomar</button>
+    <div id="medidor"><i></i><b></b></div>
+    <div id="estado">sem contexto</div>
+    <label>Música <input id="volM" type="range" min="0" max="1" step="0.01" value="0.6"><output></output></label>
+    <label>Efeitos <input id="volE" type="range" min="0" max="1" step="0.01" value="0.9"><output></output></label>
+    <label>Mar e vento <input id="volA" type="range" min="0" max="1" step="0.01" value="0.8"><output></output></label>
+    <button id="volJogo">Volumes padrão do jogo</button>
+    <button id="volCheio">Tudo em 100%</button>
+    <label class="chk" title="Soma mono e passa-altas de 4ª ordem em 450 Hz na saída do motor. É um modelo para ouvir em fone o que um alto-falante pequeno deixa passar; não é um aparelho."><input id="celular" type="checkbox"> ouvir pelo modelo de alto-falante de celular (mono, sem nada abaixo de ~450 Hz)</label>
+    <h2 style="margin-top:8px">Cena</h2>
+    <div id="cenas"></div>
+  </section>
+
+  <section>
+    <h2>Trilha</h2>
+    <div id="faixas"></div>
+    <button id="proxima">Próxima</button>
+    <button id="pararMusica">Parar</button>
+    <p id="infoFaixa"></p>
+    <h2 style="margin-top:8px">Sugestão por praia (music.pick)</h2>
+    <div>
+      <select id="praia"></select>
+      <select id="momento"><option>menu</option><option selected>surf</option><option>resultado</option></select>
+      <button id="sugerir">Tocar a sugerida</button>
+    </div>
+    <p id="infoPick"></p>
+  </section>
+
+  <section>
+    <h2>Estado do surfista (camadas contínuas)</h2>
+    <label class="chk"><input id="enviar" type="checkbox"> enviar estado ao motor</label>
+    <label class="chk"><input id="covered" type="checkbox"> covered</label>
+    <label class="chk"><input id="inFoam" type="checkbox"> inFoam</label>
+    <div style="margin:6px 0">
+      fase <select id="phase"><option>face</option><option>drop</option><option>air</option><option>floater</option><option>wipeout</option><option>out</option></select>
+      lado <select id="side"><option value="-1">direita</option><option value="1">esquerda</option></select>
+      altura <select id="altura"><option>0.6</option><option selected>1.5</option><option>2.2</option><option>3</option></select> m
+    </div>
+    <div style="margin:6px 0">
+      <button id="startRide">startRide(lado, altura)</button>
+      <button id="endRide">endRide()</button>
+      curl <select id="estereo"><option value="">pelo lado da onda</option><option value="1">à direita da tela</option><option value="-1">à esquerda da tela</option></select>
+    </div>
+    <div id="sliders"></div>
+    <div id="presets"></div>
+  </section>
+
+  <section>
+    <h2>Camadas (solo / mudo)</h2>
+    <div id="camadas"></div>
+    <p>Solo deixa só a camada escolhida; “todas” devolve a mixagem.</p>
+  </section>
+
+  <section>
+    <h2>Eventos da simulação</h2>
+    <div id="eventos"></div>
+  </section>
+
+  <section>
+    <h2>Manobras e combo</h2>
+    <div id="manobras"></div>
+    <h2 style="margin-top:8px">Interface — audio.ui(nome)</h2>
+    <div id="ui"></div>
+    <button id="demo">Demonstração: uma onda inteira</button>
+  </section>
+
+  <section>
+    <h2>Medição offline</h2>
+    <select id="roteiro"></select>
+    <button id="medir">Medir</button>
+    <button id="ouvir">Renderizar e ouvir</button>
+    <button id="detector">Validar o detector de estalos</button>
+    <div id="saidaLab"></div>
+  </section>
+</div>
+<script type="module" src="./audio.entry.js"></script>
+</body>
+</html>

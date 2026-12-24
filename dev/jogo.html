@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MARÉ ALTA — bancada integrada (interface provisória)</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; background: #04202b; color: #eef7f6;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font: 14px/1.35 system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+  #gl, #touch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #touch { touch-action: none; }
+  #ui { position: absolute; inset: 0; pointer-events: none; }
+  #ui > * { position: absolute; }
+  .tela { inset: 0; display: none; flex-direction: column; gap: 8px; padding: 14px; pointer-events: auto; background: linear-gradient(90deg, rgba(3, 22, 30, .82), rgba(3, 22, 30, .15) 70%); overflow: auto; }
+  .tela h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: .06em; }
+  .tela pre { margin: 0; font: 11px/1.35 ui-monospace, Menlo, monospace; white-space: pre-wrap; max-width: 60ch; opacity: .9; }
+  .linha { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font: 600 13px system-ui, sans-serif; color: #04202b; background: #ffd666; border: 0; border-radius: 9px; padding: 10px 12px; min-height: 40px; }
+  button.sec { background: rgba(255, 255, 255, .16); color: #eef7f6; }
+  button[aria-pressed="true"] { outline: 2px solid #fff; }
+  #hud { left: 12px; top: 10px; font: 600 13px ui-monospace, Menlo, monospace; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); white-space: pre; display: none; }
+  #ev { left: 0; right: 0; top: 28%; text-align: center; font: 800 22px system-ui, sans-serif; text-shadow: 0 2px 6px rgba(0, 0, 0, .7); }
+  #pausa-btn { right: 10px; top: 10px; width: 48px; height: 48px; pointer-events: auto; display: none; }
+  #sobre { inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: rgba(2, 14, 20, .5); pointer-events: auto; }
+  #sobre.passa { pointer-events: none; background: none; justify-content: flex-end; padding-bottom: 12vh; }
+  #sobre .num { font: 800 80px system-ui, sans-serif; }
+  #toast { left: 50%; bottom: 16px; transform: translateX(-50%); background: rgba(0, 0, 0, .6); padding: 8px 14px; border-radius: 99px; display: none; }
+</style>
+</head>
+<body>
+<div id="app"><canvas id="gl"></canvas><div id="touch"></div><div id="ui"></div></div>
+<script type="module" src="./jogo.entry.js"></script>
+</body>
+</html>

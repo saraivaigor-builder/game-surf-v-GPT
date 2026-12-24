@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Regras de viewport que a página do jogo também precisa ter (docs/relatorios/controles.md) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MARÉ ALTA — bancada de controles</title>
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    overscroll-behavior: none;            /* sem puxar-para-atualizar nem elástico */
+    touch-action: manipulation;           /* sem zoom de toque duplo fora da superfície */
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    background: #052330; color: #e8f5f5;
+    font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  #stage { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+  #surface { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud { position: absolute; inset: 0; pointer-events: none;
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px); }
+  #readout { margin: 50px 0 0; white-space: pre; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); overflow: hidden; }
+  #hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 10px); text-align: center; opacity: .8; font-size: 13px; }
+  #schemes { position: absolute; left: calc(env(safe-area-inset-left) + 8px); top: calc(env(safe-area-inset-top) + 8px); display: flex; gap: 6px; pointer-events: auto; }
+  #schemes a { color: #e8f5f5; text-decoration: none; padding: 10px 10px; white-space: nowrap; border: 1px solid rgba(255, 255, 255, .28); border-radius: 8px; background: rgba(5, 35, 48, .55); }
+  #schemes a[aria-current="true"] { background: #ffd666; color: #052330; border-color: #ffd666; }
+  #pause {
+    position: absolute; top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 8px);
+    width: 48px; height: 48px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .35);
+    background: rgba(5, 35, 48, .6); color: #e8f5f5; font: 700 16px/1 system-ui, sans-serif; padding: 0;
+    pointer-events: auto; -webkit-appearance: none; appearance: none;
+  }
+  #pause[data-pressed="true"] { background: #ffd666; color: #052330; }
+  #paused { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(2, 16, 22, .55); font: 700 28px/1 system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; }
+  #paused.on { display: flex; }
+  #ctl { position: absolute; left: 8px; bottom: 60px; width: 72px; height: 44px; display: none; align-items: center; justify-content: center;
+    border: 1px dashed rgba(255, 255, 255, .5); border-radius: 8px; pointer-events: auto; }
+  .ctl #ctl { display: flex; }
+  /* ?tall=1: a página fica rolável de propósito, para provar que quem segura a rolagem é o input */
+  .tall, .tall body { overflow: auto; height: auto; }
+  .tall #spacer { height: 3000px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="surface"></canvas>
+  <div id="hud">
+    <pre id="readout"></pre>
+    <div id="hint"></div>
+  </div>
+  <nav id="schemes" data-input-allow-click></nav>
+  <div id="ctl" data-input-allow-click>clique</div>
+  <div id="paused">PAUSADO</div>
+  <button id="pause" type="button" aria-label="Pausar">II</button>
+</div>
+<div id="spacer"></div>
+<script type="module" src="./input.entry.js"></script>
+</body>
+</html>

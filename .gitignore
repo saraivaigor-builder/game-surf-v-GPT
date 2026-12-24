@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-*/
+*.log
+.DS_Store
+node_modules/
+dist*/
+entrega/
+
+# Saídas pesadas e regeneráveis (ficam fora do repositório)
+# capturas da suíte de interface: node tests/e2e/ui-telas.cjs
+docs/capturas/ui-*.png
+# amostras de áudio: node tests/e2e/audio-amostras.cjs
+docs/relatorios/audio-amostras/*.wav
+# segredos e configuração local, por precaução
+.env
+.env.*
+.netlify/

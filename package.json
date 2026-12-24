@@ -1,0 +1,18 @@
+{
+  "name": "mare-alta",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MARÉ ALTA — jogo de surfe brasileiro (navegador, mobile-first)",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch --serve",
+    "test": "node --test \"tests/sim/*.test.js\" \"tests/app/*.test.js\""
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

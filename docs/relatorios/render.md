@@ -1,0 +1,431 @@
+# MARÉ ALTA — camada de render (relatório)
+
+Área: `src/render/**` (exceto `src/render/surfer/**`), `dev/render.html`, `dev/render.entry.js`, `docs/capturas/render-*.png`.
+Tudo o que está medido aqui foi medido em **Chromium headless com rasterização por software** (SwiftShader), DPR 1.
+Não houve teste em aparelho físico: não há número de FPS de iPhone/iPad neste relatório.
+
+## Rodada 3 — lábio, pôr do sol, veios, vista `praia`, menu em retrato
+
+Visto em **Chromium headless por software** (bancada `dev/render.html` e página real do jogo). Nenhum aparelho físico.
+A seção 0 (rodada 2) continua valendo, salvo o que está dito aqui.
+
+### R3.1 Lábio (`waveMesh.js`, `waterMaterial.js`)
+
+O que descobri medindo a simulação (onda de 2,2 m, `hollow` 0,85, descascando a 11 m/s): o arco do lábio só passa de
+55° (coberto) uns 6 m atrás do ponto de quebra e só vira cortina caindo a ~12 m. A câmera de jogo mostra ~8 m atrás do
+surfista. Além disso, enquanto é jovem, a lâmina da simulação **sobe** (meia elipse de cima do tubo) — de frente lê
+como parede mais alta, não como lábio. Por isso a rodada 2 só tinha "uma faixa no canto".
+
+O que fiz, só no desenho (a superfície onde se surfa e o teste de `covered` não mudam):
+
+- **Toldo lançado.** Entre o ponto de quebra e o trecho em que a simulação passa a considerar tubo (arco de 38° a 62°),
+  as faixas da lâmina são desenhadas como um arco que sai do topo da parede, avança 0,5 × H e termina 0,34 × H abaixo
+  do topo da onda. Nasce cheio a ~2 m do ponto de quebra. Depois de 62° a forma é exatamente a da simulação.
+- **Espessura.** A pele de fora acompanha a lâmina e se afasta dela: +0,09 × H na borda de ataque, +0,14 × H na base.
+  O atributo de espessura (translucidez) vai de fino na borda a grosso na base.
+- **Sombra.** O lado de baixo da lâmina e a faixa da parede logo abaixo da borda escurecem.
+- **Recuo perto do surfista.** A menos de 1 m dele (em s) o toldo não existe; volta inteiro a 3,5 m. Sem isso a
+  cortina desenhada cobria o surfista num trecho em que a simulação não o considera coberto (vi acontecer).
+- **Listras.** A cortina madura voltava a ter listras brancas verticais (vi no robô `tube` no jogo real): vinham do
+  padrão de espuma esticado na lâmina. Tirei o esticamento ali e prendi os "dedos" brancos aos últimos ~15% da borda.
+- **Custo.** Nenhuma faixa nova: +0% de vértices (médio: 13 442 de 18 706 no quadro medido, 94 faixas como antes).
+  Há mais conta por vértice da lâmina e do dorso; **não remedi o tempo de malha**.
+
+Critério pedido (2,2 m, surfista a 3 m do ponto de quebra; `path=parado`, posição exata; larguras estimadas a olho
+na captura, não medidas):
+- 3 m **atrás** do ponto de quebra (`render3-bolso-2m2-3m-atras.png`): o lábio vai de logo atrás do surfista até a
+  borda do quadro, ~35% da largura, com borda clara e sombra por baixo.
+- 3 m **adiante** (`render3-bolso-2m2-3m-adiante.png`): ~15% da largura, no canto.
+- Dentro do tubo (`render3-tubo-dentro.png`): teto e cortina visíveis, saída ao fundo.
+
+O que continua fraco, sem enfeite:
+- Lê como **toldo grosso**, não como cortina pesada caindo. De frente e de baixo, um lábio lançado mostra pouco.
+- A emenda entre o toldo e a forma da simulação (4–6,5 m atrás da quebra) faz a borda **subir de novo** ao entrar no
+  tubo. Vista de lado ou de drone isso deve parecer estranho; não capturei esses ângulos.
+- O recuo em volta do surfista é um truque: o lábio "abre" onde ele está.
+- A lâmina madura ficou verde-clara com manchas macias (camuflagem leve) no lugar das listras.
+- Uma batida no topo, perto do ponto de quebra, pode atravessar o toldo desenhado. Não testei aéreo nem floater.
+- **Pedido ao diretor (física, fora do meu escopo):** se o lábio da simulação lançasse mais cedo (tubo formado a
+  3–4 m do ponto de quebra), o toldo desenhado poderia sair e a cortina seria a de verdade. Uso `wave.hollowAt(s)`,
+  que não está na lista de métodos congelados; se sumir, o código cai num valor fixo.
+
+### R3.2 Sol baixo (`env.js`, `waterMaterial.js`, `view.js`)
+
+Campo novo `wallColor` nos presets (âmbar no pôr do sol, rosado no amanhecer). Com sol baixo a parede soma essa cor
+onde a água é fina (crista) e um verde-garrafa do meio para a base; o azul do corpo recua; o plano à frente espelha a
+faixa quente do céu em vez do zênite roxo. Lado a lado com a captura anterior a diferença é óbvia
+(`render3-por-do-sol-antes.png` × `-depois.png`).
+- *Fraco:* o dourado puxa para amarelo-limão, não âmbar profundo. No jogo real, com a câmera mais alta, o dourado
+  toma boa parte da parede e o verde-garrafa só aparece perto da base (`render3-jogo-por-do-sol-folha.png`).
+- Amanhecer: crista rosada, corpo verde frio (`render3-amanhecer.png`). Aceitável; o rosa é pálido.
+
+### R3.3 Veios
+
+Um deslocamento lateral lento (reaproveita a busca da marola, sem busca nova) faz os veios curvarem e se juntarem; a
+intensidade varia por manchas; pesam pelo atributo de parede prestes a quebrar (fortes no bolso, ~8% no ombro).
+- *Fraco:* ainda são veios de textura esticada; em onda grande e de perto dá para ver o padrão.
+
+### R3.4 Vista `praia` e marola
+
+A segunda marola é amostrada girada ~37° e em escala sem razão simples com a primeira; a amplitude cai com a distância.
+A grade até o horizonte sumiu nas duas capturas (`render3-praia.png`, `render3-praia-onda-passada.png`). No modo
+`praia` a espuma some a menos de 12 m da lente e volta inteira a 55 m: o primeiro plano não mostra mais a esteira.
+- *Fraco:* no `baixo` só há uma marola; a repetição deve continuar visível lá (não capturei). A esteira ao longe
+  aparece como faixas claras perto da areia.
+
+### R3.5 Câmera `menu` em retrato (`camera.js`)
+
+A mira passa a ser o próprio surfista, com compensação do atraso do amortecimento. Em 390×844 ele fica perto do centro
+(estimado a olho: ~50% da largura, ~47% da altura), com a parede e o bolso atrás (`render3-menu-retrato.png`). Paisagem não mudou.
+Verifiquei na bancada com robô, **não na tela inicial do jogo real**.
+
+### R3.6 Recapturas pedidas (uma olhada em cada)
+
+| Captura | Onde | Veredito |
+|---|---|---|
+| `render3-jogo-retrato.png` (390×844, pôr do sol) | jogo real | Aceitável: surfista no meio, parede dourada/verde, cenário novo no topo. |
+| `render3-jogo-ipad.png` (1180×820, manhã) | jogo real | Aceitável. |
+| `render3-jogo-noite.png` | jogo real | Aceitável: surfista iluminado, onda legível. |
+| `render3-jogo-meio-dia.png` | jogo real | **Fraco:** o reflexo do sol na parede vira uma mancha branca rabiscada ao lado do surfista. Contive na parte empinada; no ombro continua. |
+| `render3-nublado.png` | **bancada** | Aceitável depois de tirar o brilho duro do sol com céu fechado. No jogo real `--hour nublado` não é aceito como hora (saiu pôr do sol), então não há captura do jogo. |
+| `render3-jogo-tubo-folha.png` | jogo real, robô `tube`, onda grande | Cortina sem listras; manchada. Não vi o surfista coberto nos 4 quadros. |
+
+O cenário novo das praias já aparece no jogo real (prédios e morros no Arpoador) e funcionou com o lado da view do
+contrato sem ajuste.
+
+As capturas `render3-*`, menos a do meio-dia, são de antes da última mudança de uma linha (brilho do sol contido na
+parede empinada); a diferença nelas deve ser pequena, mas não as refiz.
+
+### R3.7 Custo por pixel
+
+Continua 3 / 6 / 8 buscas de textura no fragmento (baixo / médio / alto), sem laço. Entraram dois `pow` a mais
+(rampa do sol baixo) e três uniformes (`uWallColor`, `uFoamNear`, `uSpec`).
+
+### R3.8 Capturas da rodada 3 (`docs/capturas/render3-*`)
+
+`bolso-2m2-antes`, `bolso-2m2-depois` (mesmos parâmetros da rodada 2), `bolso-2m2-3m-atras`, `bolso-2m2-3m-adiante`,
+`tubo-dentro`, `por-do-sol-antes`, `por-do-sol-depois`, `amanhecer`, `nublado`, `praia`, `praia-onda-passada`,
+`menu-retrato`, `jogo-retrato`, `jogo-ipad`, `jogo-noite`, `jogo-meio-dia`, `jogo-por-do-sol-folha`, `jogo-tubo-folha`.
+
+## 0. Rodada 2 — drama da onda, contrato de cenário, governador
+
+Tudo abaixo foi medido ou visto em **Chromium headless com rasterização por software** (844×390, DPR 1), na bancada
+`dev/render.html` e na página real do jogo. Não há número de aparelho físico neste relatório.
+
+### 0.1 O que mudou
+
+| Área | Arquivo | Mudança |
+|---|---|---|
+| Contrato de cenário | `view.js`, `camera.js` | Lado da view de `docs/CENARIO-CONTRATO.md` (0.2). |
+| Governador | `quality.js` | Quadro lento sustentado agora derruba resolução e nível (0.3). |
+| Água | `waterMaterial.js` | Fragmento reescrito em três níveis de custo (`#define QUALITY 0/1/2`), veios subindo a face, base legível, lábio sem listras, espuma com volume, espuma de contato da prancha (0.4, 0.5). |
+| Luz | `env.js`, `view.js` | Campo `wall` nos presets de sol baixo (luz quente atravessando a parede); duas luzes novas para o surfista: contorno (`rim`) e preenchimento (`fill`). |
+| Spray | `effects.js` | Leque passa a responder a `state.rail × state.gforce × velocidade`, além da aceleração lateral; respingo contínuo na rabeta. |
+
+### 0.2 Contrato de cenário (lado da view)
+
+- **Sem `children[0]`.** `_disposeScenery()` chama `userData.dispose()` se existir; senão percorre o grupo e descarta
+  geometrias, materiais e as texturas deles, sem tocar nas texturas compartilhadas do render nem nos uniformes de `env`.
+- **Espelhamento.** `scale.x = 1` quando `userData.geographic`; senão `scale.x = side` (cenário antigo). Aplicado em
+  `setBeach` e em `setRide`. `position.z = shoreZ` nos dois casos.
+- **Opções.** `buildScenery(beach, env, { res, sand, nivel, hour })`.
+- **Por quadro.** `userData.update(dt, ctx)` com `ctx = { time, hour, wind: { offshore, lateral }, camera }`; o objeto
+  `ctx` é reutilizado (nada alocado por quadro).
+- **Reconstrução.** Só em `setBeach` e quando o nível de qualidade muda (`_applyLevel`).
+- **`setCamera('praia')`.** Vista do line-up para a areia, lenta (deriva lateral de ±5 m, balanço de quem está sentado
+  na prancha, a lente sobe quando a ondulação passa por baixo). Usa `userData.lineup { x, z, lookX, lookY, lookZ, fov }`
+  em coordenadas geográficas; aceito também `lineup.y` (altura do olho, padrão 1,5 m) — é extra, fora do contrato.
+  Sem `lineup`: x = 0, a `min(260 m, 0,8 × distância inicial da praia)` da linha d'água, olhando 25 m areia adentro a
+  5 m de altura, fov 44° (paisagem) ou 62° (retrato). Entrar e sair do modo é corte seco.
+- `advance()` não aborta mais quando não há onda: céu, cenário e a câmera `praia` continuam rodando.
+
+Verificado na bancada com grupos de teste (onda para a direita, `side = −1`): geográfico → `scale.x = 1`, 5 chamadas de
+`update` em 5 quadros, `ctx` completo; `praia` com `lineup` → fov 50, x ≈ 30, z = −120 m da linha d'água; `dispose()`
+chamado uma vez; grupo sem `dispose` e não geográfico → `scale.x = −1`, 2 geometrias e 2 materiais descartados; troca de
+nível reconstrói o cenário. **Não testei com o cenário novo de verdade** (ele ainda não existia quando terminei).
+
+### 0.3 Governador (lógica final)
+
+`Governor.frame(dt)`, alvo 16,7 ms:
+
+1. **Pico isolado não conta.** Um quadro acima de 400 ms é ignorado (aba voltando do segundo plano). Dois seguidos já
+   são desempenho: entram na média limitados a 400 ms.
+2. Depois de trocar de nível ignora **0,8 s ou 30 quadros, o que acabar primeiro** (antes eram só quadros: a 5 qps
+   seriam 6 s de cegueira).
+3. Média móvel **ponderada pelo tempo do quadro** (`alpha = min(0,5; 0,06 × ms/16,7)`).
+4. A cada 0,5 s compara a média com o alvo:
+   - acima de 2,0× → resolução direto para o piso do nível; já no piso, cai de nível na 2ª janela seguida;
+   - acima de 1,5× → desce dois passos de resolução; acima de 1,16× → um passo; no piso, cai de nível na 4ª janela;
+   - abaixo de 1,04× por `espera` segundos → sobe um passo de resolução e, no teto, um nível (a espera cresce a cada
+     tentativa frustrada).
+5. Piso de resolução por nível (`dprMin`): baixo 0,7, médio 0,85, alto 1,0. Em `baixo` no piso não há mais o que cortar.
+
+Simulação em Node com tempos de quadro sintéticos (não é aparelho):
+
+| Cenário | Resultado |
+|---|---|
+| 150 ms/quadro sustentado, partindo de `medio` | piso de resolução em 1,3 s; `baixo` em 2,5 s; piso do `baixo` em 3,9 s |
+| 100 ms/quadro, partindo de `alto` | `medio` em 2,3 s; `baixo` em 4,6 s; piso em 5,9 s |
+| 500 ms/quadro sustentado, partindo de `medio` | piso em 2,0 s; `baixo` em 4,0 s |
+| 40 ms/quadro, partindo de `alto` | `medio` em 2,3 s; `baixo` em 4,6 s |
+| 20 ms/quadro (1,2×), partindo de `medio` | um passo de resolução a cada 0,5 s; piso em 3,4 s; `baixo` em 5,4 s |
+| 60 qps com um único pico de 2 s | nada muda |
+| 60 qps com pico de 450 ms a cada 2 s | picos ignorados; não derruba nada |
+| 60 qps estável por 40 s, partindo de `medio` | sobe para `alto` em 6,5 s e depois a resolução, devagar |
+
+Antes da correção, qualquer quadro acima de 120 ms era descartado: nos quatro primeiros cenários o nível nunca caía.
+
+### 0.4 Custo de fragmento por pixel de água
+
+Contado no código-fonte do shader (`waterMaterial.js`), não medido em GPU.
+
+| | `baixo` | `medio` | `alto` |
+|---|---|---|---|
+| Buscas de textura no fragmento | **3** (veios, marola, espuma) | **6** (+ veios largos, 2ª marola, 2ª espuma) | **8** (+ espuma que ferve, manchas de espuma solta) |
+| Buscas no vértice (relevo da espuma) | 0 | 2 | 2 |
+| Oitavas de ruído procedural por pixel | 0 | 0 | 0 |
+| Laços no fragmento | nenhum | nenhum | nenhum |
+| Avaliações de céu (`skyBase`, gradiente sem textura) | 2 (reflexo, névoa) | 2 | 2 |
+| Manchas da sombra do surfista | 2 | 5 | 5 |
+| `pow` / `exp` | 3 / 4 | 3 / 4 | 3 / 4 |
+| Espuma solta no mar | não | sim (sem busca própria) | sim |
+
+Todo o ruído vem de duas texturas 256² geradas na carga (cinco oitavas cada, pagas uma vez). Na rodada 1 eram 7 buscas
+fixas + 2 condicionais em todos os níveis. O recorte da ponta do lábio reaproveita as buscas dos veios.
+O que não sei: o peso real disso em GPU de celular. A malha continua sendo refeita na CPU a cada quadro (1–10 ms
+medidos aqui por software), e isso não mudou nesta rodada.
+
+### 0.5 Leitura da onda — o que foi feito e o que ainda não está bom
+
+Olhei cada captura `render2-*` antes de entregar.
+
+- **Veios subindo a face (1c).** Ruído esticado ~13× no sentido do fluxo, amostrado na coordenada presa à água: os
+  veios sobem com a velocidade da própria onda. Modulam o corpo da água e inclinam a normal. Visíveis a 844×390 nos
+  três níveis (`render2-bolso-2m2.png`, `render2-bolso-2m2-baixo.png`, folha do jogo real).
+  *Fraco:* são retos e regulares demais — em alguns quadros leem como cortina plissada, não como água. Falta deriva
+  lateral e variação de largura. Não aumentam perto do bolso tanto quanto deveriam (a força depende só da inclinação).
+- **Base da onda (1d).** O plano em frente passa a espelhar a parede em vez do céu, até onde a altura local dela
+  alcança, mais um vinco escuro em `u ≈ 0`. Lê bem de dia (`render2-bolso-3m.png`); no pôr do sol a faixa existe mas
+  é sutil contra o plano já escuro.
+- **Lábio (1a).** As listras saíram (vinham de um padrão esticado com limiar duro). A lâmina agora é água translúcida,
+  mais clara que a parede, com dedos brancos só na borda que cai.
+  *Fraco:* ainda é fino e tímido — em `render2-bolso-2m2.png` é uma faixa no canto, não uma cortina grossa caindo.
+  Parte é geometria e câmera: a câmera de jogo deixa ~40% da largura atrás do surfista, então o lábio só entra em
+  quadro com o surfista fundo no bolso (as duas capturas de bolso usam o surfista 3–4,5 m atrás do ponto de quebra).
+  Engrossar a lâmina de verdade pede mexer na malha, o que não fiz nesta rodada.
+- **Espuma (1b).** Silhueta irregular por relevo no vértice (escala com a altura da onda), terceira camada que ferve
+  no `alto`, vãos azul-esverdeados entre os lóbulos, borra de espuma arrastada face acima onde a água está aerada,
+  renda (não massa) atrás da onda (`render2-espuma.png`).
+  *Fraco:* de perto os lóbulos parecem algodão/neve — falta granulação fina e borrifo saindo do topo da pilha. No pôr
+  do sol a espuma fica lilás (cor do ambiente) e perde o branco. No `baixo` não há relevo: a pilha volta a ser lisa.
+- **Luz (2).** Parede com luz quente atravessando ao amanhecer, manhã, tarde e pôr do sol; surfista com contorno e
+  preenchimento que crescem em contraluz (`render2-face-por-do-sol.png`, `render2-face-amanhecer.png`, folha).
+  *Fraco:* no pôr do sol a face ficou verde-menta luminosa, não dourada; o calor está mais no topo do que na parede
+  inteira. No amanhecer ela é legível mas fria (verde-azulada): o brilho quente quase não aparece.
+- **Prancha na água (3).** Espuma de contato analítica em volta do casco (cresce com velocidade, borda e carga; some
+  no ar), leque proporcional a `rail`, `gforce` e velocidade — agora aparece spray na cavada, que antes não tinha.
+  Conferido no jogo real com o personagem definitivo em 14 quadros de dois filmstrips (a maioria em folha de contato,
+  escala 0,6): a prancha encosta na água, sem vão visível. Na bancada a espuma de contato ainda lê como uma mancha
+  cinza macia ao lado da rabeta, não como água batida. *Não validei numericamente* a linha d'água, e não conferi aéreo, tubo nem floater no jogo real.
+- **Vista `praia`.** Funciona (`render2-praia.png`), mas a marola repete em grade visível até o horizonte e, com a
+  onda já passada, o primeiro plano pode cair sobre a esteira de espuma, que de tão perto é feia. O morro ao fundo é
+  o cenário genérico atual.
+- Corrigido no caminho: tracinhos azuis flutuando sobre a crista (a pele de cima do lábio refletia o zênite em ângulo
+  rasante).
+
+## 1. O que existe
+
+| Arquivo | Papel |
+|---|---|
+| `view.js` | `GameView`: monta cena, liga onda → malha → materiais → câmera → efeitos. É a única porta de entrada do jogo. |
+| `waveMesh.js` | Lençol único e contínuo (praia → raso → face → lábio → pele das costas → costas → mar aberto) reconstruído na CPU a cada quadro a partir de `wave.column/front/back`. Colunas num reticulado 1D tipo *clipmap* (denso perto do surfista). Vértice intercalado de 14 floats: posição, normal, `aA(qf,u,foam,thick)`, `aB(occ,aer,sheet,sig)`. |
+| `waterMaterial.js` | Shader próprio da água: cor por profundidade/espessura, SSS no lábio, Fresnel com céu procedural, especular do sol, normais de detalhe que escorrem com a face (`qf`), interior de tubo escuro, sombra analítica do surfista, espuma (renda, lençol do lábio, pilha de espuma, espuma solta), franja rasgada na ponta do lábio (descarte), névoa, tonemapping ACES. |
+| `particles.js` + `effects.js` | Partículas instanciadas na GPU, sem estado na CPU (buffer circular): gota, névoa, pedaço de espuma. Leque de curva, pluma da crista (vento), gotas do lábio, bola de espuma no tubo, impacto, respingo de pouso, leque de batida/decolagem. |
+| `trail.js` | Rastro da prancha na face. |
+| `sky.js` + `env.js` | Céu procedural (3 paradas de cor, disco/corona do sol, nuvens, estrelas), presets de hora, névoa, uniformes compartilhados por todos os materiais. |
+| `scenery.js` | Cenário genérico por lista de elementos (`buildScenery`). |
+| `camera.js` | `CameraRig`: jogo (paisagem/retrato), tubo, aéreo, replay (4), menu, tremor. |
+| `quality.js` | Níveis `baixo`/`medio`/`alto` e governador adaptativo. |
+| `placeholderSurfer.js` | Boneco provisório atrás da interface `{ group, update(state, dt) }`. |
+| `textures.js` | Texturas de ruído/espuma geradas em tempo de carga (nenhuma requisição de rede). |
+
+## 2. Assinatura pública final do `GameView`
+
+```js
+import { GameView, HORAS, QUALIDADE, VENTOS } from './render/view.js';
+
+const view = new GameView(canvas, {
+  quality?: 'auto' | 'baixo' | 'medio' | 'alto',   // padrão 'auto' (começa em 'medio' e o governador ajusta)
+  adaptive?: boolean,
+  antialias?: boolean,
+  surfer?: { group: THREE.Object3D, update(state, dt): void },   // senão usa o boneco provisório
+});
+
+view.setBeach(beach, conditions)   // beach: item de src/data/beaches.js; conditions: { size, wind, tide, hour, side }
+view.setRide(ride)                 // objeto com { wave, state, side } (o Ride da simulação); define o lado e reinicia rastro/partículas/câmera
+view.setSurfer(surfer)             // troca o modelo: { group, update(state, dt) }
+view.setCamera('jogo' | 'tubo' | 'replay' | 'menu' | 'praia')
+view.nextReplayCamera()            // → 'lateral' | 'perseguicao' | 'drone' | 'tubo' (cicla nessa ordem; corta seco)
+view.setOptions({ quality?: 'auto'|'baixo'|'medio'|'alto', shake?: boolean })   // shake:false zera e desliga o tremor
+view.setQuality(nivel)             // o mesmo que setOptions({quality})
+view.onEvent(ev)                   // eventos de ride.drainEvents(): efeitos + tremor
+view.update(dtReal)                // advance + render (um quadro)
+view.advance(dtReal); view.render()   // as duas metades, para quem quer separar
+view.resize()                      // chamar em resize/orientationchange
+view.faceAxesOnScreen(out?)        // → { line:{x,y}, up:{x,y} } direções na tela (pixels, y para cima) de "descer a linha" e "subir a face"
+view.stats()                       // { nivel, dpr, escala, vertices, verticesMax, colunas, faixas, triangulos, drawCalls, malhaMs, particulas, emaMs }
+view.dispose()
+// campos úteis: view.rig (CameraRig; view.rig.params afina o enquadramento), view.camera, view.scene, view.side, view.time
+```
+
+`setBeach` lê:
+- `conditions.hour` (sinônimo `hora`) ∈ `amanhecer | manha | meio-dia | tarde | por-do-sol | noite` (+ `nublado` como extra). Valor desconhecido cai em `manha`. Sem hora, usa `beach.bestHour`.
+- `conditions.wind` ∈ `terral | sem-vento | lateral | maral` (tabela `VENTOS`). `conditions.terral` numérico ainda sobrepõe o vento de terra, se vier.
+- O lado da onda **não** vem de `conditions.side`: vem de `setRide(ride)` (`ride.side` ou `ride.state.side`, ±1) e espelha a cena (`X_mundo = side·s`). `conditions.size` e `conditions.tide` também não são lidos pelo render.
+- `beach.scenery.water = { shallow:'#hex', deep:'#hex', clarity:0..1 }` e `beach.scenery.sand = '#hex'` (sRGB → linear). `beach.agua` não é mais lido.
+- `beach.cenario` (lista de elementos) se existir e não for vazia; senão o cenário genérico. Elemento nulo ou de tipo desconhecido é ignorado.
+
+Eventos tratados em `onEvent`: `takeoff` (respingo + câmera salta para o enquadramento), `turn` (leque proporcional a `power`, tremor leve), `lip`/`launch` (leque grande jogado para trás), `land` (respingo + tremor conforme `quality`), `wipeout` (impacto + tremor forte), `tubeOut` (cuspida). `pump`, `turnEnd`, `floaterIn/Out`, `tubeIn`, `end` não têm efeito próprio.
+
+### O que cada preset de hora muda
+
+Todos mudam: elevação/azimute/cor/intensidade do sol, três cores do céu (horizonte, meio, zênite), brilho em volta do sol, luz ambiente, cor de fundo e de espalhamento da água (multiplicadas pela cor da praia), cor e força do SSS do lábio, cor da espuma, cor da névoa, exposição e nuvens.
+
+| Preset | Sol (elevação, intensidade) | Céu / clima | Água e lábio |
+|---|---|---|---|
+| `amanhecer` | 4°, rosa, fraco (2,6) | rosado, nuvens 0,44, névoa média | SSS moderado (0,42) |
+| `manha` | 15°, dourado claro (3,3) | nuvens 0,34; é o padrão quando a hora é desconhecida | referência de cor da água |
+| `meio-dia` | 58°, quase branco (3,4) | menos nuvens (0,30) e menos névoa de todos | especular mais curto (sol alto) |
+| `tarde` | 8,5°, alaranjado (3,1) | nuvens 0,50 acesas de laranja | lábio aceso contra o sol |
+| `por-do-sol` | 6°, laranja, o mais forte (3,8), quase de frente para a câmera | nuvens 0,55, laranja/magenta | contraluz: SSS mais forte de todos (0,62, verde-dourado); a face fora do lábio fica escura |
+| `noite` | "sol" = refletores da praia, vindo de terra (azimute 198°, 21°), frio (1,7) | quase preto, estrelas, sem disco solar | água escurecida (×0,5) com brilhos frios; termo extra de luz frontal (0,36) para a parede continuar legível; exposição 1,18 |
+| `nublado` (extra) | 48°, difuso e fraco (0,55) | céu fechado (nuvens 1,0), névoa mais densa de todos | mar leitoso, pouco especular |
+
+### Vento (`VENTOS`)
+
+| Vento | Pluma da crista | Superfície | Espuma solta |
+|---|---|---|---|
+| `terral` | forte, soprada para trás (4,2 m/s contra a onda) | lisa (ondulação fina 0,30) | pouca |
+| `sem-vento` | fraca | espelho (0,24) | mínima |
+| `lateral` | média, deitada de lado (4,5 m/s ao longo da onda) | mexida (0,52) | média |
+| `maral` | nenhuma (crista esfarelada) | picada (0,70) | mais |
+
+### Ponto de extensão do cenário
+
+`src/render/scenery.js` e `src/render/scenery/**` passaram a ser de outro agente na rodada 2. O que a view espera e
+oferece está em `docs/CENARIO-CONTRATO.md`; o lado da view está descrito na seção 0.2.
+
+## 3. Câmera de jogo (resposta à crítica de enquadramento)
+
+O enquadramento antigo era aberto e de frente (surfista ~15%, onda ~12% da altura). Foi refeito e agora é resolvido por **frações de tela**: escolhe-se quanto da altura o surfista ocupa, a distância sai daí.
+
+- Lente **baixa e perto**: 0,55 m + 0,45·H_local acima da base da onda (1,0 m numa onda de 1 m; 1,7 m numa de 2,5 m), a ~9–10 m do surfista em paisagem. A crista passa do horizonte.
+- Base da onda no terço inferior (≈ 74% da altura quando o surfista está na base).
+- Surfista a ~40% da largura contados do lado da espuma; ~60% da tela é a seção à frente.
+- A distância escala com a altura local da face (suavizada), com piso e teto no tamanho do surfista.
+- Velocidade alta: +10% de recuo, +3° de FOV, 4° a mais de giro para a frente. Aéreo: abre até +30% e sobe com o surfista. Tubo: só entra depois de ~0,2 s coberto.
+- Retrato: FOV vertical 56°, câmera atrás e do lado da praia olhando a linha (60°), 10° de inclinação.
+- iPad deitado (proporção 1,44) cai numa mistura contínua entre os dois.
+
+### Medições (capturas `docs/capturas/render-camera-*.png`)
+
+Medido por projeção na tela (`window.__measure()` na bancada). "Surfista" = silhueta real do boneco provisório com prancha. "Face" = base → lábio na coluna do surfista. "Parede" = faixa de onda visível no quadro. "À frente" = metros de crista visíveis adiante do surfista.
+
+| Captura | H local | Surfista | Face | Parede | Surfista em x (do lado da espuma) | Base em y | À frente |
+|---|---|---|---|---|---|---|---|
+| paisagem-1m (844×390) | 1,01 m | 22,4% | 16,2% | 17,9% | 40% | 76% | 15 m |
+| paisagem-2m5 | 2,52 m | 22,1% | 51,1% | 59,3% | 40% | 93% | 16 m |
+| paisagem-cavada-1m4 (bot, Arpoador) | 1,46 m | 26,6% | 21,4% | 22,8% | 39% | 74% | 14,5 m |
+| paisagem-aereo (bot) | 2,06 m | 20,4% | 32,5% | 32,9% | 37% | 89% | 15 m |
+| retrato-1m (390×844) | 1,01 m | 12,5% | 8,2% | 42,0% | centro | 69% | 18 m |
+| retrato-2m5 | 2,52 m | 12,7% | 21,7% | 55,0% | centro | 78% | 19,5 m |
+| retrato-cavada-1m4 (bot) | 1,46 m | 14,6% | 11,6% | 31,1% | 58% | 65% | 17 m |
+| retrato-aereo (bot) | 2,06 m | 8,7% | 15,6% | 45,9% | centro | 87% | 15,5 m |
+| ipad-1m (1180×820) | 1,01 m | 19,2% | 14,8% | 25,5% | 44% | 77% | 16,5 m |
+| ipad-2m5 | 2,52 m | 18,9% | 43,4% | 50,1% | 43% | 93% | 17 m |
+
+As quatro linhas "1m/2m5" usam o surfista roteirizado no meio da face, 5 m à frente do curl. As linhas "bot" são ondas simuladas de verdade.
+
+Ao longo de ondas inteiras com bots (amostra a cada 0,1 s, quadros de tubo fora):
+
+| Onda | Surfista mín–máx (média) | Face mín–máx (média) | À frente (mínimo) | Quadros com surfista cortado |
+|---|---|---|---|---|
+| cutback, 2,0 m, paisagem | 23,6–27,1% (24,7%) | 31,9–37,2% (36,2%) | 12,5 m | 0 |
+| cavada+batida, 1,4 m, paisagem | 18,0–34,0% (27,7%) | 10,7–24,4% (17,1%) | 13 m | 0 |
+| aéreo, 2,0 m, paisagem | 16,9–30,6% (22,6%) | 16,0–34,8% (23,1%) | 13 m | 0 |
+| cutback, 2,0 m, retrato | 10,1–11,3% (10,6%) | 15,6–18,2% (17,7%) | 12,5 m | 0 |
+| cavada+batida, 1,4 m, retrato | 8,0–15,7% (13,1%) | 5,9–12,5% (9,2%) | 13 m | 0 |
+| cutback, 2,0 m, iPad | 18,5–21,2% (19,5%) | 27,9–32,7% (31,7%) | 13 m | 0 |
+
+Suavidade: aceleração máxima da câmera (absoluta, a 60 quadros/s simulados) de ~21 m/s² em manobras e ~50 m/s² durante o travelling de entrada no tubo (≈ 0,8 s, sem corte). Não há corte seco no modo jogo, exceto no `takeoff` (início da onda) e em `nextReplayCamera()`.
+
+### O que não fecha com as metas pedidas
+
+1. **Face 45–55% com surfista 18–24% não é geometricamente possível em onda pequena.** Na mesma profundidade, `face% ≈ surfista% × H_local / 1,7 m`. Com o surfista em 24%, uma face de 1 m dá ~14–16% e uma de 1,35 m dá ~19–21%. A meta de face só fecha a partir de ~2,5 m, e mesmo assim só quando o surfista está na face (a câmera o acompanha em profundidade e a base fica mais perto da lente): 51% no meio da face, 32–37% quando ele está na base. Mantive o teto do surfista (24% nominal) e deixei a onda pequena do tamanho que ela é. Se a direção preferir onda maior com surfista maior, o botão é `view.rig.params.surferMax` (ex.: 0,30 → por estimativa, face de 1,35 m ≈ 26% e ~3 m a menos de leitura à frente; não testei).
+2. **Retrato: face ≥ 30% na coluna do surfista não foi atingida** (8–22%); pela mesma conta exigiria H ≥ 4 m. O que enche a tela em retrato é a parede em perspectiva (31–55% da altura).
+3. **Leitura de 2–3 s à frente fica em ~1,7–2,3 s.** Com o surfista em 22–24% da altura cabem 15–16 m de crista à frente em paisagem; a 7–9 m/s isso é ~1,7–2,3 s. No pior quadro medido nas ondas simuladas couberam 12,5 m (~1,4 s a 9 m/s). Para chegar a isso girei o eixo da câmera 13° para a frente em vez de "olhando de volta": a câmera continua do lado da praia e ~1 m à frente do surfista, mas com o eixo voltado para trás (testei +22°) só cabiam 8,5 m. É `params.yaw`. Medido: +22° → 8,5 m; −13° → 15–16 m. Estimado por conta, não medido: +12° ≈ 10 m, 0° ≈ 12 m, −20° ≈ 19 m.
+4. **O tamanho do surfista oscila em manobra radical em onda pequena** (18–34% na silhueta): na cavada ele vem para perto da lente e a prancha em pé aumenta a silhueta. A média fica em 23–28%.
+5. Com o surfista no meio de uma face de 2,5 m a base da onda desce para ~93% da altura; quando ele desce, a câmera recua junto (seguimento de 75% em profundidade, mais lento que o resto) e a base volta para ~74%. Esse "respiro" não foi avaliado por uma pessoa jogando.
+
+Afinação em `view.rig.params` (pares `[retrato, paisagem]`): `surferMax`, `surferMin`, `faceGoal`, `fov`, `yaw`, `yawSpeed`, `surferX`, `baseY`, `camHeight0`, `camHeightH`, `pitchPortrait`, `surferYPortrait`, `aspect0`, `aspect1`. Na bancada: `?yaw=&fov=&surfer=&camh=&yawp=&fovp=&pitchp=`.
+
+### Outros modos
+
+- `tubo` (automático no modo jogo ou forçado): lente na boca do canudo, ~5 m à frente, olhando para dentro; FOV 60° (74° em retrato).
+- `replay`: `lateral` (baixa, na água), `perseguicao` (por trás), `drone` (alto), `tubo` (lateral + entrada no canudo quando coberto).
+- `menu`: plano aberto e lento; na captura em paisagem o surfista fica a ~59% da largura e ~40% da altura, com os dois terços de baixo e o lado esquerdo calmos para a interface. Em retrato não conferi a imagem.
+
+## 4. Orçamento (medido; Chromium headless por software, 844×390, DPR 1)
+
+| Nível | Vértices da malha (uso / teto do buffer) | Colunas × faixas | Triângulos na cena | Reconstrução da malha na CPU | Partículas (capacidade) | DPR máx. |
+|---|---|---|---|---|---|---|
+| `alto` | 28,6–31,6 mil / 37 935 | 212–234 × 135 | 98–104 mil | 3,2–10,4 ms | 5000 | 2,0 |
+| `medio` | 13,7–14,5 mil / 18 706 | 146–154 × 94 | 54–55 mil | 1,8–3,0 ms | 3000 | 1,6 |
+| `baixo` | 6,9 mil / 9 045 | 103 × 67 | 29 mil | 1,1–1,8 ms | 1500 | 1,25 |
+
+- **Draw calls: 14 no total**, sendo 5 da camada de render (céu, lençol de água, cenário, partículas, rastro) e 9 do boneco provisório. 6 programas de shader, 3 texturas, nenhum render target, nenhuma passada de pós-processamento (vinheta e tonemapping dentro dos materiais).
+- O tempo de reconstrução da malha é uma média móvel medida numa máquina compartilhada; variou até 3× entre execuções com a mesma cena. Vale como ordem de grandeza.
+- Os caminhos quentes (malha, câmera, partículas) foram escritos sem alocação por quadro; eventos alocam objetos pequenos. Não fiz perfil de memória para confirmar.
+- O custo de fragmento do shader da água (tela cheia de água com a câmera nova) **não foi medido em GPU real**. É o maior risco de desempenho em aparelho; o nível `baixo` desliga o relevo de espuma e reduz o DPR.
+
+## 5. Limitações e o que está feio (e por quê)
+
+- **Pilha de espuma** parece uma plataforma lisa de neve vista de cima (replay `drone`): é o mesmo lençol com máscara branca, sem volume nem borbulha. Falta relevo turbulento e borda quebrada.
+- **Lençol do lábio**: ainda tem listras de "cortina" e a franja da ponta é serrilhada em alguns ângulos. Tentei deixá-lo vítreo (menos branco); piorou a leitura do tubo e foi revertido.
+- **Espuma solta** virava mancha de camuflagem na face com a câmera próxima; agora só aparece no raso e no mar aberto, onde ainda se veem manchas difusas de cima.
+- **Pôr do sol**: céu e contraluz bonitos, mas a face fora do lábio fica verde-oliva escura. **Nublado**: mar leitoso.
+- **Cenário**: morros genéricos, pouco detalhe, mesma silhueta em todas as praias.
+- **Boneco provisório** é um manequim de 9 malhas; o modelo de `src/render/surfer/` não foi integrado (estava marcado como provisório). Entra por `new GameView(canvas, { surfer })` ou `view.setSurfer()`.
+- **Retrato** lê como rampa vista de cima mais do que como parede: é o preço de caber a seção à frente numa tela estreita.
+- Costuras, normais invertidas e z-fighting foram verificados nas primeiras rodadas (malha única, sem emendas); não refiz essa varredura depois das últimas mudanças de câmera.
+- Captura `render-espuma-*` mostra o lábio desabando ao lado do surfista, não um close da pilha de espuma.
+
+## 6. Notas para a integração
+
+- A simulação mudou por baixo durante o trabalho (linhas do tempo dos bots mudaram entre execuções); as capturas com bot valem para a versão do dia.
+- `sim/wave.js` não foi tocado. Nenhum pedido de mudança de contrato.
+- A bancada (`dev/render.html`) aceita `bot=`, `praia=`, `hora=`/`hour=`, `wind=`, `cam=`, `replay=`, `q=`, `t=`, `side=`, e expõe `__step(n)`, `__goto(t)`, `__measure()`, `__stats()`, `__nextReplay()`.
+- O servidor da bancada que eu mantinha em segundo plano (porta 5181) foi encerrado pelo limite de tempo da tarefa; as últimas capturas usaram um servidor estático temporário sobre `dist-render/`.
+
+## 7. Capturas (`docs/capturas/`)
+
+Paisagem 844×390: `render-ombro-paisagem`, `render-parede-paisagem`, `render-spray-paisagem`, `render-tubo-paisagem`, `render-espuma-paisagem`, `render-por-do-sol-paisagem`, `render-noite-arpoador-paisagem`, `render-amanhecer-paisagem`, `render-maral-macumba-paisagem`, `render-lateral-nublado-paisagem`, `render-menu-paisagem`, `render-replay-lateral`, `render-replay-perseguicao`, `render-replay-drone`, `render-replay-tubo`, `render-qualidade-medio`, `render-qualidade-baixo`.
+
+Retrato 390×844: `render-ombro-retrato`, `render-parede-retrato`, `render-spray-retrato`, `render-tubo-retrato`, `render-espuma-retrato`, `render-por-do-sol-retrato`, `render-menu-retrato`.
+
+Câmera: `render-camera-{paisagem,retrato,ipad}-{1m,2m5}`, `render-camera-{paisagem,retrato}-cavada-1m4`, `render-camera-{paisagem,retrato}-aereo`.
+
+Nem todas as 34 foram inspecionadas uma a uma depois da última mudança de câmera; as que conferi visualmente nesta rodada final: câmera paisagem-2m5, paisagem-cavada-1m4, retrato-2m5, retrato-cavada-1m4, ipad-2m5, tubo-paisagem, espuma-paisagem, menu-paisagem.
+
+### Rodada 2 (`render2-*`, 844×390)
+
+| Arquivo | O que mostra |
+|---|---|
+| `render2-bolso-2m2.png` | Bolso com lábio, onda de 2,2 m, nível `alto` (bancada, boneco provisório). |
+| `render2-bolso-2m2-baixo.png` | O mesmo quadro no nível `baixo` (3 buscas por pixel). |
+| `render2-bolso-3m.png` | Bolso com lábio, onda de 3 m. |
+| `render2-espuma.png` | Pilha de espuma de perto. |
+| `render2-face-por-do-sol.png` | Face no pôr do sol (Arpoador), cavada → batida. |
+| `render2-face-amanhecer.png` | Face ao amanhecer. |
+| `render2-praia.png` | Vista `praia`, sem `lineup` (enquadramento padrão). |
+| `render2-jogo-cavada-batida-folha.png` | Folha de contato do jogo real, personagem definitivo, robô `bottomLip`, Arpoador, pôr do sol. |

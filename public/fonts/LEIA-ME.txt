@@ -1,0 +1,13 @@
+Fontes do MARÉ ALTA
+
+Sofia Sans e Sofia Sans Extra Condensed
+Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+Licença: SIL Open Font License 1.1 (texto completo em OFL.txt, igual para as duas famílias).
+
+Arquivos (fontes variáveis, eixo de peso 100–900, subconjunto "latin" distribuído pelo Google Fonts):
+  SofiaSansExtraCondensed-VF.woff2          títulos, botões e números
+  SofiaSansExtraCondensed-Italic-VF.woff2   títulos e números em itálico
+  SofiaSans-VF.woff2                        texto corrido
+
+O subconjunto cobre U+0000–00FF (todos os acentos do português) e a pontuação tipográfica
+U+2000–206F. Os arquivos não foram modificados. O jogo não busca fonte na rede.
