@@ -8,6 +8,13 @@
 //  - a interface não pausa nada e não reage a blur, focus, visibilitychange nem resize;
 //  - tela nova nasce desarmada, e só vale o gesto que começa depois de ela armar (ver "Armar" abaixo). Para isso
 //    os dois contêineres da própria interface anotam, em captura, a hora em que cada gesto começa.
+//
+// Estado que o #ui expõe em atributos (o app e os testes podem ler; o CSS depende deles):
+//  - data-tela:    id da tela visível, ou '';
+//  - data-sobre:   'pausa' | 'contagem' | 'replay' | ''  — só o que fica na frente da partida;
+//  - data-dica:    '1' enquanto a dica do treinador está na tela (ela não é menu e não entra em data-sobre);
+//                  junto vai a variável --dica-h, a altura da dica em px;
+//  - data-armando: '1' enquanto uma tela que chegou sozinha ainda não aceita toque.
 import { h, setHidden, keepState, reducedMotion } from './dom.js';
 import { icon } from './icons.js';
 import { createHud } from './hud.js';
@@ -175,10 +182,35 @@ export function createUI(root, opts = {}) {
     root.dataset.tela = '';
   }
 
+  // A dica do treinador não é menu: fica por cima da onda sem tomar o toque, então não entra em `data-sobre`
+  // (que só vale 'pausa', 'contagem' ou 'replay'). Ela marca `data-dica="1"` e informa a própria altura em
+  // `--dica-h`, para o HUD em pé empilhar o nome da manobra e os medidores abaixo dela, sem sobrepor.
+  let tipH = -1;
+  let tipRetry = false;
+  function syncTip(force) {
+    if (overlays.kind === 'dica') {
+      const hgt = overlays.tipHeight(force);
+      if (hgt !== tipH) {
+        tipH = hgt;
+        // sem medida (camada ainda sem leiaute): vale a altura padrão do CSS e a medição se repete no quadro seguinte
+        if (hgt > 0) root.style.setProperty('--dica-h', `${hgt}px`); else root.style.removeProperty('--dica-h');
+      }
+      if (root.dataset.dica !== '1') root.dataset.dica = '1';
+      if (hgt <= 0 && !tipRetry) { tipRetry = true; requestAnimationFrame(() => { tipRetry = false; syncTip(true); }); }
+    } else if (tipH !== -1) {
+      tipH = -1;
+      root.style.removeProperty('--dica-h');
+      delete root.dataset.dica;
+    }
+  }
+  // as fontes chegam depois do primeiro leiaute: a dica pode quebrar em outra quantidade de linhas
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncTip(true)).catch(() => {});
+
   function overlay(kind, d) {
     const before = overlays.kind;
     overlays.show(kind || null, d || {});
-    root.dataset.sobre = overlays.kind || '';
+    root.dataset.sobre = overlays.kind && overlays.kind !== 'dica' ? overlays.kind : '';
+    syncTip(false);
     if (overlays.kind !== before && overlays.kind === 'pausa') arm(ARM_PAUSE_MS);
     else if (overlays.kind !== before && overlays.kind === 'replay') arm(ARM_MS);
   }
@@ -206,6 +238,7 @@ export function createUI(root, opts = {}) {
   function resize() {
     const scr = current && made[current];
     if (scr && scr.resize) scr.resize();
+    syncTip(true);            // a dica quebra em outra quantidade de linhas quando a largura muda
   }
 
   return {

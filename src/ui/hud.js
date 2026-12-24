@@ -84,13 +84,14 @@ export function createHud() {
   let competitive = false;
   let timerNotice = 0;
   let timerLost = 0;
+  let nameLen = -1;
 
   function reset() {
     L.points = -1; L.nota = -2; L.speed = -1; L.progress = -1; L.pending = -1; L.mult = -1; L.comboTime = -1;
     L.tubeT = -1; L.airT = -1; L.spin = -1; L.bal = -1; L.balTone = -1; L.need = -2; L.waves = -1;
     L.comboOn = false; L.comboLow = false; L.tube = false; L.air = false; L.balOn = false; L.heatOn = false;
     for (const n of [combo, tube, air, bal, heat, notice]) n.classList.remove('is-on');
-    el.classList.remove('hud--bateria');
+    el.classList.remove('hud--bateria', 'hud--combo');
     combo.classList.remove('is-fim', 'is-perdido');
     for (const n of [main, sec]) stop(n);
     clearTimeout(timerNotice);
@@ -118,6 +119,9 @@ export function createHud() {
 
   function showMain(name, gain, label, tone) {
     tName.data = name || '';
+    // quantos caracteres o nome tem: o CSS encolhe a letra para o nome caber numa linha (--n), sem medir nada
+    const n = name ? (name.length < 6 ? 6 : name.length) : 6;
+    if (n !== nameLen) { nameLen = n; main.style.setProperty('--n', String(n)); }
     tGain.data = gain || '';
     tLabel.data = label || '';
     main.dataset.tom = tone || 'espuma';
@@ -130,6 +134,7 @@ export function createHud() {
   // Combo perdido: os pontos pendentes ficam um instante riscados, no lugar onde estavam.
   function showLost() {
     if (L.pending <= 0) return;
+    stop(sec);                // o ganho do combo anterior sai: o lugar ao lado dele é do combo riscado
     combo.classList.add('is-perdido');
     clearTimeout(timerLost);
     timerLost = setTimeout(() => { timerLost = 0; combo.classList.remove('is-perdido'); }, 1100);
@@ -189,6 +194,7 @@ export function createHud() {
       const comboOn = f.chain > 0;
       if (comboOn !== L.comboOn) {
         L.comboOn = comboOn; combo.classList.toggle('is-on', comboOn);
+        el.classList.toggle('hud--combo', comboOn);      // em pé e estreito, o ganho do combo anterior cede o lugar
         if (comboOn && timerLost) { clearTimeout(timerLost); timerLost = 0; combo.classList.remove('is-perdido'); }
       }
       if (comboOn) {

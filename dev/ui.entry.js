@@ -8,8 +8,11 @@
 //                                     ajustes, treino, resultado, bateria, campeonato, desafio, recordes,
 //                                     hud, pausa, contagem, dica, replay
 //   &regras=competitivo               resultado/HUD com juízes
-//   &variante=recorde|vazio|fim|jogo|erro|bloqueado|confirmar
+//   &variante=recorde|vazio|fim|jogo|erro|bloqueado|confirmar|extremo
+//       extremo (com tela=resultado): números no limite — "99.999 ×9,9" de melhor combo, cinco dígitos em tudo
 //   &momento=manobra|tubo|aereo|queda|bateria|canhoto   (com tela=hud) quadro parado do HUD
+//       tudo|tudo-bateria|tudo-canhoto|tudo-ar|queda-longa: aviso, nome da manobra, medidores, combo e placar
+//       ao mesmo tempo, com os textos mais longos que o jogo manda; &dica=1 soma a dica do treinador
 //   &praia=cacimba  &hora=noite       pico e horário
 //   &parado=1                         mar e partida congelados (capturas de tela estáveis)
 //   &painel=1                         índice de telas
@@ -226,9 +229,18 @@ const D = {
   bateria: () => ({ heat: heatView(variant === 'fim') }),
   resultado() {
     const comp = state.rules === 'competitivo';
-    const record = variant === 'recorde';
+    const record = variant === 'recorde' || variant === 'extremo';
     const none = empty;
-    const wave = none ? {
+    const wave = variant === 'extremo' ? {
+      // o pior caso de largura: cinco dígitos em tudo, multiplicador com decimal, as frases mais compridas do jogo
+      points: 99999, nota: comp ? 10 : null, judges: comp ? [10, 10, 9.9, 10, 10] : null, label: comp ? 'Excelente' : null,
+      tricks: [
+        { name: 'Tubo profundo', points: 28430, quality: 0.97, count: 3 }, { name: 'Air reverse', points: 21890, quality: 0.52, count: 3 },
+        { name: 'Aéreo 720', points: 18240, quality: 0.91, count: 2 }, { name: 'Roundhouse', points: 12860, quality: 0.3, count: 3 },
+        { name: 'Tail slide', points: 10530, quality: 0.74, count: 12 }, { name: 'Reentrada', points: 8049, quality: 0.66, count: 1 },
+      ],
+      bestCombo: { points: 99999, mult: 9.9, count: 12 }, tubeTime: 12.3, maxSpeed: 58, airMax: 3.2, duration: 59.9, endReason: 'A espuma te deixou para trás', newRecord: true,
+    } : none ? {
       points: 0, nota: comp ? 0.5 : null, judges: comp ? [0.5, 0.3, 0.5, 0.7, 0.5] : null, label: comp ? 'Fraco' : null, tricks: [], bestCombo: null,
       tubeTime: 0, maxSpeed: 23, airMax: 0, duration: 3.1, endReason: 'Enterrou o bico', newRecord: false,
     } : {
@@ -370,6 +382,7 @@ function finishWave() {
   ui.hud.hide(); ui.overlay(null);
   ui.show('resultado', D.resultado());
   window.__bancada.resultAt = performance.now();   // para o teste medir quanto o resultado leva para aceitar toque
+  window.__bancada.resultDisarmed = document.getElementById('ui').dataset.armando === '1';   // nasceu desarmado? (lido no mesmo instante)
 }
 function startReplay(title) {
   rep.back = ui.current; rep.active = true; rep.playing = true; rep.speed = 1; rep.t = 0;
@@ -418,13 +431,40 @@ const MOMENTS = {
   },
   bateria() { Object.assign(frame, { phase: 'face', points: 5200, pending: 0, mult: 1, chain: 0, comboTime: 0, speed: 39, progress: 0.7, nota: 6.5, wavesLeft: 2, need: 6.58 }); ui.hud.update(frame); ui.hud.onEvent({ type: 'combo-fechado', points: 4500, mult: 3, count: 3 }); ui.hud.onEvent({ type: 'manobra', name: 'Rasgada de backside', points: 560, quality: 0.5, label: 'No limite' }); },
   canhoto() { MOMENTS.manobra(); },
+  // aviso + nome da manobra + contador de tubo + equilíbrio + combo, tudo no máximo de largura
+  tudo() {
+    Object.assign(frame, { phase: 'face', points: 99999, pending: 12345, mult: 9.9, chain: 9, comboTime: 0.6, speed: 58, progress: 0.8, tube: true, tubeTime: 12.3, balance: 0.3, wavesLeft: frame.wavesLeft, need: frame.need });
+    ui.hud.update(frame);
+    ui.hud.onEvent({ type: 'combo-fechado', points: 12345, mult: 9.9, count: 9 });
+    ui.hud.onEvent({ type: 'manobra', name: 'Tubo profundo', points: 12345, quality: 0.5, label: 'No limite' });
+    ui.hud.onEvent({ type: 'aviso', text: AVISO_LONGO });
+  },
+  'tudo-bateria'() { Object.assign(frame, { nota: 10, wavesLeft: 2, need: 9.87 }); MOMENTS.tudo(); },
+  'tudo-canhoto'() { MOMENTS.tudo(); },
+  // no ar, com giro, o aviso curto e a manobra anterior ainda na tela
+  'tudo-ar'() {
+    Object.assign(frame, { phase: 'air', points: 99999, pending: 12345, mult: 9.9, chain: 9, comboTime: 0.3, speed: 58, progress: 0.5, air: true, airTime: 1.5, spin: 1080, balance: 0.3 });
+    ui.hud.update(frame);
+    ui.hud.onEvent({ type: 'manobra', name: 'Air reverse', points: 12345, quality: 0.95, label: 'Perfeita' });
+    ui.hud.onEvent({ type: 'aviso', text: 'A espuma vem vindo' });
+  },
+  // a queda com a frase mais comprida, o equilíbrio ainda na tela e o aviso
+  'queda-longa'() {
+    Object.assign(frame, { phase: 'face', points: 99999, pending: 12345, mult: 9.9, chain: 9, comboTime: 0.4, speed: 58, progress: 0.5, tube: true, tubeTime: 12.3, balance: 0.1 }); ui.hud.update(frame);
+    ui.hud.onEvent({ type: 'aviso', text: AVISO_LONGO });
+    ui.hud.onEvent({ type: 'combo-perdido', points: 12345 }); ui.hud.onEvent({ type: 'queda', cause: 'A bola de espuma te engoliu' });
+  },
 };
+const AVISO_LONGO = 'A espuma te empurra: volte para a face';
+const DICA_LONGA = { title: 'Primeira onda', text: 'Não existe botão de acelerar: a velocidade vem de subir e descer a face.', icon: 'onda', progress: 0.4 };
 function moment(name) {
-  const comp = name === 'bateria' || state.rules === 'competitivo';
+  const comp = name === 'bateria' || name === 'tudo-bateria' || state.rules === 'competitivo';
   Object.assign(frame, { tube: false, tubeTime: 0, air: false, airTime: 0, spin: 0, balance: 1, nota: comp ? 6.5 : null, wavesLeft: null, need: null });
   ui.overlay(null); ui.hide();
-  ui.hud.show({ mode: name === 'bateria' ? 'bateria' : 'livre', rules: comp ? 'competitivo' : 'arcade', scheme: 'direcao', lefty: name === 'canhoto' });
+  ui.hud.show({ mode: name === 'bateria' || name === 'tudo-bateria' ? 'bateria' : 'livre', rules: comp ? 'competitivo' : 'arcade', scheme: 'direcao', lefty: name === 'canhoto' || name === 'tudo-canhoto' });
   (MOMENTS[name] || MOMENTS.manobra)();
+  // dica=1: a dica do treinador (a mais comprida de src/app/lessons.js) junto com o momento
+  if (q.get('dica') === '1') ui.overlay('dica', DICA_LONGA);
 }
 
 // ───────────────────────────── entrada pela URL ─────────────────────────────

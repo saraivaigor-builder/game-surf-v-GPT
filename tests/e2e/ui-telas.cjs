@@ -8,6 +8,8 @@
 //   node tests/e2e/ui-telas.cjs --tela=praias   só as capturas cujo nome começa assim
 //   node tests/e2e/ui-telas.cjs --vp=iphone-se  só os tamanhos de tela cujo nome começa assim
 //   node tests/e2e/ui-telas.cjs --sem-capturas  verifica sem regravar os PNGs
+//   node tests/e2e/ui-telas.cjs --so=fluxo --freio=6   fluxo com a CPU 6× mais lenta (prova que máquina lenta
+//                                                não vira falha falsa: o toque que chega tarde repete o cenário)
 //
 // Salva docs/capturas/ui-<tela>-<viewport>.png e confere sozinho, em cada captura:
 //   1. nenhum texto cortado nem vazando (caixa do texto contra os recortes e contra a tela;
@@ -16,7 +18,12 @@
 //   3. nada interativo fora da área visível nem coberto por outra coisa;
 //   4. nenhuma barra de rolagem horizontal;
 //   5. com ui.hide(), toques no centro e nos cantos inferiores não disparam ação alguma e chegam
-//      à camada de toque: só o botão de pausa responde.
+//      à camada de toque: só o botão de pausa responde;
+//   6. nenhuma peça por cima de outra: no HUD (placar, combo, pausa, aviso, nome da manobra, medidores e a
+//      dica do treinador, todos ligados ao mesmo tempo com os textos mais longos do jogo) e no resultado
+//      (cada número e rótulo da faixa de estatísticas, com "99.999 ×9,9" de melhor combo);
+//   7. fotos das praias: nenhum pedido de foto para praia sem `thumb`, nenhum 404 quando há `thumb`, e o
+//      recorte de cada quadro parte do topo da foto e mostra pelo menos os 62% de cima (o marco da praia).
 // Mais as regras do contrato: nada de listener em document/window/body, tela escondida com
 // display:none + inert, zona do polegar livre no HUD, HUD sem mexer no DOM quando o texto não
 // muda, recomeço em menos de 2 s, nenhuma requisição para fora, nenhum erro no console.
@@ -38,6 +45,7 @@ const ONLY = arg('so');
 const FILTER = arg('tela');
 const VP_FILTER = arg('vp');
 const NO_SHOTS = process.argv.includes('--sem-capturas');
+const FREIO = Number(arg('freio')) || 0;   // só no fluxo: CPU N vezes mais lenta, para exercitar a repetição do toque cedo demais
 
 const VIEWPORTS = [
   { id: 'iphone-retrato', width: 390, height: 844, notch: { st: 59, sr: 0, sb: 34, sl: 0 } },
@@ -79,6 +87,9 @@ const SHOTS = [
   { id: 'resultado-recorde', q: 'tela=resultado&variante=recorde', wait: 1300 },
   { id: 'resultado-queda', q: 'tela=resultado&variante=vazio', wait: 950 },
   { id: 'resultado-bateria', q: 'tela=resultado&regras=competitivo&variante=bateria', wait: 950 },
+  // números no limite: melhor combo "99.999 ×9,9", cinco dígitos em tudo, a frase de fim mais comprida
+  { id: 'resultado-extremo', q: 'tela=resultado&variante=extremo', wait: 950 },
+  { id: 'resultado-extremo-competitivo', q: 'tela=resultado&regras=competitivo&variante=extremo', wait: 950 },
   // o resultado como chega no jogo (sozinho, por cima da onda): 300 ms depois, ainda desarmado
   { id: 'resultado-chegando', q: 'tela=hud&momento=manobra', prep: () => { const ui = window.__ui; ui.hud.hide(); ui.show('resultado', window.__bancada.data('resultado')); }, wait: 200, armando: true },
   { id: 'bateria', q: 'tela=bateria' },
@@ -94,6 +105,15 @@ const SHOTS = [
   { id: 'hud-queda', q: 'tela=hud&momento=queda', hud: 'queda' },
   { id: 'hud-bateria', q: 'tela=hud&momento=bateria&hora=manha', hud: 'bateria' },
   { id: 'hud-canhoto', q: 'tela=hud&momento=canhoto', hud: 'canhoto' },
+  // tudo ao mesmo tempo, com os textos mais longos que o jogo manda: nada pode ficar por cima de nada
+  { id: 'hud-tudo', q: 'tela=hud&momento=tudo', hud: 'tudo', notch: true },
+  { id: 'hud-tudo-dica', q: 'tela=hud&momento=tudo&dica=1', hud: 'tudo', notch: true },
+  // (sem dica: o treinador só existe no treino, que é sempre arcade; ver src/app/game.js)
+  { id: 'hud-tudo-competitivo', q: 'tela=hud&momento=tudo&regras=competitivo', hud: 'tudo' },
+  { id: 'hud-tudo-bateria', q: 'tela=hud&momento=tudo-bateria', hud: 'tudo-bateria' },
+  { id: 'hud-tudo-canhoto', q: 'tela=hud&momento=tudo-canhoto&dica=1', hud: 'tudo-canhoto' },
+  { id: 'hud-tudo-ar', q: 'tela=hud&momento=tudo-ar&dica=1', hud: 'tudo-ar' },
+  { id: 'hud-queda-longa', q: 'tela=hud&momento=queda-longa&dica=1', hud: 'queda-longa' },
   { id: 'dica', q: 'tela=dica', hud: 'dica' },
   { id: 'pausa', q: 'tela=pausa', notch: true },
   { id: 'contagem', q: 'tela=contagem', prep: () => { window.__ui.overlay('contagem', { n: 3 }); }, wait: 300 },
@@ -206,12 +226,18 @@ function audit(opt) {
   if (window.scrollX !== 0 || window.scrollY !== 0) out.push('a página rolou');
 
   const all = [ui, ...ui.querySelectorAll('*')].filter((el) => !(el instanceof SVGElement) && vis(el));
+  // texto só para leitor de tela: a classe .sr, ou a mesma técnica aplicada por media query (1 px recortado)
+  const forReaders = (el) => {
+    if (el.closest('.sr')) return true;
+    for (let n = el; n && n !== ui; n = n.parentElement) { const c = getComputedStyle(n); if (c.position === 'absolute' && c.clipPath === 'inset(50%)' && n.offsetWidth <= 1) return true; }
+    return false;
+  };
 
   // 1a. scrollWidth/clientWidth e scrollHeight/clientHeight
   for (const el of all) {
     const cs = getComputedStyle(el);
     if (cs.display === 'inline' || el.clientWidth === 0) continue;
-    if (el.closest('.sr')) continue;
+    if (forReaders(el)) continue;
     const intended = el.hasAttribute('data-rolagem');
     if (el.scrollWidth > el.clientWidth + 1 && !(intended && scrolls(cs, 'x'))) add('conteúdo mais largo que a caixa', el, `${el.scrollWidth} > ${el.clientWidth}`);
     if (cs.overflowY !== 'visible' && !scrolls(cs, 'y') && el.scrollHeight > el.clientHeight + 1 && el.clientHeight > 0) add('conteúdo cortado na altura', el, `${el.scrollHeight} > ${el.clientHeight}`);
@@ -224,7 +250,7 @@ function audit(opt) {
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.data.trim()) continue;
     const p = n.parentElement;
-    if (!p || p.closest('.sr') || !vis(p)) continue;
+    if (!p || forReaders(p) || !vis(p)) continue;
     range.selectNodeContents(n);
     for (const r of range.getClientRects()) {
       if (r.width < 0.5 || r.height < 0.5) continue;
@@ -319,6 +345,69 @@ function audit(opt) {
   return out;
 }
 
+// Peças que não podem ficar uma por cima da outra. Compara a caixa de cada peça e também a tinta do texto dela
+// (o texto pode vazar da caixa sem ninguém recortar, que foi como "11.575 ×2,5" invadiu a célula vizinha).
+function overlapAudit(opt) {
+  const ui = document.getElementById('ui');
+  const vis = (el) => el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true, opacityProperty: true, checkOpacity: true });
+  const px = (n) => Math.round(n * 10) / 10;
+  const ink = (el) => {
+    const b = el.getBoundingClientRect();
+    const r = document.createRange(); r.selectNodeContents(el);
+    let x0 = b.left, y0 = b.top, x1 = b.right, y1 = b.bottom;
+    // a tinta só alarga na horizontal: na vertical vale a caixa (a altura de linha), porque o retângulo do texto
+    // mede a fonte inteira, com ascendente e descendente, e não o desenho dos algarismos
+    for (const c of r.getClientRects()) { if (c.width < 0.5 || c.height < 0.5) continue; x0 = Math.min(x0, c.left); x1 = Math.max(x1, c.right); if (!opt.inkX) { y0 = Math.min(y0, c.top); y1 = Math.max(y1, c.bottom); } }
+    return { left: x0, top: y0, right: x1, bottom: y1 };
+  };
+  const name = (el) => `${el.className.toString().split(' ')[0]} "${(el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 22)}"`;
+  const items = [];
+  for (const sel of opt.pieces) for (const el of ui.querySelectorAll(sel)) {
+    if (!vis(el) || el.closest('[hidden]')) continue;
+    if (opt.needsText && el.matches(opt.needsText) && !(el.textContent || '').trim()) continue;
+    const r = ink(el);
+    if (r.right - r.left < 1 || r.bottom - r.top < 1) continue;
+    items.push({ el, r });
+  }
+  const out = [];
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i], b = items[j];
+    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (w > 0.75 && h > 0.75) out.push(`${name(a.el)} por cima de ${name(b.el)} (${px(w)}×${px(h)} px)`);
+  }
+  // cada peça inteira dentro da tela (HUD; nas telas que rolam, o que está abaixo da dobra não conta)
+  if (opt.onScreen) for (const { el, r } of items) if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`${name(el)} sai da tela (${px(r.left)},${px(r.top)} a ${px(r.right)},${px(r.bottom)})`);
+  return { n: items.length, out };
+}
+// HUD: placar (linha a linha), combo, pausa, aviso, manobra, medidores e a dica do treinador.
+const HUD_PIECES = { pieces: ['.hud__pontos > .hud__num', '.hud__pontos > .hud__rot', '.hud__ganho', '.hud__nota', '.hud__onda', '.hud__vel', '.hud__bateria.is-on', '.hud__pausa', '.hud__combo.is-on, .hud__combo.is-perdido', '.hud__aviso.is-on', '.hud__manobra-nome', '.hud__manobra-sub', '.hud__tubo.is-on', '.hud__ar.is-on', '.hud__equi.is-on', '.sobre .dica'], needsText: '.hud__manobra-nome, .hud__manobra-sub, .hud__ganho', inkX: true, onScreen: true };
+// resultado: cada número e cada rótulo da faixa de estatísticas, o placar e as linhas de manobra
+const RES_PIECES = { pieces: ['.res__stats .stat__val', '.res__stats .stat__rot', '.res__num', '.res__selo', '.res__recorde', '.juiz', '.manobra__nome', '.manobra__qual', '.manobra__pts', '.res__fim', '.res__pico', '.xp__ganho', '.xp__nivel'], inkX: true };
+
+// Recorte das fotos. As fotos do jogo são capturas 16:9 do line-up: céu em cima, o marco da praia acima do
+// horizonte, mar embaixo. Em qualquer quadro (cartão em pé, tira, faixa da ficha, atalho) a janela à vista tem de
+// começar no topo da foto e descer pelo menos até 62% da altura: o terço de cima fica inteiro e, nas capturas
+// docs/capturas/cenario-<id>-lineup.png, o marco também (ele fica entre 28% e 62% da altura).
+function cropAudit() {
+  const out = []; let n = 0; let min = 1;
+  for (const img of document.querySelectorAll('#ui .tela:not([hidden]) img.postal__foto')) {
+    if (!img.checkVisibility()) continue;
+    const cs = getComputedStyle(img); const b = img.getBoundingClientRect(); const box = img.parentElement.getBoundingClientRect();
+    if (b.width < 2 || b.height < 2) continue;
+    n += 1;
+    const pos = cs.objectPosition.split(' '); const py = parseFloat(pos[1] || '50') / 100;
+    const frac = Math.min(1, (16 / 9) / (b.width / b.height));            // parte da altura da foto que cabe na janela
+    const top = py * (1 - frac), bottom = top + frac;
+    min = Math.min(min, bottom);
+    const tag = `${img.closest('.cartao, .capa, .atalho, .proxima, .desafio__pico, .pico')?.className.toString().split(' ')[0] || 'foto'} ${Math.round(b.width)}×${Math.round(b.height)} em ${Math.round(box.width)}×${Math.round(box.height)}`;
+    if (cs.objectFit !== 'cover') out.push(`${tag}: object-fit ${cs.objectFit}`);
+    if (top > 0.005 || bottom < 0.62) out.push(`${tag}: mostra de ${Math.round(top * 100)}% a ${Math.round(bottom * 100)}% da altura da foto (tem de ir do topo até pelo menos 62%)`);
+    if (b.right > box.right + 0.5 || b.left < box.left - 0.5 || Math.abs(b.height - box.height) > 1) out.push(`${tag}: a foto sai do quadro`);
+  }
+  return { n, min, out };
+}
+
 // ───────────────────────────── capturas ─────────────────────────────
 
 // Fotos das praias: as definitivas chegam em public/assets/praias/<id>.jpg (e <id>@2x.jpg). Enquanto um arquivo
@@ -326,12 +415,35 @@ function audit(opt) {
 // contraste e a troca postal → foto. Endereços "nao-existe-*" respondem 404 de propósito.
 const STAND_INS = ['render-menu-paisagem.png', 'render2-praia.png', 'render-ombro-paisagem.png', 'render-parede-paisagem.png', 'render-por-do-sol-paisagem.png', 'render-amanhecer-paisagem.png', 'render-lateral-nublado-paisagem.png', 'render-espuma-paisagem.png']
   .map((f) => path.join(OUT, f)).filter((f) => fs.existsSync(f));
-const photos = { reais: 0, substitutas: 0, ausentes: 0 };
+const hudWorst = [];
+let cropMin = 1;
+// As capturas do line-up têm 844×390; as fotos do jogo são 16:9. O recorte pelo meio da largura mantém o
+// enquadramento vertical (céu, marco, mar), que é o que o recorte dos cartões precisa preservar.
+const LINEUPS = new Map();
+async function prepareLineups(browser) {
+  const files = fs.readdirSync(OUT).filter((f) => /^cenario-[a-z-]+-lineup\.png$/.test(f));
+  if (!files.length) return;
+  const context = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  for (const f of files) {
+    const data = fs.readFileSync(path.join(OUT, f)).toString('base64');
+    await page.setContent(`<body style="margin:0;background:#000"><img src="data:image/png;base64,${data}" style="display:block;width:100vw;height:100vh;object-fit:cover">`);
+    await page.waitForFunction(() => document.images[0].complete && document.images[0].naturalWidth > 0);
+    LINEUPS.set(f.replace(/^cenario-/, '').replace(/-lineup\.png$/, ''), await page.screenshot({ type: 'png' }));
+  }
+  await context.close();
+}
+const photos = { reais: 0, lineup: 0, substitutas: 0, ausentes: 0, pedidos: [] };
 function photoRoute(route) {
   const name = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+  if (!name.startsWith('__fundo')) photos.pedidos.push(name);
   if (name.startsWith('__fundo')) { const f = path.join(OUT, name.includes('retrato') ? 'render-menu-retrato.png' : 'render-menu-paisagem.png'); return fs.existsSync(f) ? route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(f) }) : route.fulfill({ status: 404, body: '' }); }
   if (fs.existsSync(path.join(ROOT, 'public/assets/praias', name))) { photos.reais += 1; return route.continue(); }
-  if (name.startsWith('nao-existe') || (name.startsWith('so1x-') && name.includes('@2x')) || !STAND_INS.length) { photos.ausentes += 1; return route.fulfill({ status: 404, contentType: 'text/plain', body: '' }); }
+  if (name.startsWith('nao-existe') || (name.startsWith('so1x-') && name.includes('@2x'))) { photos.ausentes += 1; photos.pedidos.push('404'); return route.fulfill({ status: 404, contentType: 'text/plain', body: '' }); }
+  // a vista do line-up da própria praia (docs/capturas/cenario-<id>-lineup.png), recortada para 16:9 como as fotos do jogo
+  const lineup = LINEUPS.get(name.replace(/^so1x-/, '').replace(/(@2x)?\.jpg$/, ''));
+  if (lineup) { photos.lineup += 1; return route.fulfill({ status: 200, contentType: 'image/png', body: lineup }); }
+  if (!STAND_INS.length) { photos.ausentes += 1; photos.pedidos.push('404'); return route.fulfill({ status: 404, contentType: 'text/plain', body: '' }); }
   let hash = 0; for (const ch of name.replace('@2x', '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   photos.substitutas += 1;
   return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(STAND_INS[hash % STAND_INS.length]) });
@@ -451,6 +563,7 @@ async function runShots(browser) {
       if (shot.notch && vp.notch) variants.push({ suffix: '-entalhe', notch: vp.notch });
       for (const v of variants) {
         const where = `${shot.id}${v.suffix} @ ${vp.id}`;
+        photos.pedidos.length = 0;
         await open(page, `${shot.q}&parado=1`);
         if (v.notch) {
           await page.addStyleTag({ content: `:root{--st:${v.notch.st}px;--sr:${v.notch.sr}px;--sb:${v.notch.sb}px;--sl:${v.notch.sl}px}` });
@@ -467,10 +580,37 @@ async function runShots(browser) {
         if (shot.prep) await page.evaluate(shot.prep);
         if (shot.fotos) await page.waitForFunction(() => [...document.querySelectorAll('#ui .tela:not([hidden]) img.postal__foto')].every((i) => i.complete), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(shot.wait || (shot.id.endsWith('fundo-condicoes') ? 900 : shot.hud || shot.prep || shot.fotos ? 450 : 250));
-        if (shot.armando) ok(await page.evaluate(() => document.getElementById('ui').dataset.armando === '1'), where, 'a tela devia estar desarmada na hora da captura');
-        if (!NO_SHOTS) { await page.screenshot({ path: path.join(OUT, `ui-${shot.id}${v.suffix}-${vp.id}.png`) }); shots += 1; }
+        const png = path.join(OUT, `ui-${shot.id}${v.suffix}-${vp.id}.png`);
+        if (shot.armando) {
+          // a captura só vale se a tela ainda estiver desarmada DEPOIS de tirada; em máquina carregada, repete
+          let held = false;
+          for (let i = 0; i < 4 && !held; i++) {
+            if (i > 0) { await page.evaluate(() => window.__ui.hide()); await page.evaluate(shot.prep); await page.waitForTimeout(shot.wait || 200); }
+            if (!NO_SHOTS) await page.screenshot({ path: png });
+            held = await page.evaluate(() => document.getElementById('ui').dataset.armando === '1');
+          }
+          ok(held, where, 'a tela devia estar desarmada na hora da captura (em 4 tentativas a captura passou dos 650 ms de armar)');
+          if (!NO_SHOTS) shots += 1;
+        } else if (!NO_SHOTS) { await page.screenshot({ path: png }); shots += 1; }
         const found = await page.evaluate(audit, { zone: !!shot.hud });
         ok(found.length === 0, where, found.join(' | '));
+        if (shot.hud) {
+          const ov = await page.evaluate(overlapAudit, HUD_PIECES);
+          ok(ov.n >= 4 && ov.out.length === 0, `${where} (sobreposição)`, ov.out.join(' | ') || `só ${ov.n} peças do HUD à vista`);
+          if (shot.id.startsWith('hud-tudo') || shot.id.startsWith('hud-queda-longa')) hudWorst.push(`${shot.id}${v.suffix} @ ${vp.id}: ${ov.n} peças`);
+        }
+        if (shot.id.startsWith('resultado')) {
+          const ov = await page.evaluate(overlapAudit, RES_PIECES);
+          ok(ov.out.length === 0, `${where} (sobreposição)`, ov.out.join(' | '));
+        }
+        // sem `thumb`, nenhuma foto é pedida; com `thumb`, nenhum pedido pode dar 404 (só os dois casos que o provocam)
+        if (!shot.fotos && !shot.fundo) ok(photos.pedidos.length === 0, `${where} (fotos)`, `pediu foto sem a praia ter thumb: ${photos.pedidos.join(', ')}`);
+        if (shot.fotos === 'todas' || shot.fotos === 'parte') ok(!photos.pedidos.includes('404'), `${where} (fotos)`, `pedido de foto com 404: ${photos.pedidos.join(', ')}`);
+        if (shot.fotos === 'todas' || shot.fotos === 'parte') {
+          const crop = await page.evaluate(cropAudit);
+          ok(crop.n > 0 && crop.out.length === 0, `${where} (recorte)`, crop.out.join(' | ') || 'nenhuma foto à vista');
+          if (crop.n) cropMin = Math.min(cropMin, crop.min);
+        }
         if (shot.id.startsWith('praias')) {
           const pf = await page.evaluate(praiasAudit, { scrolled: shot.id.endsWith('condicoes') });
           ok(pf.length === 0, `${where} (praias)`, pf.join(' | '));
@@ -568,6 +708,8 @@ async function tap(page, k) {
 }
 const actions = (page) => page.evaluate(() => window.__acoes.map((a) => a.type + (a.payload && (a.payload.to || a.payload.id || a.payload.key) ? `:${a.payload.to || a.payload.id || a.payload.key}` : '')));
 const ARM = 380;   // maior que o tempo de armar de menu (160 ms) e de pausa (320 ms); tela vinda do jogo: 650 ms
+const ARM_GAME = 760;   // maior que os 650 ms da tela que chega sozinha por cima do jogo
+const EARLY_MS = 600;   // toque entregue até aqui caiu, com folga, antes de a tela armar
 
 async function hideTest(browser, vp) {
   const where = `ui.hide() @ ${vp.id}`;
@@ -725,41 +867,100 @@ async function flowTest(browser, vp) {
   await page.waitForTimeout(300);
   ok((await cur()) === null, where, 'SURFAR devia esconder as telas');
   ok(await page.evaluate(() => document.querySelector('#ui .hud').checkVisibility()), where, 'o HUD devia aparecer');
-  await page.evaluate(() => { window.__bancada.sim.t = 13.6; });
-  await page.waitForFunction(() => window.__ui.current === 'resultado', null, { timeout: 5000 });
-  // sem animação obrigatória: os botões já estão lá no primeiro quadro
-  const first = await page.evaluate(() => { const b = document.querySelector('#ui [data-k="outra-onda"]'); const r = b.getBoundingClientRect(); return { vis: b.checkVisibility(), h: r.height, bottom: r.bottom, y: r.top + r.height / 2 }; });
-  ok(first.vis && first.h >= 64, where, 'MAIS UMA ONDA devia estar pronto no primeiro quadro');
-  ok(first.y > vp.height * 0.5, where, `MAIS UMA ONDA devia ficar na metade de baixo (está em ${Math.round(first.y)} de ${vp.height})`);
-  ok(await page.evaluate(() => !!document.querySelector('#ui .xp__barra')), where, 'a barra de XP devia aparecer (perfil visto no início)');
-  const biggest = await page.evaluate(() => { const bs = [...document.querySelectorAll('#ui .tela:not([hidden]) button')].map((b) => { const r = b.getBoundingClientRect(); return { k: b.dataset.k, a: r.width * r.height }; }).sort((x, y) => y.a - x.a); return bs[0].k; });
-  ok(biggest === 'outra-onda', where, `o maior botão do resultado devia ser MAIS UMA ONDA (é ${biggest})`);
-  // o resultado chegou sozinho, com as mãos ainda jogando: nasce desarmado
-  ok(await page.evaluate(() => document.getElementById('ui').dataset.armando === '1'), where, 'o resultado devia nascer desarmado (data-armando)');
-  const again = await tapKey(page, 'outra-onda');
-  const rep = await tapKey(page, 'replay');
-  await page.waitForTimeout(200);
-  await page.touchscreen.tap(again.x, again.y);                                   // toque perdido ~300 ms depois do fim da onda
-  if (rep) await page.touchscreen.tap(rep.x, rep.y);
-  await page.waitForTimeout(50);
-  ok(await page.evaluate(() => window.__ui.current === 'resultado' && document.getElementById('ui').dataset.sobre !== 'replay'), where, 'toque perdido logo depois do fim da onda acionou um botão do resultado');
-  // dedo de verdade (toque do navegador) que desce antes de a tela armar e sobe depois
-  await page.evaluate(() => { window.__cliques = 0; document.querySelector('#ui [data-k="outra-onda"]').addEventListener('click', () => { window.__cliques += 1; }); });
+  // Fim da onda. Um toque "cedo demais" só prova alguma coisa se chegar mesmo antes de a tela armar (650 ms).
+  // Em máquina carregada o navegador pode levar mais que isso para entregar o toque: aí ele vale, como tem de valer,
+  // e o cenário se repete numa onda nova em vez de acusar a interface (ou de quebrar procurando um botão que já
+  // saiu). A hora de cada toque é lida dentro da página, pelo relógio dela, junto com o estado.
+  const uiState = () => page.evaluate(() => { const ui = document.getElementById('ui'); return { cur: window.__ui.current, sobre: ui.dataset.sobre, ms: Math.round(performance.now() - (window.__bancada.resultAt || 0)) }; });
+  const endWave = async () => {
+    await page.evaluate(() => { window.__bancada.sim.t = 13.6; });
+    await page.waitForFunction(() => window.__ui.current === 'resultado', null, { timeout: 5000 });
+  };
+  const backToWave = async () => {                  // volta para uma onda em curso, saia de onde tiver parado
+    await page.waitForTimeout(ARM_GAME);
+    if ((await uiState()).sobre === 'replay') { await tap(page, 'replay-sair'); await page.waitForTimeout(ARM); }
+    if ((await cur()) === 'resultado') await tap(page, 'outra-onda');
+    await page.waitForFunction(() => window.__ui.current === null && window.__bancada.sim.active, null, { timeout: 5000 });
+    await page.waitForTimeout(300);
+  };
   const cdp = await context.newCDPSession(page);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: Math.round(again.x), y: Math.round(again.y) }] });
+  if (FREIO > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: FREIO });
+  let late = 0;
+  // 1) toques perdidos logo depois do fim da onda, em MAIS UMA ONDA e em Replay
+  let stray = null;
+  for (let attempt = 1; attempt <= 4 && !stray; attempt++) {
+    if (attempt > 1) await backToWave();
+    await endWave();
+    // sem animação obrigatória: os botões já estão lá no primeiro quadro (uma leitura só, para não gastar a janela)
+    const first = await page.evaluate(() => {
+      const at = (k) => {
+        const el = document.querySelector(`#ui .tela:not([hidden]) [data-k="${k}"]`);
+        if (!el) return null;
+        const r0 = el.getBoundingClientRect();
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
+        return { vis: el.checkVisibility(), h: r0.height, y0: r0.top + r0.height / 2, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      };
+      const bs = [...document.querySelectorAll('#ui .tela:not([hidden]) button')].map((b) => { const r = b.getBoundingClientRect(); return { k: b.dataset.k, a: r.width * r.height }; }).sort((x, y) => y.a - x.a);
+      return { again: at('outra-onda'), rep: at('replay'), xp: !!document.querySelector('#ui .xp__barra'), biggest: bs[0] && bs[0].k, disarmed: window.__bancada.resultDisarmed === true };
+    });
+    if (attempt === 1) {
+      ok(!!first.again && first.again.vis && first.again.h >= 64, where, 'MAIS UMA ONDA devia estar pronto no primeiro quadro');
+      ok(!!first.again && first.again.y0 > vp.height * 0.5, where, `MAIS UMA ONDA devia ficar na metade de baixo (está em ${first.again ? Math.round(first.again.y0) : '?'} de ${vp.height})`);
+      ok(first.xp, where, 'a barra de XP devia aparecer (perfil visto no início)');
+      ok(first.biggest === 'outra-onda', where, `o maior botão do resultado devia ser MAIS UMA ONDA (é ${first.biggest})`);
+      // o resultado chegou sozinho, com as mãos ainda jogando: nasce desarmado (anotado pela bancada no instante em que mostra a tela)
+      ok(first.disarmed, where, 'o resultado devia nascer desarmado (data-armando)');
+    }
+    if (!first.again) break;
+    await page.touchscreen.tap(first.again.x, first.again.y);
+    if (first.rep) await page.touchscreen.tap(first.rep.x, first.rep.y);
+    const st = await uiState();
+    if (st.ms >= EARLY_MS) { late += 1; continue; }                               // chegou tarde: não prova nada, repete
+    ok(st.cur === 'resultado' && st.sobre !== 'replay', where, `toque perdido até ${st.ms} ms depois do fim da onda acionou um botão do resultado`);
+    stray = st;
+  }
+  // 2) numa onda nova: dedo de verdade (toque do navegador) que desce antes de a tela armar e sobe depois
+  let finger = null;
+  for (let attempt = 1; attempt <= 4 && !finger; attempt++) {
+    await backToWave();
+    await endWave();
+    const at = await page.evaluate(() => {
+      window.__cliques = 0;
+      const b = document.querySelector('#ui .tela:not([hidden]) [data-k="outra-onda"]');
+      if (!b) return null;
+      if (!b.__conta) { b.__conta = true; b.addEventListener('click', () => { window.__cliques += 1; }); }
+      b.scrollIntoView({ block: 'center' });
+      const r = b.getBoundingClientRect();
+      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+    });
+    if (!at) break;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    const down = await uiState();
+    if (down.ms >= EARLY_MS) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); late += 1; continue; }
+    await page.waitForFunction(() => !document.getElementById('ui').dataset.armando, null, { timeout: 3000 });
+    const armed = (await uiState()).ms;
+    await page.waitForTimeout(30);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(80);
+    const reached = await page.evaluate(() => window.__cliques);
+    ok((await cur()) === 'resultado', where, `dedo que desceu ${down.ms} ms depois do fim da onda, antes de a tela armar, acionou MAIS UMA ONDA (cliques que chegaram ao botão: ${reached})`);
+    finger = { armed, reached, downMs: down.ms };
+  }
+  const early = stray && finger ? { armed: finger.armed, reached: finger.reached, strayMs: stray.ms, downMs: finger.downMs } : null;
+  ok(!!stray, where, `não deu para testar o toque perdido: em 4 tentativas o navegador levou ${EARLY_MS} ms ou mais para entregar o toque (máquina carregada); a trava com eventos fabricados é conferida à parte`);
+  ok(!!finger, where, `não deu para testar o dedo que desce cedo: em 4 tentativas o navegador levou ${EARLY_MS} ms ou mais para entregar o toque (máquina carregada); a trava com eventos fabricados é conferida à parte`);
+  if (finger) ok(finger.armed > 0 && finger.armed < 2000, where, `o resultado levou ${finger.armed} ms para aceitar toque`);
+  // daqui em diante o resultado tem de estar na frente e armado
+  const end = await uiState();
+  if (end.cur !== 'resultado' || end.sobre === 'replay') { await backToWave(); await endWave(); }
   await page.waitForFunction(() => !document.getElementById('ui').dataset.armando, null, { timeout: 3000 });
-  const armed = await page.evaluate(() => Math.round(performance.now() - window.__bancada.resultAt || 0));
-  await page.waitForTimeout(30);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForTimeout(80);
-  const reached = await page.evaluate(() => window.__cliques);
-  ok((await cur()) === 'resultado', where, `dedo que desceu antes de a tela armar acionou MAIS UMA ONDA (cliques que chegaram ao botão: ${reached})`);
   const t0 = Date.now();
   await tap(page, 'outra-onda');
   await page.waitForFunction(() => window.__ui.current === null && document.querySelector('#ui .hud').checkVisibility() && window.__bancada.sim.active);
   const restart = Date.now() - t0;
-  ok(restart < 2000, where, `recomeçar levou ${restart} ms`);
-  ok(armed > 0 && armed < 2000, where, `o resultado levou ${armed} ms para aceitar toque`);
+  if (FREIO > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  ok(restart < 2000 * Math.max(1, FREIO), where, `recomeçar levou ${restart} ms`);
 
   // pausa → ajustes → volta para a pausa
   await page.waitForTimeout(200);
@@ -792,7 +993,7 @@ async function flowTest(browser, vp) {
   ok(log.errors.length === 0, where, log.errors.join(' | '));
   ok(log.external.length === 0, where, `requisição para fora: ${log.external.join(', ')}`);
   await context.close();
-  return { restart, armed, reached, acts: acts.length };
+  return { restart, armed: early ? early.armed : null, reached: early ? early.reached : null, strayMs: early ? early.strayMs : null, downMs: early ? early.downMs : null, late, acts: acts.length };
 }
 
 async function motionTest(browser, vp) {
@@ -862,17 +1063,27 @@ async function indexTest(browser) {
   const started = Date.now();
   await ensureBench();
   const browser = await chromium.launch();
+  await prepareLineups(browser);
   const extra = {};
+  // Um passo que quebra no meio vira falha com o nome do passo, e o resumo sai do mesmo jeito:
+  // sem isso a exceção escondia as falhas já anotadas (e todo o resultado das capturas).
+  const step = async (name, fn) => {
+    try { return await fn(); } catch (e) {
+      checks += 1;
+      failures.push(`${name}: interrompido por erro: ${String((e && e.stack) || e).split('\n').slice(0, 3).map((l) => l.trim()).join(' | ')}`);
+      return undefined;
+    }
+  };
   try {
-    if (!ONLY || ONLY === 'telas') await runShots(browser);
+    if (!ONLY || ONLY === 'telas') await step('capturas', () => runShots(browser));
     if (!ONLY || ONLY === 'fluxo') {
-      await indexTest(browser);
-      for (const vp of VIEWPORTS) await hideTest(browser, vp);
-      extra.hud = await hudCostTest(browser, VIEWPORTS[0]);
+      await step('página do jogo', () => indexTest(browser));
+      for (const vp of VIEWPORTS) await step(`ui.hide @ ${vp.id}`, () => hideTest(browser, vp));
+      extra.hud = await step('custo do HUD', () => hudCostTest(browser, VIEWPORTS[0]));
       extra.flow = [];
-      for (const vp of VIEWPORTS) extra.flow.push({ vp: vp.id, ...(await flowTest(browser, vp)) });
-      extra.arm = await armTest(browser, VIEWPORTS[0]);
-      await motionTest(browser, VIEWPORTS[0]);
+      for (const vp of VIEWPORTS) { const f = await step(`fluxo @ ${vp.id}`, () => flowTest(browser, vp)); if (f) extra.flow.push({ vp: vp.id, ...f }); }
+      extra.arm = await step('armar', () => armTest(browser, VIEWPORTS[0]));
+      await step('movimento reduzido', () => motionTest(browser, VIEWPORTS[0]));
     }
   } finally {
     await browser.close();
@@ -882,9 +1093,16 @@ async function indexTest(browser) {
   if (buildNote) console.log(`\n${buildNote}`);
   console.log(`\nInterface: ${shots} captura(s), ${checks} verificação(ões), ${failures.length} falha(s), ${secs} s.`);
   if (extra.hud) console.log(`HUD: 600 quadros iguais → ${extra.hud.same} mutações; 600 com o mesmo texto → ${extra.hud.sameText}; custo médio ${extra.hud.ms.toFixed(4)} ms por update.`);
-  if (extra.flow) for (const f of extra.flow) console.log(`Fluxo ${f.vp}: ${f.acts} ações; resultado aceita toque ${f.armed} ms depois de aparecer; recomeço ${f.restart} ms depois do toque; dedo que desceu antes: ${f.reached} clique(s) do navegador chegaram ao botão, nenhum virou ação.`);
+  if (extra.flow) for (const f of extra.flow) {
+    const early = f.armed === null ? 'toque cedo demais NÃO testado (o navegador entregou os toques depois da janela)'
+      : `resultado aceita toque ${f.armed} ms depois de aparecer; toques perdidos entregues até ${f.strayMs} ms e dedo descendo aos ${f.downMs} ms: ${f.reached} clique(s) do navegador chegaram ao botão, nenhum virou ação`;
+    console.log(`Fluxo ${f.vp}: ${f.acts} ações; ${early}; recomeço ${f.restart} ms depois do toque${f.late ? `; ${f.late} tentativa(s) repetida(s) porque o toque chegou depois da janela` : ''}.`);
+  }
   if (extra.arm) console.log(`Armar (eventos fabricados): ${extra.arm.map((a) => `${a.tela} ${a.ms} ms`).join('; ')}.`);
-  if (photos.reais + photos.substitutas + photos.ausentes) console.log(`Fotos de praia pedidas: ${photos.reais} de arquivo real, ${photos.substitutas} substituídas por captura do motor, ${photos.ausentes} com 404.`);
+  if (hudWorst.length) console.log(`HUD com tudo ao mesmo tempo: ${hudWorst.length} capturas sem peça por cima de peça.`);
+  if (cropMin < 1) console.log(`Recorte das fotos: no quadro mais apertado aparecem os ${Math.round(cropMin * 100)}% de cima da foto (a partir do topo).`);
+  else if (photos.lineup) console.log('Recorte das fotos: todos os quadros mostram a altura inteira da foto.');
+  if (photos.reais + photos.lineup + photos.substitutas + photos.ausentes) console.log(`Fotos de praia pedidas: ${photos.reais} de arquivo real, ${photos.lineup} servidas com a captura do line-up da praia, ${photos.substitutas} com outra captura do motor, ${photos.ausentes} com 404 provocado de propósito (casos "falha" e "sem2x").`);
   if (failures.length) { console.log('\nFalhas:'); for (const f of failures) console.log(`  - ${f}`); }
   process.exit(failures.length ? 1 : 0);
 })().catch((e) => { stopBench(); console.error(e); process.exit(2); });

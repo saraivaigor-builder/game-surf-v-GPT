@@ -90,6 +90,9 @@ export function perfil(profile) {
 }
 
 /** Ilustração do pico: a captura 3D que o app mandou (thumb) ou o cartão-postal procedural. */
+// Só existe pedido de foto para praia que chega com `thumb`: sem ele, nenhum <img> é criado e nada vai à rede.
+// O app só manda `thumb` de praia que tem os dois arquivos (<id>.jpg e <id>@2x.jpg, lista em src/data/thumbs.js),
+// então nenhum dos dois endereços pedidos aqui dá 404; o tratamento de erro abaixo é só defesa.
 // Fotos de praia já carregadas ou que falharam, para não piscar nem pedir de novo a cada redesenho.
 const FOTO_OK = new Set();
 const FOTO_RUIM = new Set();
@@ -97,7 +100,7 @@ const FOTO_SEM_2X = new Set();
 const twoX = (url) => (/@2x\.\w+$/.test(url) ? url : url.replace(/\.(\w+)$/, '@2x.$1'));
 
 export function postal(beach, o = {}) {
-  const box = h(`div.postal__arte${o.cls ? '.' + o.cls : ''}`, { 'aria-hidden': 'true' });
+  const box = h(`div.postal__arte${o.format === 'faixa' ? '.postal__arte--faixa' : ''}${o.cls ? '.' + o.cls : ''}`, { 'aria-hidden': 'true' });
   if (!beach) return box;
   // O postal ilustrado é a reserva: aparece enquanto a foto carrega e fica se ela faltar.
   box.innerHTML = postcardSvg(beach, { hour: o.hour, format: o.format });
@@ -106,11 +109,12 @@ export function postal(beach, o = {}) {
   const img = h('img.postal__foto', { alt: '', decoding: 'async', draggable: 'false' });
   // Peças largas (faixas) pedem a versão @2x em tela de alta densidade; cartões pequenos ficam na de 640 px.
   const big = o.wide && !FOTO_SEM_2X.has(url) ? (beach.thumb2x || twoX(url)) : '';
-  if (FOTO_OK.has(url)) img.classList.add('is-pronta', 'is-ja');
-  img.addEventListener('load', () => { FOTO_OK.add(url); img.classList.add('is-pronta'); });
+  // `tem-foto` no quadro: o postal ilustrado sai de cena (em quadro largo a foto não cobre o quadro inteiro)
+  if (FOTO_OK.has(url)) { img.classList.add('is-pronta', 'is-ja'); box.classList.add('tem-foto', 'is-ja'); }
+  img.addEventListener('load', () => { FOTO_OK.add(url); img.classList.add('is-pronta'); box.classList.add('tem-foto'); });
   img.addEventListener('error', () => {
     if (img.hasAttribute('srcset')) { FOTO_SEM_2X.add(url); img.removeAttribute('srcset'); img.src = url; return; }   // sem @2x: tenta a normal
-    FOTO_RUIM.add(url); img.remove();
+    FOTO_RUIM.add(url); img.remove(); box.classList.remove('tem-foto', 'is-ja');
   });
   if (big && big !== url) img.srcset = `${url} 1x, ${big} 2x`;
   img.src = url;

@@ -75,6 +75,8 @@ export function createOverlays(ctx) {
   const el = h('div.sobre', null, pausa, contagem, dica, replay);
   const layers = { pausa, contagem, dica, replay };
   let kind = null;
+  let tipDirty = true;
+  let tipH = 0;
 
   function setKind(next) {
     if (next === kind) return;
@@ -105,15 +107,16 @@ export function createOverlays(ctx) {
     } else if (next === 'dica') {
       const ico = tipIcon(data.icon);
       if (ico !== lastTip.icon) { lastTip.icon = ico; tipIco.innerHTML = icon(ico, { size: 26 }); }
-      if (data.title !== lastTip.title) { lastTip.title = data.title; tTipTitle.data = data.title || ''; }
-      if (data.text !== lastTip.text) { lastTip.text = data.text; tTipText.data = data.text || ''; if (!changed) fadeIn(dica.children[1]); }
+      if (data.title !== lastTip.title) { lastTip.title = data.title; tTipTitle.data = data.title || ''; tipDirty = true; }
+      if (data.text !== lastTip.text) { lastTip.text = data.text; tTipText.data = data.text || ''; tipDirty = true; if (!changed) fadeIn(dica.children[1]); }
       const p = typeof data.progress === 'number' ? Math.max(0, Math.min(1, data.progress)) : -1;
       if (p !== lastTip.progress) {
         lastTip.progress = p;
+        if (tipBar.hidden !== p < 0) tipDirty = true;
         tipBar.hidden = p < 0;
         if (p >= 0) { tipFill.style.transform = `scaleX(${p.toFixed(3)})`; dica.classList.toggle('is-feita', p >= 1); }
       }
-      if (changed) fadeIn(dica);
+      if (changed) { tipDirty = true; fadeIn(dica); }
     } else if (next === 'replay') {
       tReplayTitle.data = data.title || '';
       if (changed) { R.t = -1; R.dur = -1; R.fill = -1; R.playing = null; R.speed = null; updateReplay({ t: 0, duration: 0, playing: true, speed: 1 }); }
@@ -151,5 +154,16 @@ export function createOverlays(ctx) {
     }
   }
 
-  return { el, show, updateReplay, get kind() { return kind; } };
+  // Altura da dica do treinador na tela. Só lê o layout quando o texto mudou (o app troca a dica poucas vezes
+  // por onda) ou quando a tela mudou de tamanho (`force`); fora disso devolve o valor guardado.
+  function tipHeight(force) {
+    if (kind !== 'dica') return 0;
+    if (force || tipDirty) {
+      tipH = dica.offsetHeight;
+      tipDirty = tipH <= 0;      // 0 = a camada ainda não tem leiaute: mede de novo na próxima vez
+    }
+    return tipH;
+  }
+
+  return { el, show, updateReplay, tipHeight, get kind() { return kind; } };
 }

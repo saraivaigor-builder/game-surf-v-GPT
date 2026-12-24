@@ -159,10 +159,22 @@
 
 .postal__arte { position: relative; display: block; overflow: hidden; background: #0c1d26; }
 .postal__arte svg { display: block; width: 100%; height: 100%; }
-/* Foto da praia (captura do jogo): cobre o postal ilustrado quando termina de carregar. Recorte pelo meio. */
-.postal__foto { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0; transition: opacity 0.25s linear; }
+/* Foto da praia: captura do jogo, 16:9, céu em cima, o marco da praia acima do horizonte, mar embaixo.
+   O recorte parte SEMPRE do topo da foto (--foto-y: 0%) e nunca mostra menos que os 68% de cima: em quadro em pé
+   ou quase quadrado a foto cobre o quadro e aparece na altura toda; em quadro mais largo que 2,6:1 (tiras da lista
+   com o celular deitado, faixa da ficha) ela ocupa só a ponta direita, na proporção 2,6:1, e se desfaz no fundo
+   escuro, onde fica o nome. Assim o terço de cima e o marco ficam inteiros em qualquer cartão.
+   Para mudar o enquadramento: --foto-y (0% = topo, 50% = meio) e --foto-prop (largura ÷ altura máxima da janela). */
+.postal__arte { --foto-y: 0%; --foto-prop: 2.6; }
+.postal__foto {
+  position: absolute; top: 0; right: 0; display: block; height: 100%; width: auto; max-width: 100%; aspect-ratio: var(--foto-prop) / 1;
+  object-fit: cover; object-position: 50% var(--foto-y); opacity: 0; transition: opacity 0.25s linear;
+}
 .postal__foto.is-pronta { opacity: 1; }
 .postal__foto.is-ja { transition: none; }
+.postal__arte.tem-foto svg { opacity: 0; transition: opacity 0.25s linear; }
+.postal__arte.tem-foto.is-ja svg { transition: none; }
+.postal__arte--faixa .postal__foto { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36%); mask-image: linear-gradient(90deg, transparent 0, #000 36%); }
 
 .estrelas { display: inline-flex; gap: 1px; color: rgba(244, 241, 234, 0.32); }
 .estrelas .on { color: var(--sol); }
@@ -378,13 +390,30 @@
 .juizes { display: flex; gap: 6px; margin-top: 10px; }
 .juiz { flex: 1 1 0; display: grid; place-items: center; max-width: 68px; height: 44px; border-radius: 10px; background: rgba(244, 241, 234, 0.12); font: 800 23px/1 var(--titulo); font-variant-numeric: tabular-nums; }
 .juiz--fora { background: rgba(244, 241, 234, 0.05); color: var(--espuma-2); text-decoration: line-through; font-weight: 600; }
-.res__stats { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); padding: 12px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
-.res__stats[data-n='1'] { --n: 1; } .res__stats[data-n='2'] { --n: 2; } .res__stats[data-n='3'] { --n: 3; } .res__stats[data-n='4'] { --n: 4; }
-.stat { display: grid; align-content: start; gap: 5px; min-width: 0; padding-left: 10px; box-shadow: inset 1px 0 0 var(--linha); }
-.stat:first-child { padding-left: 0; box-shadow: none; }
+/* Números da onda. Cada célula tem a largura do que mostra ("99.999 ×9,9" cabe sem invadir a vizinha) e a faixa
+   quebra de linha quando não cabem lado a lado: nunca um número por cima do outro. A faixa começa 11 px à esquerda
+   e é recortada ali, para o traço divisor do primeiro item de cada linha não aparecer. */
+.res__stats {
+  container-type: inline-size; display: flex; flex-wrap: wrap; gap: 12px 0; margin-left: -11px; padding: 12px 0; clip-path: inset(0 0 0 11px);
+  border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
+}
+.stat { flex: 1 0 auto; display: grid; align-content: start; gap: 5px; padding: 0 8px 0 10px; border-left: 1px solid var(--linha); }
 .stat__val { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
 .stat__val b { font: 800 28px/0.9 var(--titulo); font-variant-numeric: tabular-nums; }
 .stat__val span { font: 600 12.5px/1 var(--texto); color: var(--espuma-2); }
+/* coluna estreita (celular deitado, celular de 320 px): aperta o passo para os quatro caberem numa linha */
+@container (max-width: 340px) {
+  .stat { padding-right: 4px; }
+  .stat__val b { font-size: 26px; }
+}
+@container (max-width: 310px) {
+  .stat { padding-right: 2px; }
+  .stat__val b { font-size: 24px; }
+}
+/* mais estreita que isso (celular de 320 px deitado): dois por linha, em vez de três e um sozinho */
+@container (max-width: 280px) {
+  .stat { flex-basis: 34%; }
+}
 .stat__rot { font: 500 12.5px/1.2 var(--texto); color: var(--espuma-2); }
 .stat--sol .stat__val b { color: var(--sol); }
 .stat--agua .stat__val b { color: var(--agua); }
@@ -525,9 +554,21 @@
    Em pé: tudo no terço de cima (o surfista fica do meio para baixo).
    Deitado: uma faixa no alto e uma coluna estreita no centro (o surfista fica logo abaixo, fora do eixo). */
 
-.hud { position: absolute; inset: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(11, 20, 24, 0.75); --desce: 0px; }
-.hud--bateria { --desce: 62px; }
-.ui[data-sobre='dica'] .hud { --desce: 68px; }
+.hud { position: absolute; inset: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(11, 20, 24, 0.75); }
+/* A pilha do HUD em pé, de cima para baixo: faixa do alto (placar, combo, pausa) → aviso → dica do treinador →
+   nome da manobra → medidores. Cada andar tem lugar marcado, para nada ficar por cima de nada:
+   --aviso-top  onde o aviso começa (ao lado da linha da velocidade, abaixo da pausa); a altura de DUAS linhas
+                de aviso fica sempre reservada, então um aviso comprido não empurra nem cobre o que vem abaixo;
+   --pilha      onde começa o que vem depois do aviso (a dica, ou o nome da manobra quando não há dica);
+   --dica-h     altura da dica na tela, medida pela interface quando o texto dela muda (src/ui/index.js);
+   --placar-2   largura que as linhas de baixo do placar ocupam, e que o aviso não pode invadir;
+   --nome       tamanho da letra do nome da manobra; --nome-larg a largura que ele tem para caber numa linha.
+   A dica mora em .sobre (irmã de .hud), por isso as variáveis valem para os dois. */
+.hud, .sobre { --aviso-top: 66px; --pilha: 115px; --placar-2: 92px; --nome: clamp(36px, 11.5vw, 56px); --nome-larg: calc(100vw - var(--sl) - var(--sr) - 24px); }
+.hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 78px; --pilha: 127px; --placar-2: 116px; }
+.hud--bateria, .hud--bateria ~ .sobre { --pilha: 175px; --placar-2: 150px; }
+.ui[data-dica] { --dica-h: 88px; }          /* até a interface medir a dica (ela grava a altura real no próprio #ui) */
+.ui[data-dica] .hud { --dica-vao: 5px; }
 .ui[data-sobre='pausa'] .hud__pausa, .ui[data-sobre='pausa'] .hud__centro, .ui[data-sobre='pausa'] .hud__aviso { visibility: hidden; }
 .hud__veu { position: absolute; inset: 0 0 auto 0; height: calc(var(--st) + 240px); background: linear-gradient(180deg, rgba(11, 20, 24, 0.66), rgba(11, 20, 24, 0.3) 46%, rgba(11, 20, 24, 0)); }
 
@@ -574,13 +615,15 @@
 .hud__combo.is-perdido .hud__combo-barra { visibility: hidden; }
 
 .hud__aviso {
-  position: absolute; top: calc(var(--st) + 70px); right: calc(var(--sr) + 10px); max-width: 62vw; display: flex; align-items: center; gap: 6px;
+  position: absolute; top: calc(var(--st) + var(--aviso-top)); right: calc(var(--sr) + 10px); max-width: calc(100vw - var(--sl) - var(--sr) - 20px - var(--placar-2));
+  display: flex; align-items: center; gap: 6px;
   padding: 8px 12px 8px 9px; border-radius: 10px; background: rgba(11, 20, 24, 0.88); box-shadow: inset 0 0 0 1.5px var(--sol); color: var(--sol);
   font: 700 13.5px/1.15 var(--texto); text-shadow: none; text-wrap: balance; opacity: 0; visibility: hidden; transform: translateX(8px);
   transition: opacity 0.16s var(--solto), transform 0.16s var(--solto), visibility 0s 0.16s;
 }
 .hud__aviso.is-on { opacity: 1; visibility: visible; transform: translateX(0); transition-delay: 0s; }
 .hud__aviso[data-tom='sol'] { background: var(--sol); color: var(--tinta); box-shadow: none; }
+.hud__aviso .svg { flex: none; }
 
 /* canhoto: a pausa troca de canto e o placar vai para o outro lado */
 .hud--canhoto .hud__pausa { right: auto; left: calc(var(--sl) + 10px); }
@@ -591,24 +634,30 @@
 .hud--canhoto .hud__combo-barra i { transform-origin: 0 50%; }
 .hud--canhoto .hud__aviso { right: auto; left: calc(var(--sl) + 10px); }
 
-.hud__centro { position: absolute; top: calc(var(--st) + 118px + var(--desce)); left: 50%; width: min(94vw, 560px); height: 0; margin-left: calc(min(94vw, 560px) / -2); }
+.hud__centro { position: absolute; top: calc(var(--st) + var(--pilha) + var(--dica-h, 0px) + var(--dica-vao, 0px)); left: 50%; width: min(94vw, 560px); height: 0; margin-left: calc(min(94vw, 560px) / -2); }
 .hud__manobra { position: absolute; top: 0; left: 0; right: 0; display: grid; justify-items: center; gap: 4px; opacity: 0; text-align: center; }
 .hud__manobra.is-pop { opacity: 1; }
-.hud__manobra-nome { font: italic 900 clamp(36px, 11.5vw, 56px)/0.9 var(--titulo); text-transform: uppercase; letter-spacing: 0.006em; text-shadow: 0 2px 0 rgba(11, 20, 24, 0.55), 0 0 18px rgba(11, 20, 24, 0.55); text-wrap: balance; }
-.hud__manobra-sub { display: flex; align-items: baseline; gap: 9px; padding: 4px 11px 5px; border-radius: 8px; background: rgba(11, 20, 24, 0.66); text-shadow: none; }
+/* O nome cabe sempre numa linha: a letra encolhe conforme o número de caracteres (--n, que o HUD informa ao
+   trocar o nome). 0,47 em por caractere cobre o mais largo dos nomes e frases do jogo nesta fonte (0,45). */
+.hud__manobra-nome {
+  font: italic 900 var(--nome)/0.9 var(--titulo); font-size: min(var(--nome), calc(var(--nome-larg) / (var(--n, 12) * 0.47)));
+  text-transform: uppercase; letter-spacing: 0.006em; white-space: nowrap; text-shadow: 0 2px 0 rgba(11, 20, 24, 0.55), 0 0 18px rgba(11, 20, 24, 0.55);
+}
+.hud__manobra-sub { display: flex; align-items: baseline; gap: 9px; padding: 3px 11px 4px; border-radius: 8px; background: rgba(11, 20, 24, 0.66); text-shadow: none; }
 .hud__manobra-sub:not(:has(b:not(:empty), i:not(:empty))) { display: none; }
 .hud__manobra-sub b { font: 800 27px/0.9 var(--titulo); color: var(--sol); font-variant-numeric: tabular-nums; }
 .hud__manobra-sub i { font: 700 15px/1 var(--texto); }
 .hud__manobra[data-tom='agua'] .hud__manobra-sub i { color: var(--agua); }
 .hud__manobra[data-tom='sol'] .hud__manobra-sub i { color: var(--sol); }
 .hud__manobra[data-tom='coral'] .hud__manobra-sub i, .hud__manobra[data-tom='coral'] .hud__manobra-nome { color: #ff9a82; }
-.hud__ctx { position: absolute; top: 90px; left: 0; right: 0; display: grid; justify-items: center; gap: 6px; }
+/* medidores lado a lado, logo abaixo do nome e dos pontos da manobra (linha do nome + 4 + faixa de pontos 31 + 5) */
+.hud__ctx { position: absolute; top: calc(var(--nome) * 0.9 + 40px); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .hud__tubo, .hud__ar { display: none; align-items: baseline; gap: 6px; padding: 5px 12px 6px; border-radius: 8px; background: rgba(11, 20, 24, 0.7); font: 700 14px/1 var(--texto); text-shadow: none; white-space: nowrap; }
 .hud__tubo.is-on, .hud__ar.is-on { display: flex; }
 .hud__tubo { color: var(--agua); }
 .hud__tubo b, .hud__ar b { min-width: 2.1ch; font: 800 29px/0.9 var(--titulo); text-align: right; font-variant-numeric: tabular-nums; }
 .hud__ar .hud__giro { min-width: 0; margin-left: 4px; color: var(--sol); }
-.hud__equi { display: none; justify-items: center; gap: 5px; padding: 6px 10px 8px; border-radius: 8px; background: rgba(11, 20, 24, 0.7); font: 700 12px/1 var(--texto); text-shadow: none; }
+.hud__equi { display: none; justify-items: center; gap: 5px; min-width: 0; padding: 6px 10px 8px; border-radius: 8px; background: rgba(11, 20, 24, 0.7); font: 700 12px/1 var(--texto); text-shadow: none; white-space: nowrap; }
 .hud__equi.is-on { display: grid; }
 .hud__equi-barra { display: block; width: 140px; height: 8px; border-radius: 4px; background: rgba(244, 241, 234, 0.22); overflow: hidden; }
 .hud__equi-barra i { display: block; height: 100%; background: var(--agua); transform-origin: 50% 50%; }
@@ -633,7 +682,7 @@
 .contagem__n { opacity: 0; font: italic 900 min(52vw, 52vh)/1 var(--titulo); text-shadow: 0 6px 0 rgba(11, 20, 24, 0.3), 0 0 40px rgba(11, 20, 24, 0.4); }
 
 .dica {
-  position: absolute; top: calc(var(--st) + 104px); left: 50%; width: min(92vw, 430px); margin-left: calc(min(92vw, 430px) / -2);
+  position: absolute; top: calc(var(--st) + var(--pilha)); left: 50%; width: min(92vw, 430px); margin-left: calc(min(92vw, 430px) / -2);
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; padding: 9px 12px 10px;
   border-radius: 12px; background: rgba(11, 20, 24, 0.84); box-shadow: inset 0 0 0 1.5px rgba(57, 224, 192, 0.6);
 }
@@ -677,6 +726,8 @@
 
 /* telefone de pé: o rótulo do recorde numa linha, os números na outra (nada de "nota" órfã) */
 @media (orientation: portrait) and (max-width: 480px) {
+  /* "99.999 +12.345" e "12.345 ×9,9" não cabem na mesma linha: com combo aberto, o ganho do combo anterior sai */
+  .hud--combo:not(.hud--competitivo) .hud__ganho { visibility: hidden; }
   .recorde__rot { flex-basis: 100%; font-size: 12.5px; color: var(--espuma-2); }
   .recorde__par + .recorde__par { margin-left: 10px; }
 }
@@ -705,12 +756,15 @@
   .medidores { grid-template-columns: 1fr; }
   .res__sec .btn { padding: 0 6px; font-size: 18px; }
   .res__num { font-size: 84px; }
-  .res__stats[data-n='4'], .res__stats[data-n='3'] { --n: 2; row-gap: 12px; }
-  .res__stats .stat:nth-child(odd) { padding-left: 0; box-shadow: none; }
   .hud__num { font-size: 38px; }
   .hud__ganho { font-size: 22px; }
   .hud__combo-pts, .hud__combo-x { font-size: 26px; }
   .hud__combo-barra { width: 84px; }
+  /* a dica ocupa a largura toda e fica só com o texto (o título continua para leitor de tela) */
+  .dica { width: calc(100vw - var(--sl) - var(--sr) - 16px); margin-left: calc((100vw - var(--sl) - var(--sr) - 16px) / -2); grid-template-columns: minmax(0, 1fr); }
+  .dica__ico { display: none; }
+  .dica__txt b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dica__txt span { margin-top: 0; }
   .replay__vel .chip { width: 48px; font-size: 17px; }
   .atr { grid-template-columns: 76px 1fr 26px; }
   .pausa__titulo { font-size: 54px; }
@@ -721,18 +775,39 @@
   .placar__cab, .placar__lin { grid-template-columns: 34px minmax(0, 1fr) 58px; }
 }
 
-@media (orientation: portrait) and (max-height: 640px) {
-  .hud__centro { top: calc(var(--st) + 96px + var(--desce)); }
-  .hud--bateria { --desce: 60px; }
-  .ui[data-sobre='dica'] .hud { --desce: 56px; }
+/* Em pé e baixo (iPhone SE: 375 × 667): a pilha aperta para o surfista continuar à vista. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .hud, .sobre { --aviso-top: 64px; --pilha: 108px; }
+  .hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 76px; --pilha: 120px; }
+  .hud--bateria, .hud--bateria ~ .sobre { --pilha: 174px; }
+  .ui[data-dica] .hud { --dica-vao: 4px; }
+  .hud__aviso { padding: 5px 10px 6px 8px; font-size: 12.5px; }
+  .hud__manobra { gap: 3px; }
+  .hud__manobra-sub { padding: 3px 10px 4px; }
   .hud__manobra-sub b { font-size: 23px; }
-  .hud__ctx { top: 68px; display: flex; justify-content: center; align-items: center; gap: 10px; }
-  .hud__tubo b, .hud__ar b { font-size: 25px; }
-  .hud__equi-barra { width: 112px; }
-  .dica { top: calc(var(--st) + 88px); gap: 6px 8px; padding: 7px 10px 8px; }
+  .hud__ctx { top: calc(var(--nome) * 0.9 + 35px); }
+  .hud__tubo, .hud__ar { padding: 3px 10px 4px; }
+  .hud__tubo b, .hud__ar b { font-size: 24px; }
+  /* equilíbrio numa linha só: rótulo e barra lado a lado; a barra cede largura se o medidor do aéreo for comprido */
+  .hud__equi.is-on { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+  .hud__equi-barra { flex: 1 1 96px; width: 96px; min-width: 36px; }
+  .dica { gap: 6px 8px; padding: 7px 10px 8px; }
   .dica__txt span { font-size: 14px; line-height: 1.2; }
+}
+/* Em pé e muito baixo (320 × 568): nome e pontos da manobra menores. */
+@media (orientation: portrait) and (max-height: 640px) {
+  .hud, .sobre { --nome: 30px; }
+  .hud__manobra-sub { padding: 2px 9px 3px; }
+  .hud__manobra-sub b { font-size: 20px; }
+  .hud__manobra-sub i { font-size: 13px; }
+  .hud__ctx { top: calc(var(--nome) * 0.9 + 30px); }
   /* tela baixa: lado, tamanho e medidores antes do texto longo */
   .ficha--pico .ficha__sobre { order: 9; margin-top: 12px; }
+}
+/* Em pé e estreito (320 px): o placar é menor, as linhas de baixo dele acabam antes e o aviso sobe junto. */
+@media (orientation: portrait) and (max-width: 359px) {
+  .hud--competitivo, .hud--competitivo ~ .sobre { --aviso-top: 71px; --pilha: 114px; }
+  .hud--bateria, .hud--bateria ~ .sobre { --pilha: 167px; --placar-2: 116px; }
 }
 
 /* ───────────────────────── em pé, largo (iPad em pé) ───────────────────────── */
@@ -829,11 +904,9 @@
   /* HUD: uma faixa no alto. A coluna do meio é estreita e baixa; placar e bateria descem pela esquerda. */
   .hud__veu { height: 150px; }
   .hud__num { font-size: 40px; }
-  .hud, .hud--bateria, .ui[data-sobre='dica'] .hud { --desce: 0px; }
+  .hud, .sobre { --nome: clamp(30px, 10.4vh, 60px); --nome-larg: min(50vw, 560px); }
   .hud__centro { top: calc(var(--st) + 10px); width: min(50vw, 560px); margin-left: calc(min(50vw, 560px) / -2); }
-  .hud__manobra-nome { font-size: clamp(30px, 10.4vh, 60px); }
-  .hud__aviso { max-width: 32vw; white-space: nowrap; }
-  .hud__aviso span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .hud__aviso { max-width: 30vw; }
   /* a dica vira legenda: embaixo e no meio, longe dos polegares (cantos) e do surfista */
   .dica { top: auto; bottom: calc(var(--sb) + 12px); width: min(38vw, 400px); margin-left: calc(min(38vw, 400px) / -2); }
 
@@ -852,13 +925,23 @@
   /* O surfista fica a 36% ou 64% da largura e sobe até 20% da altura num aéreo: o meio só leva o nome da manobra,
      no alto. Tubo, ar e equilíbrio descem pela coluna da pausa, junto do combo. */
   .hud__centro { position: static; width: auto; height: auto; margin: 0; }
-  .hud__manobra { top: calc(var(--st) + 8px); left: 50%; right: auto; width: min(50vw, 560px); margin-left: calc(min(50vw, 560px) / -2); gap: 1px; }
+  /* O nome fica no vão entre o placar (pontos e ganho do combo, até 218 px da borda) e o combo aberto (216 px
+     da outra borda). Nome comprido encolhe até 24 px e, se ainda assim não couber, quebra em duas linhas. */
+  .hud, .sobre { --nome-larg: calc(100vw - var(--sl) - var(--sr) - 434px); --aviso-top: 64px; }
+  .hud--competitivo, .hud--bateria, .hud--competitivo ~ .sobre, .hud--bateria ~ .sobre { --aviso-top: 64px; }
+  .hud__manobra { top: calc(var(--st) + 8px); left: calc(var(--sl) + 218px); right: calc(var(--sr) + 216px); gap: 1px; }
+  .hud--canhoto .hud__manobra { left: calc(var(--sl) + 216px); right: calc(var(--sr) + 218px); }
+  .hud__manobra-nome { font-size: clamp(24px, calc(var(--nome-larg) / (var(--n, 12) * 0.47)), var(--nome)); white-space: normal; text-wrap: balance; }
   .hud__manobra-sub { padding: 2px 9px 3px; }
   .hud__manobra-sub b { font-size: 22px; }
   .hud__manobra-sub i { font-size: 14px; }
-  .hud__ctx { top: calc(var(--st) + 106px); left: auto; right: calc(var(--sr) + 10px); justify-items: end; gap: 4px; }
-  .hud__equi { justify-items: end; }
-  .hud__tubo, .hud__ar { padding: 4px 10px 5px; }
+  /* Coluna da pausa: aviso (até duas linhas, nunca mais largo que a faixa à direita do surfista) e, abaixo do
+     lugar reservado para ele, tubo ou ar e equilíbrio. Tudo acaba antes da metade da altura (zona do polegar). */
+  .hud__aviso { max-width: calc(31vw - var(--sr) - 10px); padding: 5px 10px 6px 8px; font-size: 13px; }
+  .hud--canhoto .hud__aviso { max-width: calc(31vw - var(--sl) - 10px); }
+  .hud__ctx { display: grid; top: calc(var(--st) + 109px); left: auto; right: calc(var(--sr) + 10px); justify-items: end; gap: 3px; }
+  .hud__equi { justify-items: end; padding: 5px 10px 7px; }
+  .hud__tubo, .hud__ar { padding: 3px 10px 4px; }
   .hud__tubo b, .hud__ar b { font-size: 26px; }
   .hud__equi-barra { width: 124px; }
   .hud--canhoto .hud__ctx { right: auto; left: calc(var(--sl) + 10px); justify-items: start; }
@@ -873,6 +956,8 @@
   .cartao { border-radius: 12px; }
   .cartao::before { display: none; }
   .cartao__veu { inset: 0; background: linear-gradient(90deg, rgba(11, 20, 24, 0.9) 0%, rgba(11, 20, 24, 0.6) 52%, rgba(11, 20, 24, 0.1) 100%); }
+  /* tira: a foto fica na ponta direita e some para a esquerda, debaixo do nome */
+  .cartao .postal__foto { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 36%); mask-image: linear-gradient(90deg, transparent 0, #000 36%); }
   .cartao__nome { position: absolute; left: 12px; right: 40px; top: 50%; bottom: auto; margin-top: -19px; font-size: 21px; line-height: 1.05; white-space: nowrap; }
   .cartao__dif { left: 12px; bottom: auto; top: 50%; margin-top: 8px; }
   .cartao__marca { top: 50%; right: 9px; margin-top: -12px; width: 24px; height: 24px; }
@@ -952,7 +1037,10 @@
   .hud__pausa { top: calc(var(--st) + 16px); right: calc(var(--sr) + 20px); width: 60px; height: 60px; }
   .hud--canhoto .hud__pausa { left: calc(var(--sl) + 20px); }
   .hud--canhoto .hud__placar { right: calc(var(--sr) + 24px); }
-  .hud__aviso { top: calc(var(--st) + 88px); right: calc(var(--sr) + 20px); font-size: 16px; }
+  .hud, .sobre, .hud--competitivo, .hud--bateria, .hud--competitivo ~ .sobre, .hud--bateria ~ .sobre { --aviso-top: 88px; }
+  .hud, .sobre { --nome: 72px; --nome-larg: min(50vw, 560px, 100vw - 620px); }
+  .hud__aviso { right: calc(var(--sr) + 20px); font-size: 16px; }
+  .hud--canhoto .hud__aviso { left: calc(var(--sl) + 20px); }
   .hud__centro { top: calc(var(--st) + 22px); }
   .hud__num { font-size: 58px; }
   .hud__ganho { font-size: 32px; }
@@ -963,10 +1051,9 @@
   .hud--canhoto .hud__combo { left: calc(var(--sl) + 96px); }
   .hud__combo-pts, .hud__combo-x { font-size: 40px; }
   .hud__combo-barra { width: 140px; }
-  .hud__manobra-nome { font-size: 72px; }
   .hud__manobra-sub b { font-size: 34px; }
   .hud__manobra-sub i { font-size: 18px; }
-  .hud__ctx { top: 124px; }
+  .hud__ctx { top: 126px; }
   .hud__tubo b, .hud__ar b { font-size: 34px; }
   .hud__equi-barra { width: 170px; }
   .hud__aviso { max-width: 28vw; }

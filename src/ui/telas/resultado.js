@@ -90,11 +90,12 @@ export function resultado(ctx) {
     // ── números da onda ──
     const stats = h('div.res__stats');
     const bc = w.bestCombo;
-    if (bc) stats.appendChild(stat('Melhor combo', int(bc.points), `×${bc.mult}`, 'sol', `Melhor combo: ${int(bc.points)} pontos, ${bc.count} manobras, multiplicador ${bc.mult}`));
+    // multiplicador com vírgula ("×2,5"); inteiro sem casa ("×3")
+    const bm = bc ? (Number.isInteger(Number(bc.mult)) ? String(bc.mult) : dec(bc.mult, 1)) : '';
+    if (bc) stats.appendChild(stat('Melhor combo', int(bc.points), `×${bm}`, 'sol', `Melhor combo: ${int(bc.points)} pontos, ${bc.count} manobras, multiplicador ${bm}`));
     if (w.tubeTime > 0) stats.appendChild(stat('No tubo', dec(w.tubeTime, 1), 's', 'agua', `Tempo de tubo: ${dec(w.tubeTime, 1)} segundos`));
     stats.appendChild(stat('Velocidade', String(Math.round(w.maxSpeed || 0)), 'km/h', null, `Velocidade máxima: ${Math.round(w.maxSpeed || 0)} quilômetros por hora`));
     if (w.airMax > 0) stats.appendChild(stat('No ar', dec(w.airMax, 1), 'm', null, `Aéreo mais alto: ${dec(w.airMax, 1)} metros`));
-    stats.dataset.n = String(stats.childElementCount);
 
     // ── manobras ──
     const tricks = w.tricks || [];
