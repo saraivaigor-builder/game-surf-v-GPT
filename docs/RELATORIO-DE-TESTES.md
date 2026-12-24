@@ -126,7 +126,7 @@ ondas com o mesmo perfil. Quem desconfia de régua mexida pode rodar a versão a
    não há como detectar.
 6. A memória do navegador sobe cerca de 19 kB por onda no Chromium (código compilado, não dado do jogo). No Safari
    ninguém mediu.
-7. O vídeo de partida é jogado por robô e não tem som (o áudio é sintetizado ao vivo e não entra na captura de quadros).
+7. O vídeo de partida (`docs/video/mare-alta.mp4`, 108 s, 1280×720) é jogado por robôs da simulação, não por uma pessoa, e não tem som (o áudio é sintetizado ao vivo e não entra na captura de quadros). Foi gravado quadro a quadro: mostra o que o jogo desenha, não a fluidez em aparelho.
 8. Não há tabela de classificação online, conta, nem sincronização entre aparelhos: o progresso mora no navegador.
 9. O repositório público não tem arquivo de licença.
 
