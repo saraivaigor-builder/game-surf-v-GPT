@@ -17,7 +17,7 @@ export const PAL = {
   // Noronha na temporada de ondas: mata seca, verde-oliva puxando para o palha; rocha vulcânica escura
   noronha: { mata: [0.070, 0.105, 0.030], mata2: [0.125, 0.150, 0.045], rocha: [0.150, 0.126, 0.104], rocha2: [0.082, 0.072, 0.064] },
   // fonólito do Morro do Pico: cinza-acastanhado com manchas ocre
-  fonolito: { mata: [0.070, 0.105, 0.030], mata2: [0.120, 0.140, 0.045], rocha: [0.190, 0.160, 0.120], rocha2: [0.105, 0.088, 0.070] },
+  fonolito: { mata: [0.070, 0.105, 0.030], mata2: [0.120, 0.140, 0.045], rocha: [0.300, 0.255, 0.190], rocha2: [0.170, 0.140, 0.105] },
   // gnaisse carioca: domo claro com escorrimentos escuros
   gnaisse: { mata: [0.018, 0.068, 0.030], mata2: [0.050, 0.124, 0.034], rocha: [0.300, 0.265, 0.220], rocha2: [0.120, 0.106, 0.092] },
   // costão paulista: granito escuro, molhado
@@ -201,13 +201,13 @@ export function serra(K, o) {
     const desce = 1 - 0.4 * smooth(0.86, 1, vv);
     return base + H * sobe * desce * (0.80 + 0.20 * e) + (fbm(x / 60 + s, d / 60, 3, s + 7) - 0.5) * H * 0.12 * sobe;
   };
+  const ar = o.ar ?? 0;
   faixa(K, xs, ds, o.costa, altura, (C, P, N, i, j, x) => {
     const e = esp(x), n = fbm(P[0] / 45 + s, P[2] / 45, 3, s + 21);
-    mix3(pal.mata, pal.mata2, n, C);
-    mul3(C, 0.50 + 0.62 * e);                                     // vale mais escuro, espigão pegando luz
     const rocha = clamp(smooth(0.60, 0.42, N[1]) * (0.3 + nuR * 4) + smooth(1 - nuR, 1, n) * 0.8, 0, 1) * (nuR > 0 ? 1 : 0);
-    if (rocha > 0.01) mix3(C, pal.rocha, rocha, C);
-    C[3] = TIPO.TERRENO; C[4] = 1 - rocha; C[5] = 0; C[6] = 0;
+    mix3(pal.rocha, pal.rocha2, n, C);
+    // maciço: cor do vértice = rocha; a mata sai da paleta da praia no material. ao: grota escura, espigão pegando luz
+    C[3] = TIPO.MACICO + 0.9 * clamp(0.10 + 0.90 * e, 0, 1); C[4] = 1 - rocha; C[5] = ar; C[6] = 0;
   });
   if (o.mata) {
     // árvores emergentes na crista (a fileira mais alta de cada coluna da grade)
@@ -215,10 +215,12 @@ export function serra(K, o) {
     for (let i = 0; i <= nx; i += salto) {
       for (const fx of [0, 0.5]) {
         const x = lerp(o.x0, o.x1, Math.min(1, (i + fx * salto) / nx));
+        const xa = lerp(o.x0, o.x1, i / nx), xb = lerp(o.x0, o.x1, Math.min(nx, i + salto) / nx);
         let jm = 0, ym = -1e9;
-        for (let j = 0; j <= nz; j++) { const y = altura(x, ds[j]); if (y > ym) { ym = y; jm = j; } }
+        for (let j = 0; j <= nz; j++) { const y = altura(xa, ds[j]); if (y > ym) { ym = y; jm = j; } }
+        if (fx > 0) ym = Math.min(ym, (ym + altura(xb, ds[jm])) / 2);          // entre colunas: a altura da malha, não a do campo
         const h = R.entre(13, 22) * (o.mataEsc ?? 1);
-        if (!tufo(K, x, ym - 3, o.costa(x) + ds[jm], h, h * R.entre(0.8, 1.15), R() < 0.5 ? pal.mata : pal.mata2)) return;
+        if (!tufo(K, x, ym - 3, o.costa(x) + ds[jm], h, h * R.entre(0.8, 1.15), R() < 0.5 ? pal.mata : pal.mata2, ar)) return;
       }
     }
   }
@@ -226,28 +228,75 @@ export function serra(K, o) {
 
 // ───────────────────────────── morro, ilha, costão ─────────────────────────────
 
-function perfil(tipo, v, p, q) {
+const PQ = { cone: [1.15, 1], pao: [2.6, 0.75], agulha: [0.5, 0.4], mesa: [0.62, 1], laje: [0.45, 1], domo: [0.8, 1] };
+
+function perfil(tipo, v, p, q, o) {
   switch (tipo) {
-    case 'cone': return Math.pow(1 - v, p || 1.15);
-    case 'pao': return Math.pow(Math.max(0, 1 - Math.pow(v, p || 2.6)), q || 0.75);        // pão de açúcar: topo redondo, flancos quase a prumo
-    case 'agulha': { const r = p || 0.5; return 0.45 * Math.pow(1 - v, 1.2) + 0.55 * (1 - smooth(r * (q || 0.4), r, v)); }   // talude + torre de topo rombudo
-    case 'mesa': return smooth(1, p || 0.62, v) * (0.88 + 0.12 * (1 - v));                 // topo chato, paredão
-    case 'laje': return Math.pow(Math.max(0, 1 - v * v), p || 0.45);
-    default: return Math.pow(Math.max(0, 1 - v * v), p || 0.8);                            // domo
+    case 'cone': return Math.pow(1 - v, p);
+    case 'pao': return Math.pow(Math.max(0, 1 - Math.pow(v, p)), q);                       // pão de açúcar: topo redondo, flancos quase a prumo
+    case 'agulha': {                                                                       // talude côncavo + torre de topo rombudo
+      const t = o.torre ?? 0.55;
+      return (1 - t) * Math.pow(1 - v, o.talude ?? 1.2) + t * (1 - smooth(p * q, p, v));
+    }
+    case 'mesa': return smooth(1, p, v) * (0.88 + 0.12 * (1 - v));                         // topo chato, paredão
+    case 'laje': return Math.pow(Math.max(0, 1 - v * v), p);
+    default: return Math.pow(Math.max(0, 1 - v * v), p);                                   // domo
   }
 }
 
+/** Peso de um setor de azimute: 1 no rumo `ang` (graus, referencial local da elipse), 0 além de `larg` graus. */
+function pesoSetor(s, ca, sa) {
+  const d = Math.acos(clamp(ca * s.c + sa * s.s, -1, 1)) / DEG;
+  return smooth(s.larg, s.larg * 0.35, d);
+}
+
+/**
+ * Campo de alturas polar de um morro. Além do perfil radial, `setores` deforma o morro POR AZIMUTE — é o que tira a
+ * forma do sólido de revolução: cada setor { ang (graus, no MUNDO: 0 = +x, 90 = terra, −90 = mar), larg, k (alonga ou
+ * encurta o flanco), p, q (perfil daquele lado), h (fator de altura), nu (rocha nua, 0..1), v0, v1 (faixa radial da
+ * rocha nua), casas (0..1, casario na encosta) }.
+ */
 function campo(o) {
   const s = o.seed ?? 1, lob = o.lobos ?? 0.16, rug = o.rug ?? 0.2, sul = o.sulcos ?? 0.22, nsul = (o.nsulcos ?? 5) * 0.32;
+  const pq = PQ[o.perfil] || PQ.domo, p0 = o.p || pq[0], q0 = o.q || pq[1], rot = (o.rot ?? 0) * DEG;
+  const ond = o.ond ?? 0, ondF = (o.rx ?? 300) / (o.ondLam ?? 170);
+  const set = (o.setores || []).map((t) => ({ ...t, c: Math.cos(t.ang * DEG - rot), s: Math.sin(t.ang * DEG - rot) }));
   const F = {
-    cg: 1,
-    k: (ca, sa) => 1 + lob * 2 * (fbm(ca * 1.2 + 3.1 * s, sa * 1.2 + 1.7 * s, 3, s) - 0.5),
+    cg: 1, p: p0, q: q0, ks: 1, hs: 1, nu: 0, casas: 0, _ca: 2, _sa: 2,
+    dir(ca, sa) {
+      if (ca === F._ca && sa === F._sa) return;
+      F._ca = ca; F._sa = sa;
+      let p = p0, q = q0, ks = 1, hs = 1;
+      for (const t of set) {
+        const w = pesoSetor(t, ca, sa);
+        if (w <= 0) continue;
+        if (t.p != null) p = lerp(p, t.p, w);
+        if (t.q != null) q = lerp(q, t.q, w);
+        if (t.k != null) ks *= lerp(1, t.k, w);
+        if (t.h != null) hs *= lerp(1, t.h, w);
+      }
+      F.p = p; F.q = q; F.ks = ks; F.hs = hs;
+    },
+    /** rocha nua e casario pedidos pelos setores naquele ponto (v = raio 0..1) */
+    capa(ca, sa, v) {
+      let nu = 0, casas = 0;
+      for (const t of set) {
+        if (!t.nu && !t.casas) continue;
+        const w = pesoSetor(t, ca, sa) * smooth((t.v0 ?? 0) - 0.08, (t.v0 ?? 0) + 0.04, v) * smooth((t.v1 ?? 1) + 0.08, (t.v1 ?? 1) - 0.04, v);
+        nu += w * (t.nu ?? 0); casas = Math.max(casas, w * (t.casas ?? 0));
+      }
+      F.nu = nu; F.casas = casas;
+    },
+    k: (ca, sa) => { F.dir(ca, sa); return (1 + lob * 2 * (fbm(ca * 1.2 + 3.1 * s, sa * 1.2 + 1.7 * s, 3, s) - 0.5)) * F.ks; },
     y: (ca, sa, v) => {
-      const f = perfil(o.perfil, v, o.p, o.q);
+      F.dir(ca, sa);
+      const f = perfil(o.perfil, v, F.p, F.q, o);
       const cg = F.cg = crista(ca * nsul + s, sa * nsul - s, 2, s + 5);
       const n = fbm(ca * v * 2.4 + s, sa * v * 2.4 + s * 2.3, 3, s + 11);
-      let y = o.h * f * (1 - sul * (1 - cg) * 4 * v * (1 - v)) * (1 + rug * (n - 0.5) * 2 * Math.min(1, v * 3));
-      if (o.cumes) for (const c of o.cumes) {           // cume secundário: { ang (graus), r (0..1), larg (0..1), h (m) }
+      let y = o.h * F.hs * f * (1 - sul * (1 - cg) * 4 * v * (1 - v)) * (1 + rug * (n - 0.5) * 2 * Math.min(1, v * 3));
+      // crista ondulada ao longo do eixo maior (cordão, costão comprido): sem isso o topo é uma régua
+      if (ond) y *= 1 + ond * 2 * (fbm(ca * v * ondF + s * 1.3, 0.37, 2, s + 77) - 0.5);
+      if (o.cumes) for (const c of o.cumes) {           // cume secundário: { ang (graus, local), r (0..1), larg (0..1), h (m) }
         const a = c.ang * DEG, dx = ca * v - Math.cos(a) * c.r, dz = sa * v - Math.sin(a) * c.r, q = (dx * dx + dz * dz) / (c.larg * c.larg);
         if (q < 1) y = Math.max(y, y * 0.4 + c.h * Math.pow(1 - q, c.p ?? 0.9));
       }
@@ -260,30 +309,36 @@ function campo(o) {
 /**
  * Morro, ilha, costão ou pedra sobre uma elipse. Grade polar: as gargantas descem em raios, como em domo de
  * gnaisse e cone vulcânico, e a silhueta fica redonda com poucos triângulos.
- * o = { x, z, rx, rz, rot (graus), h, perfil ('domo'|'pao'|'cone'|'agulha'|'mesa'|'laje'), p, seed, lobos, rug, sulcos, nsulcos,
- *       cumes, y0 (altura do terreno em volta), base (quanto a borda afunda), ns, nr, pal, veg (0..1), incl (limiar de
- *       inclinação para rocha nua), faixa (m de rocha lavada acima da água), mar (0..1 exposição: espuma na base) }
+ * o = { x, z, rx, rz, rot (graus), h, perfil ('domo'|'pao'|'cone'|'agulha'|'mesa'|'laje'), p, q, torre, talude, seed, lobos, rug,
+ *       sulcos, nsulcos, cumes, ond (0..1: ondulação da crista ao longo do eixo maior), ondLam (m), setores (ver campo), aneis (expoente: > 1 junta os anéis da grade no cume), y0 (altura do
+ *       terreno em volta), base (quanto a borda afunda), ns, nr, pal, veg (0..1), incl (limiar de inclinação para rocha
+ *       nua), cumeNu (0..1: fração de cima do morro em rocha nua), faixa (m de rocha lavada acima da água), mar (0..1
+ *       exposição: espuma na base), ar (distância atmosférica extra: plano de fundo), mata (passo das copas no contorno) }
  * Devolve função alt(x, z) → y do morro naquele ponto (ou null fora dele), para apoiar adereços.
  */
 export function morro(K, o) {
   const s = o.seed ?? 1, rot = (o.rot ?? 0) * DEG, cr = Math.cos(rot), sr = Math.sin(rot), pal = o.pal || K.pal;
   const ns = Math.max(6, Math.round((o.ns ?? 26) * K.k)), nr = Math.max(3, Math.round((o.nr ?? 8) * K.k));
-  const F = campo(o), veg = o.veg ?? 1, incl = o.incl ?? 0.66, fx = o.faixa ?? 6, mar = o.mar ?? 0;
+  const F = campo(o), veg = o.veg ?? 1, incl = o.incl ?? 0.66, fx = o.faixa ?? 6, mar = o.mar ?? 0, ar = o.ar ?? 0;
+  const an = o.aneis ?? 1, cumeNu = o.cumeNu ?? 0, areia = o.chao === 'areia';
   o = livraCorredor(K, o, F, ns, nr, cr, sr);
   K.M.grade(ns, nr, (u, v, P) => {
-    const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), kk = F.k(ca, sa);
-    const lx = ca * v * kk * o.rx, lz = sa * v * kk * o.rz;
-    P[0] = o.x + lx * cr - lz * sr; P[2] = o.z + lx * sr + lz * cr; P[1] = F.y(ca, sa, v);
+    const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), kk = F.k(ca, sa), w = an === 1 ? v : Math.pow(v, an);
+    const lx = ca * w * kk * o.rx, lz = sa * w * kk * o.rz;
+    P[0] = o.x + lx * cr - lz * sr; P[2] = o.z + lx * sr + lz * cr; P[1] = F.y(ca, sa, w);
   }, (u, v, P, N, C) => {
-    const a = u * TAU, cg = crista(Math.cos(a) * (o.nsulcos ?? 5) * 0.32 + s, Math.sin(a) * (o.nsulcos ?? 5) * 0.32 - s, 2, s + 5);
+    const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a), w = an === 1 ? v : Math.pow(v, an);
+    const cg = crista(ca * (o.nsulcos ?? 5) * 0.32 + s, sa * (o.nsulcos ?? 5) * 0.32 - s, 2, s + 5);
     const n = fbm(P[0] / 34 + s, P[2] / 34, 3, s + 21), n2 = fbm(P[0] / 90 + s, P[1] / 40 + P[2] / 90, 2, s + 33);
+    if (areia) { C[0] = pal.rocha[0]; C[1] = pal.rocha[1]; C[2] = pal.rocha[2]; C[3] = TIPO.AREIA; C[4] = smooth(1.2, 0.2, P[1]); C[5] = 0; C[6] = 0; return; }
+    F.capa(ca, sa, w);
     let rocha = smooth(incl, incl - 0.2, N[1]);
     if (mar > 0) rocha = Math.max(rocha, smooth(fx, fx * 0.45, P[1]));
-    rocha = clamp(rocha + (n - 0.5) * 0.55 + (1 - veg), 0, 1);
-    mix3(pal.mata, pal.mata2, n, C);
-    mul3(C, 0.56 + 0.54 * cg);
-    if (rocha > 0.01) { const rr = [0, 0, 0]; mix3(pal.rocha, pal.rocha2, n2, rr); mix3(C, rr, rocha, C); }
-    C[3] = TIPO.TERRENO; C[4] = 1 - rocha; C[5] = 0; C[6] = mar * smooth(9, 2.5, P[1]);
+    if (cumeNu > 0) rocha = Math.max(rocha, smooth(cumeNu + 0.10, cumeNu - 0.06, w));
+    rocha = clamp(rocha + (n - 0.5) * 0.55 + (1 - veg) + F.nu, 0, 1);
+    mix3(pal.rocha, pal.rocha2, n2, C);
+    C[3] = TIPO.MACICO + 0.9 * clamp(0.12 + 0.88 * cg, 0, 1);
+    C[4] = (1 - rocha) + (rocha < 0.5 ? F.casas : 0); C[5] = ar; C[6] = mar * smooth(9, 2.5, P[1]);
   }, { polo: true, fecha: true, corte: o.corte ?? -0.5 });
   const alt = (x, z) => {
     const dx = x - o.x, dz = z - o.z, ex = (dx * cr + dz * sr) / o.rx, ez = (-dx * sr + dz * cr) / o.rz, r = Math.hypot(ex, ez);
@@ -292,7 +347,18 @@ export function morro(K, o) {
     return v > 1 ? null : F.y(ca, sa, v);
   };
   alt.x = o.x; alt.z = o.z;                                     // posição final (o corredor pode ter empurrado)
-  if (o.mata) mataNaCrista(K, o, alt, cr, sr);
+  // altura NA MALHA (interpolada entre os vértices da grade): o campo analítico tem calombos que a grade não amostra,
+  // e o que se apoia nele (copas) ficaria flutuando acima da superfície desenhada
+  alt.malha = (x, z) => {
+    const dx = x - o.x, dz = z - o.z, ex = (dx * cr + dz * sr) / o.rx, ez = (-dx * sr + dz * cr) / o.rz, r = Math.hypot(ex, ez);
+    let a = Math.atan2(ez, ex); if (a < 0) a += TAU;
+    const fu = a / TAU * ns, iu = Math.floor(fu), tu = fu - iu, a0 = (iu % ns) / ns * TAU, a1 = ((iu + 1) % ns) / ns * TAU;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1), w = r / lerp(F.k(c0, s0), F.k(c1, s1), tu);
+    if (w > 1) return null;
+    const fj = Math.pow(w, 1 / an) * nr, j0 = Math.min(nr - 1, Math.floor(fj)), tv = fj - j0, w0 = Math.pow(j0 / nr, an), w1 = Math.pow((j0 + 1) / nr, an);
+    return lerp(lerp(F.y(c0, s0, w0), F.y(c1, s1, w0), tu), lerp(F.y(c0, s0, w1), F.y(c1, s1, w1), tu), tv);
+  };
+  if (o.mata) mataNoContorno(K, o, alt);
   return alt;
 }
 
@@ -319,7 +385,7 @@ function livraCorredor(K, o, F, ns, nr, cr, sr) {
   for (let i = 0; i < ns; i++) {
     const a = (i / ns) * TAU, ca = Math.cos(a), sa = Math.sin(a), kk = F.k(ca, sa), l = [[o.x, o.z]];
     for (let j = 1; j <= nr; j++) {
-      const v = j / nr, lx = ca * v * kk * o.rx, lz = sa * v * kk * o.rz;
+      const v = Math.pow(j / nr, o.aneis ?? 1), lx = ca * v * kk * o.rx, lz = sa * v * kk * o.rz;
       l.push([o.x + lx * cr - lz * sr, o.z + lx * sr + lz * cr]);
     }
     P.push(l);
@@ -345,35 +411,59 @@ function desloca(K, o, dx, dz) {
   return { ...o, x: o.x + dx, z: o.z + dz };
 }
 
-/** Tufo de copa (5 triângulos): o que faz a crista de um morro de mata ler como árvore contra o céu. */
-export function tufo(K, x, y, z, h, r, cor) {
+/** Tufo de copa: o que faz a crista de um morro de mata ler como árvore contra o céu. `ar` = plano atmosférico do morro. */
+export function tufo(K, x, y, z, h, r, cor, ar = 0) {
   // copa de topo rombudo (3 lados, 7 triângulos): de longe a silhueta é um calombo, não um dente
   const M = K.M, R = K.R;
   if (!M.cabe(7)) return false;
   const a0 = R() * TAU, k = R.entre(0.75, 1.1), b = [], t = [];
   for (let i = 0; i < 3; i++) {
     const a = a0 + (i / 3) * TAU, rr = r * R.entre(0.85, 1.2), ca = Math.cos(a), sa = Math.sin(a);
-    b.push(M.v(x + ca * rr, y + h * R.entre(0.05, 0.25), z + sa * rr, ca * 0.8, 0.5, sa * 0.8, cor[0] * k, cor[1] * k, cor[2] * k, TIPO.COPA, 0, 0, 0.3));
+    b.push(M.v(x + ca * rr, y + h * R.entre(0.05, 0.25), z + sa * rr, ca * 0.8, 0.5, sa * 0.8, cor[0] * k, cor[1] * k, cor[2] * k, TIPO.COPA, 0, ar, 0.3));
     const a2 = a + TAU / 6, r2 = r * R.entre(0.40, 0.58), c2 = Math.cos(a2), s2 = Math.sin(a2);
-    t.push(M.v(x + c2 * r2, y + h * R.entre(0.86, 1), z + s2 * r2, c2 * 0.4, 0.9, s2 * 0.4, cor[0] * k * 1.25, cor[1] * k * 1.25, cor[2] * k * 1.25, TIPO.COPA, 0, 0, 0.5));
+    t.push(M.v(x + c2 * r2, y + h * R.entre(0.86, 1), z + s2 * r2, c2 * 0.4, 0.9, s2 * 0.4, cor[0] * k * 1.25, cor[1] * k * 1.25, cor[2] * k * 1.25, TIPO.COPA, 0, ar, 0.5));
   }
   for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; M.tri(b[i], b[j], t[i]); M.tri(t[i], b[j], t[j]); }
   M.tri(t[0], t[1], t[2]);
   return true;
 }
 
-/** Árvores emergentes ao longo da crista de um morro de mata (o eixo maior da elipse): copas baixas, largas e juntas. */
-function mataNaCrista(K, o, alt, cr, sr) {
-  const R = K.R, pal = o.pal || K.pal, passo = (o.mata === true ? 14 : o.mata) / Math.max(0.4, K.kp);
-  const longo = Math.max(o.rx, o.rz), eixoX = o.rx >= o.rz, n = Math.floor(2 * longo * 0.9 / passo), ymin = o.mataMin ?? Math.max(10, o.h * 0.22);
-  const esc = (o.mataEsc ?? 1) * Math.max(1, Math.min(1.5, 0.75 / Math.max(0.4, K.kp)));       // menos árvores, maiores
-  for (let i = 0; i <= n; i++) {
-    const t = -0.9 + 1.8 * (i + R.entre(0.2, 0.8)) / (n + 1), lat = R.entre(-0.06, 0.06);
-    const lx = (eixoX ? t : lat) * o.rx, lz = (eixoX ? lat : t) * o.rz;
-    const x = o.x + lx * cr - lz * sr, z = o.z + lx * sr + lz * cr, y = alt(x, z);
-    if (y == null || y < ymin) continue;
-    const h = R.entre(7, 13) * esc * (R() < 0.18 ? 1.35 : 1);
-    if (!tufo(K, x, y - 2.5, z, h, h * R.entre(0.75, 1.05), R() < 0.5 ? pal.mata : pal.mata2)) return;
+/**
+ * Copas no CONTORNO do morro, como ele é visto de quem surfa: de dois pontos de vista dentro do corredor, lança raios
+ * em leque sobre o morro e planta uma copa onde cada raio encontra a linha do céu. A copa tem o tamanho de uma árvore
+ * (cresce pouco com a distância, só para não sumir no pixel): é ela que dá a escala e faz o morro parecer grande e
+ * longe. Não planta em paredão de rocha nem na faixa lavada.
+ */
+function mataNoContorno(K, o, alt) {
+  const R = K.R, pal = o.pal || K.pal, hw = K.cor ? K.cor.hw : 300, raio = Math.max(o.rx, o.rz) * 1.25;
+  const passo0 = (o.mata === true ? 16 : o.mata) / Math.max(0.4, K.kp), ymin = o.mataMin ?? Math.max(8, (o.faixa ?? 6) + 3), incl = (o.incl ?? 0.66) - 0.14;
+  const olhos = o.olhos || [{ x: -hw * 0.55, z: -150 }, { x: hw * 0.55, z: -150 }];
+  for (let e = 0; e < olhos.length; e++) {
+    const ex = olhos[e].x, ez = olhos[e].z, dx = alt.x - ex, dz = alt.z - ez, D = Math.hypot(dx, dz);
+    if (D < raio * 1.05) continue;
+    if (e > 0 && D > 1400) break;                                // de longe os dois pontos de vista dão o mesmo contorno
+    const th0 = Math.atan2(dz, dx), meio = Math.asin(Math.min(0.98, raio / D)), passo = Math.max(passo0, D * 0.008);
+    const n = Math.min(Math.round(40 * Math.max(0.5, K.kp)), Math.max(5, Math.round(2 * meio * D / passo))), dt = 2 * raio / 18;
+    for (let i = 0; i < n; i++) {
+      const th = th0 + meio * (2 * (i + R.entre(0.2, 0.8)) / n - 1), c = Math.cos(th), sn = Math.sin(th);
+      let melhor = -1e9, bx = 0, bz = 0, by = 0;
+      for (let t = D - raio; t <= D + raio; t += dt) {
+        const x = ex + c * t, z = ez + sn * t, y = alt(x, z);
+        if (y == null) continue;
+        const el = (y - 2) / t;
+        if (el > melhor) { melhor = el; bx = x; bz = z; by = y; }
+      }
+      const ym = alt.malha(bx, bz);
+      if (ym == null) continue;
+      by = Math.min(by, ym);
+      if (by < ymin) continue;
+      const ya = alt(bx + 5, bz), yb = alt(bx - 5, bz), yc = alt(bx, bz + 5), yd = alt(bx, bz - 5);
+      if (ya == null || yb == null || yc == null || yd == null) continue;
+      const gx = (ya - yb) / 10, gz = (yc - yd) / 10;
+      if (1 / Math.sqrt(1 + gx * gx + gz * gz) < incl) continue;  // paredão: rocha, sem árvore
+      const h = clamp(D * 0.0062, 5, 12) * (o.mataEsc ?? 1) * R.entre(0.75, 1.3);
+      if (!tufo(K, bx, by - h * 0.42, bz, h, h * R.entre(1.0, 1.5), R() < 0.5 ? pal.mata : pal.mata2, o.ar ?? 0)) return;
+    }
   }
 }
 
@@ -409,7 +499,7 @@ export function predios(K, B, o) {
     const ck = 1 / B.S(x), xc = x + w * ck / 2;                  // o passo é medido ao longo da costa, não de x
     if (xc > o.x1) break;
     const rot = Math.atan((B.costa(xc + 6) - B.costa(xc - 6)) / 12), d = B.r(xc, (o.d ?? 40) + prof / 2) - (o.d != null ? B.W(xc) : 0);
-    const y0 = o.y ?? B.ySolo(xc, d), h = Math.max(6, Math.round(R.entre(alt[0], alt[1]) / 3) * 3), cor = R.escolhe(cores);
+    const y0 = o.y ?? B.ySolo(xc, d), h = Math.max(6, Math.round(R.entre(alt[0], alt[1]) * (R() < 0.22 ? R.entre(0.55, 0.8) : 1) / 3) * 3), cor = R.escolhe(cores);
     if (!M.caixa(xc, y0 - 0.5, B.costa(xc) + d, w, h + 0.5, prof, rot, cor, { tipo: TIPO.FACHADA, par: R(), vao: o.vao ?? 3.4, andar: 3, teto: [0.16, 0.16, 0.17] })) return;
     if (esc === 1 && h > 14 && R() < 0.55 && M.cabe(10)) M.caixa(xc + R.entre(-0.2, 0.2) * w, y0 + h, B.costa(xc) + d + prof * 0.15, w * 0.3, 2.6, prof * 0.35, rot, [0.30, 0.30, 0.30]);
     x += (w + g) * ck;
@@ -459,10 +549,11 @@ export function igreja(K, x, y, z, rot = 0, o = {}) {
   const adro = at(0, 2 * e);
   M.caixa(adro[0], y - 3, adro[1], 26 * e, 3.6, 34 * e, rot, [0.62, 0.60, 0.55]);                               // adro/muro de arrimo
   const nave = at(0, 5 * e);
-  M.caixa(nave[0], y, nave[1], 9.5 * e, 8.5 * e, 20 * e, rot, PAL.branco, { tipo: TIPO.FACHADA, par: 0.11, vao: 4.2 * e, andar: 8.5 * e, teto: PAL.telha });
+  M.caixa(nave[0], y, nave[1], 9.5 * e, 8.5 * e, 20 * e, rot, PAL.branco, { teto: PAL.telha });          // cal lisa: sem malha de janelas
   M.telhado2(nave[0], y + 8.5 * e, nave[1], 20 * e, 9.5 * e, 3.4 * e, rot + Math.PI / 2, PAL.telha, 0.3);
   const tor = at(lado * 6.6 * e, -3.2 * e);
-  M.caixa(tor[0], y, tor[1], 4.4 * e, 14.5 * e, 4.4 * e, rot, PAL.branco, { tipo: TIPO.FACHADA, par: 0.63, vao: 4.4 * e, andar: 4.8 * e, teto: PAL.branco });
+  M.caixa(tor[0], y, tor[1], 4.4 * e, 14.5 * e, 4.4 * e, rot, PAL.branco, { teto: PAL.branco });
+  M.caixa(tor[0], y + 10.2 * e, tor[1], 4.6 * e, 2.4 * e, 4.6 * e, rot, [0.10, 0.16, 0.30]);                    // vão do sino, em sombra azulada
   M.cone(tor[0], y + 14.5 * e, tor[1], 3.2 * e, 4.2 * e, 4, PAL.branco, { rot: rot + Math.PI / 4 });
   const fr = at(0, -5.2 * e);                                                                                    // frontão
   M.caixa(fr[0], y + 8.5 * e, fr[1], 9.5 * e, 2.6 * e, 0.7 * e, rot, PAL.branco);

@@ -19,3 +19,4 @@ docs/relatorios/audio-amostras/*.wav
 
 # saídas de build das medições de desempenho (regeneráveis)
 tools/perf/out/*/
+docs/capturas/cenario-r3-*.png

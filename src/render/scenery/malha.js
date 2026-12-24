@@ -5,7 +5,7 @@
 // o significado de (parâmetro, u, v) muda por tipo e está documentado em material.js.
 import * as THREE from 'three';
 
-export const TIPO = { TERRENO: 0, AREIA: 1, FACHADA: 2, LISO: 3, COPA: 4, AGUA: 5 };
+export const TIPO = { TERRENO: 0, AREIA: 1, FACHADA: 2, LISO: 3, COPA: 4, AGUA: 5, MACICO: 6 };
 
 let _tmp = new Float32Array(3 * 4096), _tmpN = new Float32Array(3 * 4096);
 const _P = [0, 0, 0], _C = new Float32Array(7);

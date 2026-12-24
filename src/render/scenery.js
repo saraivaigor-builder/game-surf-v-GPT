@@ -61,7 +61,7 @@ export function buildScenery(beach, env, opt = {}) {
   // chegar a 337 m (Itaúna, grande/maral/cheia), além dos 260 m do contrato. O cenário fica livre até z = zFar − 100.
   const cor = { hw: sc0.halfWidth, zN: sc0.zNear, zF: sc0.zFar, folgaX: 12, folgaZ: 100 };
 
-  let M, info, empurrados, k = orc.k, kp = orc.kp;
+  let M, info, empurrados, pal, k = orc.k, kp = orc.kp;
   // A composição é determinística; se estourar o teto (não deve), refaz mais leve em vez de cortar o que entrou por último.
   for (let tent = 0; tent < 3; tent++) {
     M = new Malha(orc.tris);
@@ -72,7 +72,7 @@ export function buildScenery(beach, env, opt = {}) {
       marcos: [], cor, empurrados: [],
       marco(mid, name, x, y, z) { this.marcos.push({ id: mid, name, x, y, z }); },
     };
-    empurrados = K.empurrados;
+    empurrados = K.empurrados; pal = K.pal;
     info = compoe(K) || {};
     // o marco principal da praia vai na frente: a view abre o plano de abertura em userData.landmarks[0]
     const ip = info.marco ? K.marcos.findIndex((m) => m.id === info.marco) : -1;
@@ -97,7 +97,9 @@ export function buildScenery(beach, env, opt = {}) {
     group.add(pts);
   }
 
-  uniforms.uNevoa.value = info.nevoa ?? 0.30;
+  uniforms.uNevoa.value = info.nevoa ?? 0.9;
+  uniforms.uMata1.value.setRGB(pal.mata[0], pal.mata[1], pal.mata[2]);
+  uniforms.uMata2.value.setRGB(pal.mata2[0], pal.mata2[1], pal.mata2[2]);
   if (sc.water && sc.water.shallow) { _c.set(sc.water.shallow); uniforms.uAgua.value.setRGB(_c.r, _c.g, _c.b); }
   const foco = info.foco || null;                       // { x, y, z, alcance, cor: [r,g,b], horas?: {...} }
 

@@ -1,9 +1,163 @@
-# Cenário das 14 praias — relatório (rodada 2)
+# Cenário das 14 praias — relatório (rodadas 2 e 3)
 
 Escopo desta rodada: `src/render/scenery.js`, `src/render/scenery/**`, `dev/cenario.*`,
 `tests/render/cenario-corredor.test.js` (novo), `docs/capturas/cenario-*` e este arquivo.
 Nada fora disso foi editado por mim. `view.js`, `camera.js` e `env.js` mudaram durante a rodada pelas mãos de
 outros agentes (a view passou a aplicar `userData.sun`); o que eu precisaria fora do meu escopo está na seção 9.
+
+## Rodada 3 — direção de arte (silhueta, matéria, luz, distância)
+
+A rodada 2 acertou a geometria (nada cruza a onda), mas os marcos, afastados e ampliados, liam no quadro de jogo
+como cones e domos de uma cor só. Esta rodada não mexe no contrato nem no corredor: muda **forma, material e ar**.
+As seções 0 a 10 abaixo são da rodada 2 e continuam valendo, salvo onde esta seção diz o contrário
+(orçamento, "o que continua fraco", perspectiva aérea).
+
+Mesmas ressalvas de sempre: **nenhuma foto ou mapa foi consultado** (tudo de memória e da pesquisa em texto) e
+**nada foi visto em aparelho** (Chromium com GL por software).
+
+### R3.1 O que mudou, por arquivo
+
+- **`scenery/material.js`**
+  - Tipo novo de terreno, **MACIÇO (6)**: a cor do vértice é a da ROCHA; a mata vem de dois uniforms por praia
+    (`uMata1`, `uMata2`) e a fronteira rocha/mata é decidida **por pixel** com ruído (não por vértice). Rocha com
+    estrias verticais, manchas de umidade e placas claras; mata com copas mosqueadas e brotos amarelados; casario
+    de encosta em células de 7,5 m que somem para o tom médio quando não cabem no pixel; faixa molhada e linha de
+    espuma ao pé do costão, com altura que cresce com a distância. Custo: 5 amostras do ruído compartilhado por
+    pixel de relevo (eram 4). Nenhuma textura nova.
+  - Luz: difusa envolvente, ambiente com o brilho do horizonte do lado do sol e nas faces verticais, e **contorno
+    aceso contra a luz** (calculado com a normal da malha, não a do relevo de ruído).
+  - **Perspectiva aérea própria** no lugar do `applyFog`: densidade igual à da água ao nível do mar
+    (`uNevoa` ≈ 0,8 a 1,0), caindo com a altura (escala de 75 m), cor tirada do céu um pouco acima do horizonte,
+    e um termo `ar` por peça que afasta os planos de fundo. É o que dá o degradê base → topo e a série de planos.
+  - Fachada: bandas de varanda e pilares só quando resolvidos; de longe vira tom médio por prédio (acabou a
+    grade de janelas em retrato); janelas acesas esparsas.
+- **`scenery/formas.js`**
+  - `morro`/`campo`: **setores** por azimute (flanco mais curto ou mais longo, perfil, rocha nua numa faixa de
+    altura, casario), perfil paramétrico (`agulha` com `torre`, `talude`), `aneis` (junta a grade no cume),
+    `cumeNu`, `ond` (crista ondulada nos cordões), `chao: 'areia'`, `ar`.
+  - `mataNoContorno`: copas (5 a 12 m, mais largas que altas) postas onde a silhueta aparece para quem está no
+    corredor, **assentadas na malha** (antes flutuavam sobre o campo analítico).
+  - `serra` emite MACIÇO; `igreja` de cal lisa com vão do sino; 22 % dos prédios mais baixos.
+- **`scenery/praias.js`**
+  - Ajudantes: `FRENTE(p)` (ângulo de um ponto para quem surfa), `pontas()` (pontas em planos, cada uma mais
+    longe e com mais `ar`), `pedraDaGavea()`; `braco`, `morroDoPico`, `doisIrmaosNoronha`, `montao`,
+    `alcatrazes` refeitos.
+  - **Arpoador**: Dois Irmãos assimétrico (o Maior em ponta com a laje nua para o mar, Vidigal na encosta, o
+    Menor mais redondo com a descida longa para terra); Pedra da Gávea como BLOCO de topo chato com a Pedra
+    Bonita de ombro; costa de São Conrado em planos; Cagarras como ilhotas de costão a prumo.
+  - **Noronha** (Cacimba, Boldró, Bode, Conceição): Pico em **dente** (torre de fonolito estriado sobre talude
+    de mata); Dois Irmãos como dois rochedos mais altos que largos, a prumo por fora e mansos para o vão.
+  - **Maresias**: Serra do Mar em planos dos dois lados, Ilhabela ao fundo, Montão de Trigo em cone de mata
+    com ombro, Alcatrazes em crista de dentes.
+  - **Itaúna**: igreja branca com torre mais para dentro do promontório (cabe deitado e em pé), costa de Ponta
+    Negra e morros de Maricá ao fundo.
+  - **Praia Grande**: Ilha Anchieta com morro principal e ombros (era um domo). **Macumba**: Gávea em bloco,
+    tômbolo de areia. Todas: `nevoa` recalibrada para o modelo novo.
+- **`scenery/malha.js`**: `TIPO.MACICO`. **`scenery.js`**: passa a paleta da praia aos uniforms da mata.
+- **`tests/render/cenario-orcamento.test.js`** (novo, 14 testes): teto de triângulos, 2 draw calls, sem textura
+  própria, `userData` do contrato, marco em `landmarks[0]`, atributos do maciço em faixa, sem NaN.
+
+**Liberdades de geografia** (além das da rodada 2): a Gávea no rumo 17,5° do Arpoador (entre o sol do poente e
+o Irmão Maior); Cagarras a 2 km; os Dois Irmãos de Noronha com 168 a 190 m (o real tem cerca de 90 m); a camada
+de Ilhabela em Maresias e a costa a oeste de Itaúna postas de memória; igreja de Itaúna em escala 2,3.
+
+### R3.2 Alguém que conhece o lugar reconheceria? (0 a 10, no quadro de jogo)
+
+| Praia | Nota | Por quê |
+|---|---|---|
+| Arpoador | 7 | Deitado, ao pôr do sol: Dois Irmãos com a laje, a Gávea em bloco atrás e o sol entre os dois. Em pé a câmera olha ao longo da praia e o morro sai do quadro (vale 4). Os dois picos ficam com altura aparente parecida demais. |
+| Cacimba do Padre | 6 | Gêmeos com o sol no vão e o Pico em dente: na bancada é o cartão-postal. No jogo a onda grande deixa só as pontas acima da crista e a câmera de tubo vira para a praia. |
+| Boldró | 7 | O Pico em dente de rocha estriada, contra o sol. O resto é genérico. |
+| Bode | 6 | Dois Irmãos de perto; os dois rochedos são parecidos demais entre si. |
+| Conceição | 7 | O Pico enorme sobre a praia, como é lá. A melhor leitura de Noronha. |
+| Maresias | 5 | Serra em planos e o Montão em cone: lê "litoral norte de São Paulo", não "Maresias". |
+| Itamambuca | 4 | Costões e ilhas em planos; bonito ao amanhecer, genérico. |
+| Camburi | 4 | Idem; o Montão ao fundo ajuda pouco. |
+| Félix | 4 | Costão grande de mata com pedra na base; genérico. |
+| Praia Grande | 4 | Anchieta virou ilha de mata com morro e ombros; não conferi o perfil real. |
+| Prainha | 5 | Costão alto de mata com rocha: Zona Oeste do Rio, não especificamente a Prainha. |
+| Grumari | 4 | A restinga não entra no quadro de jogo (a câmera olha para o mar); sobra costão e ilhas. |
+| Macumba | 5 | Pedra do Pontal como ilhota redonda; a Gávea em bloco só aparece, pequena, nas direitas. |
+| Itaúna | 6 | Igreja branca com torre no promontório de rocha. A onda grande corta a igreja pela metade em parte da onda; nas direitas não há marco (é mar aberto de verdade). |
+
+Resumo sem enfeite: as cinco praias com marco de verdade (Arpoador e as quatro de Noronha) passaram de "cone
+laranja" para "aquele lugar"; Itaúna ganhou a igreja legível; as outras oito ganharam matéria, luz e distância,
+mas **não ganharam identidade** — leem como tipo de litoral.
+
+### R3.3 Custo medido
+
+Triângulos por nível (iguais no Node e na bancada), todos com `recusados = 0`:
+
+| Praia | baixo (9 000) | médio (18 000) | alto (30 000) | draw calls | montagem a frio, alto (ms) |
+|---|---|---|---|---|---|
+| cacimba | 4 570 | 9 500 | 15 875 | 2 | 55,9 |
+| boldro | 3 694 | 7 489 | 12 595 | 2 | 41,0 |
+| bode | 4 514 | 9 254 | 15 623 | 2 | 45,5 |
+| conceicao | 3 804 | 7 652 | 12 657 | 2 | 24,2 |
+| maresias | 6 707 | 14 610 | 24 427 | 2 | 38,1 |
+| itamambuca | 4 864 | 10 403 | 17 312 | 1 | 26,4 |
+| camburi | 6 034 | 13 158 | 22 172 | 2 | 33,3 |
+| felix | 3 396 | 6 988 | 11 497 | 2 | 25,9 |
+| praia-grande | 6 599 | 12 337 | 19 569 | 2 | 25,3 |
+| arpoador | 7 938 | 15 183 | 24 472 | 2 | 45,9 |
+| prainha | 4 333 | 8 885 | 14 776 | 2 | 22,1 |
+| grumari | 4 704 | 9 760 | 16 029 | 2 | 31,6 |
+| macumba | 6 199 | 11 189 | 17 664 | 2 | 37,8 |
+| itauna | 4 617 | 9 058 | 15 075 | 2 | 47,3 |
+
+- Pior uso do teto: Arpoador, 88 % no baixo, 84 % no médio, 82 % no alto.
+- Montagem no navegador (bancada, Chromium com GL por software, máquina dividida com outras frentes): a frio
+  de 22 a 56 ms; repetida 5× por nível, médias de 4 a 27 ms e pior caso isolado 47,8 ms. No Node, pior 23 ms.
+  Limite: 120 ms.
+- 2 draw calls (malha opaca + pontos de luz), 0 texturas próprias. **Não adotei terceiro draw call nem textura.**
+- O custo do shader por pixel **não é mensurável aqui** (sem GPU): cresceu 1 amostra de textura e duas
+  exponenciais por pixel de relevo.
+
+### R3.4 Capturas
+
+`docs/capturas/cenario-r3-<praia>-{antes,depois}.jpg` (14 praias, deitado: melhor hora, meio-dia e pôr do sol;
+colunas: lado dominante aos 3,1 s e 7,1 s, outro lado aos 5,1 s) e
+`cenario-r3-{arpoador,cacimba,maresias,itauna}-retrato-{antes,depois}.jpg` (390 × 844, melhor hora e meio-dia).
+São do **jogo real** (`window.__game`), nível `medio`, DPR 1. "Antes" e "depois" saíram de duas cópias da mesma
+árvore, tiradas no mesmo instante, que só diferem nos cinco arquivos do cenário: o que as outras frentes mudaram
+(surfista, HUD, onda) aparece igual dos dois lados.
+
+### R3.5 O que continua fraco
+
+- Oito praias sem identidade própria (tabela acima).
+- Em **retrato** a câmera olha ao longo da praia: no Arpoador e na Cacimba o marco principal não entra no quadro.
+- **Onda grande** (Cacimba, Itaúna, Maresias) esconde a base ou a metade do marco; na câmera de tubo ele some.
+- Dois Irmãos do Rio: assimetria mais fraca que a real; copas de contorno ainda em degraus na teleobjetiva.
+- Prédios: sem grade de janelas, mas de longe viram lajes cinzentas lisas, sem vida.
+- Restinga, areia, quiosques: existem e não aparecem no quadro de jogo.
+- Itaúna nas direitas e Boldró nas direitas continuam sem marco.
+
+### R3.6 Pedidos para a frente de render (e interface)
+
+1. **Câmera em retrato**: a guinada de 60° tira `landmarks[0]` do quadro. Limitar perto de 40° ou puxar a
+   guinada para o rumo do marco (o cenário publica `landmarks[0]` e `__marcos()` dá o rumo).
+2. **Névoa**: o cenário agora usa a mesma `uFogDensity` da água ao nível do mar. Se a densidade por hora mudar,
+   ele acompanha sozinho; não aplicar `applyFog` de novo por cima do cenário.
+3. **Contra a luz**: um brilho suave de pós-processo sobre a borda dos morros no poente venderia o contraluz
+   que o material já desenha (contorno aceso). Opcional.
+4. **Onda grande × marco**: com face acima de ~2,5 m a crista come o marco; subir a câmera 0,3 a 0,5 m nesse
+   caso, ou aceitar.
+5. **Interface**: em retrato o cartão da primeira onda fica em cima da faixa do horizonte, onde está o cenário.
+6. Continua valendo o item 3 da seção 9 (troca de nível no meio da onda reconstrói o cenário).
+
+### R3.7 O que não dá para julgar sem aparelho
+
+- Cor e contraste do degradê de bruma em tela de celular (faixas no poente malva em painel de 8 bits);
+- nitidez e serrilhado das copas de contorno (5 a 12 m) e das bandas de fachada com DPR 2 ou 3 — as capturas
+  são DPR 1;
+- se as estrias da rocha cintilam com a câmera em movimento;
+- o custo real do shader na GPU do aparelho e o tempo de montagem em CPU de celular;
+- leitura sob sol forte.
+
+**Não verificado nesta rodada:** câmeras de replay e plano de abertura no jogo real (o contrato está coberto pelo
+teste, não pelos olhos); noite só no Arpoador, na bancada; nublado uma vez; nível `baixo` com os olhos em quatro
+quadros.
+
 
 ## 0. O que vale saber antes de ler o resto
 
@@ -368,6 +522,8 @@ Do que vi nas 28 corridas no jogo real (seção 2.4 a), condições padrão.
 
 ## 7. Orçamento medido (seção 5 do contrato)
 
+> Números da rodada 2. Os atuais estão na seção R3.3.
+
 Montagem repetida 5× por nível na bancada (`__orcamento()`), Chromium com GL por software, duas rodadas; a
 segunda já com a geometria final. Triângulos são os da tabela da seção 2.3 (iguais na bancada e no Node).
 
@@ -384,6 +540,8 @@ segunda já com a geometria final. Triângulos são os da tabela da seção 2.3 
 - A sobra da rodada 1 foi gasta nas copas de crista e nos marcos de mar; ainda sobram 22 % ou mais no nível baixo.
 
 ## 8. O que continua fraco
+
+> Lista da rodada 2. Perspectiva aérea, mata e Ilha Anchieta foram refeitas na rodada 3 (seção R3.5 tem a lista atual).
 
 - **Itaúna nas direitas** não tem marco.
 - **Arpoador**: a pedra que dá nome ao pico não aparece durante a onda; nas direitas o Dois Irmãos sai do quadro.
@@ -450,4 +608,4 @@ de luzes, que não mexe na geometria delas.
 - tamanhos de onda e marés diferentes do padrão com os olhos (o pior caso de distância e de comprimento entrou
   só na conta da seção 2.2 e no teste).
 
-Servidor da porta 5186 parado ao terminar; nenhum commit.
+Servidores parados ao terminar (rodada 3: portas 5186, 5286 e 5386); `dist-cenario/` apagado; nenhum commit.
