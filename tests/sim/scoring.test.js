@@ -130,6 +130,17 @@ test('P6. queda com combo aberto: perde o aberto, mantém o fechado; no Iniciant
   const o2 = Math.round(b.S.pending * b.S.mult);
   b.sc.wipeout(2);
   assert.equal(b.S.points, Math.round(o2 * SC.SAVE_FRAC));
+  // Intermediário (assist ≥ 0,6): salva um quarto; Avançado (0,3) não salva nada
+  const m = board({ assist: 0.65 });
+  m.sc.add(trick('aereo-360'), 1);
+  const o3 = Math.round(m.S.pending * m.S.mult);
+  m.sc.wipeout(2);
+  assert.equal(m.S.points, Math.round(o3 * SC.SAVE_FRAC_MID));
+  assert.ok(m.S.points > 0 && m.S.points < o3 / 2);
+  const a = board({ assist: 0.3 });
+  a.sc.add(trick('aereo-360'), 1);
+  a.sc.wipeout(2);
+  assert.equal(a.S.points, 0);
 });
 
 test('P7. onda terminada em pé fecha o combo aberto; kickout limpo dá +10%; queda derruba a nota em 10%', () => {

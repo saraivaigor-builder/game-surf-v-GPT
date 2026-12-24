@@ -22,7 +22,8 @@ export const SC = {
   SOLO_WINDOW: 1.6,           // uma cavada sozinha espera este tempo pela manobra seguinte
   DIRTY_Q: 0.35,              // abaixo disto a manobra é "Suja": paga, mas não sobe o combo
   KICKOUT_BONUS: 0.10,
-  SAVE_ASSIST: 0.9, SAVE_FRAC: 0.5,
+  SAVE_ASSIST: 0.9, SAVE_FRAC: 0.5,   // Iniciante: a queda salva metade do combo aberto
+  SAVE_ASSIST_MID: 0.6, SAVE_FRAC_MID: 0.25,   // Intermediário: salva um quarto (uma queda não zera 30 s de onda)
   // controle (rodada 4): manobra feita com a assistência guiando ou com o dedo tremendo paga só uma fração,
   // nos pontos e para os juízes; abaixo de CTL_DIRTY é "Suja" (não sobe o combo nem conta como variedade)
   CTL_MIN: 0.08, CTL_DIRTY: 0.4,
@@ -194,14 +195,15 @@ export class Scoring {
     this.fams.clear(); this.open.length = 0; this.left = 0;
   }
 
-  /** Queda: o combo aberto se perde (no Iniciante, salva metade). O que já fechou fica. */
+  /** Queda: o combo aberto se perde (o Iniciante salva metade, o Intermediário um quarto). O que já fechou fica. */
   wipeout(t) {
     if (this.done) return;
     const S = this.score;
     this.wiped = true;
     if (S.pending > 0) {
       const open = Math.round(S.pending * S.mult);
-      const saved = this.assist >= SC.SAVE_ASSIST ? Math.round(open * SC.SAVE_FRAC) : 0;
+      const frac = this.assist >= SC.SAVE_ASSIST ? SC.SAVE_FRAC : this.assist >= SC.SAVE_ASSIST_MID ? SC.SAVE_FRAC_MID : 0;
+      const saved = Math.round(open * frac);
       S.points += saved;
       if (S.chain > 0) {
         const ev = { type: 'combo', t, banked: false, points: open - saved, mult: S.mult, count: S.chain };

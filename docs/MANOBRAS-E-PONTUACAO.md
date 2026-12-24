@@ -91,7 +91,7 @@ Rótulo na tela por `quality`: ≥ 0,9 Perfeita · ≥ 0,65 Limpa · ≥ 0,4 No 
   no ar, no tubo ou no floater congela o relógio (a manobra em curso não derruba o combo).
 - Fecha (`combo{banked:true}`) quando a janela zera ou a onda termina em pé: `points += pending · mult`.
 - **Queda com combo aberto: perde tudo que estava aberto** (`combo{banked:false}`). O que já fechou fica.
-  No nível Iniciante (assist ≥ 0,9), salva metade.
+  No nível Iniciante (assist ≥ 0,9), salva metade; no Intermediário (assist ≥ 0,6), um quarto.
 - Sair da onda por cima no controle (`kickout`) dá bônus de finalização de +10% sobre o total da onda.
 
 ## 5. Competitivo: nota 0–10 de cinco juízes
