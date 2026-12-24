@@ -171,3 +171,36 @@ Princípios do HUD: minimalista; nada no terço inferior em retrato nem nos cant
 paisagem (zona dos polegares); nome da manobra no alto e ao centro; botão de pausa pequeno no canto
 superior, respeitando `env(safe-area-inset-*)`; números com algarismos tabulares; sem piscar a cada
 quadro. O jogador olha para a onda, não para o HUD.
+
+## 6. Acréscimos da rodada pós-QA
+
+Tudo aqui é opcional: a interface deduz o que falta, e o app já envia todos.
+
+**Atributos em `#ui`** (a interface liga; CSS e testes leem):
+
+| Atributo | Quando |
+|---|---|
+| `data-sobre="pausa\|contagem\|replay"` | há uma sobreposição na frente da partida (vazio = nenhuma) |
+| `data-dica="1"` | a dica do treinador está na tela (não é sobreposição: a onda continua) |
+| `data-dica-longa="1"` | a dica tem mais de 76 letras e ocupa a largura toda |
+| `data-abertura="1"` | plano de abertura da onda em curso: o HUD fica invisível, os controles já valem |
+| `data-fontes="1"` ou `"falha"` | as fontes carregadas depois do primeiro quadro já estão valendo |
+
+**`HudFrame`** ganhou: `intro` (segundos que restam do plano de abertura), `rescue` e `waveLag` (a onda está esperando o
+jogador), `heatLabel`/`heatValue` (bloco da bateria, por exemplo "Precisa de" e "6,58") e `heatTone`
+(`'agua'|'sol'|'coral'|'espuma'`).
+
+**Eventos do HUD**: `aviso` aceita `kind` (`'ultima'` para "Última seção", `'espuma'`, `'fechando'`), `in` (segundos até
+acontecer), `last`, `push`, `window`, `left`; `fim` traz `text` (frase pronta) e `reason`/`code` (`'time'`, `'wipeout'`,
+`'foam'`, `'closeout'`, `'kickout'`).
+
+**Bateria (`HeatView`)**: `ahead`, `canTurn`, `need`, `needSum`, `missing`, `statusText`, `wavesText`. Quem está atrás
+nunca lê "na frente": a frase vem pronta do app.
+
+**Pausa**: `costsWave`, `restartLabel`, `restartNote`, `quitNote`, `wavesLeft` (na bateria, reiniciar gasta a onda e a
+pausa avisa).
+
+**Resultado**: `wave.endCode`; **campeonato**: `champ.xpEarned`, `champ.heat { wavesDone, wavesTotal, interrupted }`;
+**desafio do dia**: `day.note`; **armazenamento**: `storage { ok, text }` (aviso único quando o navegador não deixa gravar).
+
+**API**: `ui.fonts = { ready, now() }` (fontes tardias aplicadas só em momento seguro, sem salto numa tela aberta).
