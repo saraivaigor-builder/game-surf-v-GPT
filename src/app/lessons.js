@@ -316,7 +316,7 @@ export const LESSONS = [
         icon: 'aereo', done: (d) => d.launches > 0,
         text: {
           direcao: 'Suba em diagonal e saia pelo lábio sem frear.',
-          borda: 'Incline para a crista e saia pelo lábio sem frear.',
+          borda: 'Segure o segundo dedo na subida e solte ao chegar no lábio: a prancha decola.',
           umtoque: 'Segure o dedo até o lábio: a prancha decola.',
         },
       },
@@ -343,9 +343,9 @@ export const LESSONS = [
       {
         icon: 'aereo', done: (d) => d.fam('backflip') > 0,
         text: {
-          direcao: 'Flip: com o segundo dedo na tela, puxe o primeiro para baixo logo depois de sair do lábio.',
-          borda: 'Flip: com o segundo dedo na tela, puxe o primeiro para baixo logo depois de sair do lábio.',
-          umtoque: 'Flip: com o segundo dedo na tela, puxe o primeiro dedo para baixo logo depois de decolar.',
+          direcao: 'Flip: com o segundo dedo na tela, puxe o primeiro para baixo ao sair do lábio. Solte antes de pousar.',
+          borda: 'Flip: com o segundo dedo na tela, puxe o primeiro para baixo ao sair do lábio. Solte antes de pousar.',
+          umtoque: 'Flip: com o segundo dedo na tela, puxe o primeiro para baixo ao decolar. Solte antes de pousar.',
         },
       },
     ],
