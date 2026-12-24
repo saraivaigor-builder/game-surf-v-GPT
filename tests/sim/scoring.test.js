@@ -234,3 +234,21 @@ test('P12. o placar bate com os eventos: soma dos combos fechados + bônus (+ me
     }
   }
 });
+
+test('P13. coerência dos juízes: uma manobra só não passa de 5,5 e duas não passam de 7 — nota alta pede onda surfada', () => {
+  const big = { quality: 1, crit: 1.35, H: 4 };
+  const one = board(); one.sc.add(trick('backflip', big), 1);
+  assert.ok(one.S.nota <= SC.NOTA_CAP[1]);
+  one.sc.finish(6, 'foam', false);
+  assert.ok(one.S.nota <= SC.NOTA_CAP[1], `uma manobra: ${one.S.nota}`);
+  for (const j of one.S.judges) assert.ok(j <= SC.NOTA_CAP[1], `juiz ${j}`);
+  const two = board(); two.sc.add(trick('backflip', big), 1); two.sc.add(trick('tubo-profundo', big), 4);
+  two.sc.finish(8, 'closed', true);
+  assert.ok(two.S.nota <= SC.NOTA_CAP[2] && two.S.nota > SC.NOTA_CAP[1], `duas manobras: ${two.S.nota}`);
+  for (const j of two.S.judges) assert.ok(j <= SC.NOTA_CAP[2]);
+  const three = board(); for (const id of ['backflip', 'tubo-profundo', 'roundhouse']) three.sc.add(trick(id, big), 1);
+  three.sc.finish(12, 'closed', true);
+  assert.ok(three.S.nota > 7, `três manobras grandes e diferentes passam de 7: ${three.S.nota}`);
+  assert.ok(SC.NOTA_CAP[2] <= 7 && SC.NOTA_CAP[1] < SC.NOTA_CAP[2]);
+});
+

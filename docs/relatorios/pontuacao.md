@@ -1,7 +1,11 @@
 # Manobras e pontuação — relatório da Fase 4
 
 Contrato: `docs/MANOBRAS-E-PONTUACAO.md`. Código: `src/sim/tricks.js`, `src/sim/scoring.js`, ligados em
-`src/sim/ride.js`. Testes: `tests/sim/tricks.test.js` (14) e `tests/sim/scoring.test.js` (12).
+`src/sim/ride.js`. Testes: `tests/sim/tricks.test.js` (20) e `tests/sim/scoring.test.js` (13).
+
+**Rodada 3 (jogador casual): seção 15.** As seções 1 a 14 descrevem a Fase 4 como entregue na rodada 2; onde a
+rodada 3 mudou uma regra (flip com o segundo dedo, teto da nota por número de manobras, carve de topo, teto de
+30 s), vale a seção 15.
 
 **Como ler os números.** Tudo aqui foi medido com robôs roteirizados dentro da simulação (`node`, passo fixo de
 1/120 s), nas ondas reais de `src/data/beaches.js` como estavam no fim desta rodada. Nenhum número veio de aparelho
@@ -345,6 +349,11 @@ Colunas: pontos e nota médios, ondas com queda (causas), duração média (p10)
 
 ## 10. Backflip
 
+**Rodada 3:** o flip passou a exigir o segundo dedo (`action` apertado no gesto, ou salto carregado) — seção 15.5 e
+tabela 11.4 de `fisica.md`. O texto e a calibração abaixo são da rodada 2, com o gesto de um dedo. Refeita com o
+botão apertado junto do puxão: o flip sai em 100% dos voos de 1 s ou mais em todas as assistências e o pouso limpo
+fica em 58–66%; sem o botão, 0 flip em 697 aéreos.
+
 O que mudou (constantes na tabela do vocabulário do ar, em `docs/relatorios/fisica.md`, seção 11.4):
 
 1. **Janela de comando**: os primeiros 0,45 s do voo ou 40% do voo previsto, o que for maior.
@@ -423,3 +432,367 @@ porque prancha 10% mais rápida passa seções que as outras perdem.
   nota do `variado` sai mais alta são Itaúna, Camburi, Bode e Itamambuca; as mais baixas, Conceição e Maresias.
   Escolha a semente olhando a onda: o robô é determinístico, mas eu não assisti às ondas renderizadas — "parecer
   surf de gente boa" foi julgado só pelos números (quedas, manobras por onda, ausência de tremedeira no comando).
+
+## 15. Rodada 3 — jogador casual
+
+### 15.1 O teste
+
+`tests/e2e/jogo-casual.cjs` (da direção) joga na página real, pelo caminho real: toque emulado por CDP →
+`InputManager` → `Intent` → simulação. O jogador arrasta um dedo só para a crista até u > 0,8 e para a base até
+u < 0,38, com 0,2 s de reação, e nunca usa o segundo dedo. Quatro praias × 3 ondas por nível:
+
+```
+node tools/build.mjs --dev --out dist-fisica --serve --port 5187
+node tests/e2e/jogo-casual.cjs 5187 arpoador,maresias,macumba,itauna iniciante 3 --verboso
+node tests/e2e/jogo-casual.cjs 5187 arpoador,maresias,macumba,itauna intermediario 3 --verboso
+node tests/e2e/jogo-pontuacao.cjs 5187 4
+```
+
+No teste, "manobras" é o número de eventos `trick` (a cavada conta), "pego pela espuma" é a onda que termina em
+`foam` ou `behind`, "queda" é a que termina em `wipeout`. As saídas abaixo são as do teste, sem as linhas de eventos
+do `--verboso`. **É Chromium sem tela com toque emulado: nenhum aparelho, ninguém jogando.**
+
+### 15.2 Antes — simulação da rodada 2, controles do começo da rodada 3
+
+Iniciante:
+
+```
+arpoador      4.5 s       0 pts  nota 0.2  manobras 0  fim wipeout=landing
+arpoador      6.5 s    3250 pts  nota 8.4  manobras 2  fim end=behind
+arpoador      6.5 s    2000 pts  nota 7.3  manobras 1  fim end=foam
+maresias      5.9 s    2770 pts  nota 8.2  manobras 1  fim end=behind
+maresias      6.2 s    2740 pts  nota 7.9  manobras 1  fim end=behind
+maresias        7 s    3380 pts  nota 8.8  manobras 2  fim end=behind
+macumba        38 s       0 pts  nota 0.0  manobras 0  fim end=closed
+macumba        46 s       0 pts  nota 0.2  manobras 0  fim end=closed
+macumba      41.2 s       0 pts  nota 0.1  manobras 0  fim end=closed
+itauna        7.3 s     600 pts  nota 3.0  manobras 1  fim end=foam
+itauna        6.8 s    1070 pts  nota 4.4  manobras 1  fim end=foam
+itauna        6.4 s    2260 pts  nota 7.0  manobras 1  fim end=foam
+
+iniciante: duração mediana 6.8 s | pontos médios 1506 | manobras por onda 0.8 | pego pela espuma 67% | quedas 8%
+ FALHA duração mediana ≥ 16 s
+ FALHA pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+ FALHA pego pela espuma em no máximo 15% das ondas
+  ok   quedas em no máximo 10% das ondas
+ FALHA nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+ FALHA nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+```
+
+Intermediário:
+
+```
+arpoador      6.4 s    2240 pts  nota 7.7  manobras 1  fim end=foam
+arpoador      6.3 s    2110 pts  nota 7.6  manobras 1  fim end=foam
+arpoador      6.5 s    2420 pts  nota 8.1  manobras 1  fim end=foam
+maresias      6.2 s    1580 pts  nota 6.0  manobras 1  fim end=behind
+maresias      6.6 s    2410 pts  nota 7.4  manobras 1  fim end=foam
+maresias      6.6 s    2980 pts  nota 8.2  manobras 1  fim end=foam
+macumba      36.7 s       0 pts  nota 0.0  manobras 0  fim end=closed
+macumba      38.7 s       0 pts  nota 0.0  manobras 0  fim end=closed
+macumba      32.1 s       0 pts  nota 0.0  manobras 0  fim end=closed
+itauna        7.2 s    1850 pts  nota 6.1  manobras 2  fim end=behind
+itauna        7.2 s    1860 pts  nota 5.9  manobras 2  fim end=behind
+itauna        6.6 s     730 pts  nota 3.2  manobras 1  fim end=foam
+
+intermediario: duração mediana 6.6 s | pontos médios 1515 | manobras por onda 0.9 | pego pela espuma 75% | quedas 0%
+ FALHA duração mediana ≥ 13 s
+ FALHA pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+ FALHA pego pela espuma em no máximo 25% das ondas
+  ok   quedas em no máximo 30% das ondas
+ FALHA nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+ FALHA nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+```
+
+### 15.3 Controle — simulação da rodada 2 com os controles de agora
+
+O resto da página mudou durante a rodada (a direção avisou que o mapeamento do esquema Direção estava passando
+para os eixos reais da tela), então comparar 15.2 com 15.4 mistura dois efeitos. Para separar, montei fora do
+repositório uma cópia da página com os cinco arquivos de `src/sim/` que eu mudei (`surfer`, `ride`, `tricks`,
+`scoring`, `constants`) na versão da rodada 2 e todo o resto como estava no fim desta rodada, e rodei o mesmo teste:
+
+Iniciante:
+
+```
+arpoador     41.8 s    5980 pts  nota 9.8  manobras 5  fim end=closed
+arpoador     41.1 s    6180 pts  nota 9.8  manobras 4  fim end=closed
+arpoador     38.9 s    5800 pts  nota 9.7  manobras 5  fim end=closed
+maresias     17.4 s    7480 pts  nota 9.7  manobras 6  fim end=behind
+maresias     19.6 s    7360 pts  nota 9.7  manobras 6  fim end=closed
+maresias     18.9 s    7950 pts  nota 9.6  manobras 7  fim end=behind
+macumba      28.8 s    2580 pts  nota 7.8  manobras 2  fim end=behind
+macumba      40.8 s    2620 pts  nota 8.0  manobras 2  fim end=behind
+macumba      38.3 s       0 pts  nota 0.1  manobras 0  fim end=closed
+itauna       18.6 s   16260 pts  nota 9.7  manobras 8  fim end=foam
+itauna       24.1 s    3965 pts  nota 9.2  manobras 7  fim wipeout=landing
+itauna        8.5 s    3200 pts  nota 8.4  manobras 2  fim end=foam
+
+iniciante: duração mediana 28.8 s | pontos médios 5781 | manobras por onda 4.5 | pego pela espuma 50% | quedas 8%
+  ok   duração mediana ≥ 16 s
+  ok   pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+ FALHA pego pela espuma em no máximo 15% das ondas
+  ok   quedas em no máximo 10% das ondas
+ FALHA nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+ FALHA nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+(código de saída 1)
+```
+
+Intermediário:
+
+```
+arpoador     40.5 s    6460 pts  nota 9.8  manobras 5  fim end=closed
+arpoador     38.4 s    6450 pts  nota 9.8  manobras 6  fim end=closed
+arpoador     41.4 s    6410 pts  nota 9.8  manobras 6  fim end=closed
+maresias     15.4 s       0 pts  nota 9.5  manobras 4  fim wipeout=landing
+maresias     12.9 s       0 pts  nota 9.1  manobras 3  fim wipeout=landing
+maresias     12.9 s       0 pts  nota 8.9  manobras 3  fim wipeout=landing
+macumba      34.7 s   11265 pts  nota 9.6  manobras 23  fim end=behind
+macumba      35.5 s    2210 pts  nota 6.7  manobras 2  fim end=closed
+macumba      43.6 s    2110 pts  nota 6.6  manobras 2  fim end=closed
+itauna       10.9 s       0 pts  nota 8.5  manobras 2  fim wipeout=landing
+itauna       35.1 s    2440 pts  nota 7.5  manobras 1  fim end=closed
+itauna       34.9 s    6250 pts  nota 9.7  manobras 4  fim end=closed
+
+intermediario: duração mediana 35.1 s | pontos médios 3633 | manobras por onda 5.1 | pego pela espuma 8% | quedas 33%
+  ok   duração mediana ≥ 13 s
+  ok   pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+  ok   pego pela espuma em no máximo 25% das ondas
+ FALHA quedas em no máximo 30% das ondas
+ FALHA nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+ FALHA nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+(código de saída 1)
+```
+
+Leitura: com os controles de agora o casual já durava mais do que em 15.2 (não investiguei por quê; a diferença
+está fora de `src/sim/`), mas os defeitos continuavam: espuma em metade das ondas do Iniciante, um terço de quedas
+no Intermediário (pouso), backflip por acidente com notas de 9,2 a 9,8 em ondas de 4 a 8 manobras, nota acima de 7
+com uma ou duas manobras, Macumba com 0 a 2 manobras em cinco das seis ondas, e ondas de 35 a 44 s.
+
+### 15.4 Depois — simulação da rodada 3, controles de agora
+
+Iniciante:
+
+```
+arpoador     30.4 s    2840 pts  nota 5.7  manobras 17  fim end=time
+arpoador     30.2 s    4155 pts  nota 5.5  manobras 16  fim end=time
+arpoador       30 s    2370 pts  nota 5.6  manobras 13  fim end=time
+maresias     18.7 s    5420 pts  nota 5.7  manobras 7  fim end=closed
+maresias     15.4 s    1900 pts  nota 4.6  manobras 5  fim end=closed
+maresias     20.1 s    2010 pts  nota 4.7  manobras 7  fim end=closed
+macumba        30 s    1000 pts  nota 2.7  manobras 14  fim end=time
+macumba        30 s     960 pts  nota 3.1  manobras 16  fim end=time
+macumba        30 s     980 pts  nota 3.0  manobras 16  fim end=time
+itauna         30 s    4515 pts  nota 5.7  manobras 13  fim end=time
+itauna         30 s    2170 pts  nota 4.6  manobras 10  fim end=time
+itauna         30 s    3480 pts  nota 5.1  manobras 7  fim end=time
+
+iniciante: duração mediana 30 s | pontos médios 2650 | manobras por onda 11.8 | pego pela espuma 0% | quedas 0%
+  ok   duração mediana ≥ 16 s
+  ok   pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+  ok   pego pela espuma em no máximo 15% das ondas
+  ok   quedas em no máximo 10% das ondas
+  ok   nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+  ok   nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+(código de saída 0)
+```
+
+Intermediário:
+
+```
+arpoador       30 s    4260 pts  nota 5.8  manobras 16  fim end=time
+arpoador     13.6 s    1460 pts  nota 4.0  manobras 3  fim end=foam
+arpoador       30 s    2380 pts  nota 5.5  manobras 14  fim end=time
+maresias     20.8 s    1850 pts  nota 5.2  manobras 5  fim end=closed
+maresias     24.9 s    3675 pts  nota 5.3  manobras 8  fim end=closed
+maresias     22.1 s    3390 pts  nota 5.6  manobras 6  fim end=closed
+macumba        30 s    3405 pts  nota 4.7  manobras 20  fim end=time
+macumba        30 s    2865 pts  nota 5.6  manobras 11  fim end=time
+macumba        30 s    4880 pts  nota 4.6  manobras 20  fim end=time
+itauna         22 s    1740 pts  nota 4.4  manobras 5  fim end=closed
+itauna       30.5 s    2120 pts  nota 4.7  manobras 9  fim end=time
+itauna         30 s    1930 pts  nota 4.5  manobras 7  fim end=time
+
+intermediario: duração mediana 30 s | pontos médios 2830 | manobras por onda 10.3 | pego pela espuma 8% | quedas 0%
+  ok   duração mediana ≥ 13 s
+  ok   pelo menos 3 manobras por onda, em média
+  ok   pelo menos 1.200 pontos por onda, em média
+  ok   pego pela espuma em no máximo 25% das ondas
+  ok   quedas em no máximo 30% das ondas
+  ok   nenhum backflip por acidente (o casual nunca usa o segundo dedo)
+  ok   nenhuma onda com nota acima de 7 com menos de 3 manobras
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+(código de saída 0)
+```
+
+Regras de ouro na página real (`jogo-pontuacao.cjs 5187 4`; cada célula é pontos (nota) de uma onda):
+
+```
+parado    0 (0.17)  0 (0.13)  0 (0)  0 (0.07)  | média 0 nota 0.09
+batucada  0 (0.07)  0 (0)  430 (2.47)  0 (0)  | média 108 nota 0.64
+ritmo     7620 (7.07)  2535 (4.4)  15570 (6.47)  5570 (5.97)  | média 7824 nota 5.98
+  ok   parado: zero ponto em todas as ondas
+  ok   parado: nota ≤ 0,5 em todas as ondas
+  ok   batucada: média de pontos abaixo da metade de quem surfa no ritmo
+  ok   batucada: nota média abaixo de 2,0
+  ok   quem surfa no ritmo pontua em pelo menos metade das ondas
+  ok   nenhum toque abriu a pausa
+  ok   sem erros de página
+(código de saída 0)
+```
+
+Variação entre execuções. A primeira medição do Iniciante nesta rodada reprovou em quedas (33%: o casual segura o
+dedo para baixo no ar e pousava no plano), o que levou ao corte da deriva da seção 12.4 de `fisica.md`. Depois dele
+rodei o teste completo três vezes, em versões sucessivas da simulação, e as metas fecharam nas três:
+
+| Execução | Iniciante: espuma | quedas | Intermediário: espuma | quedas | Batucada (pontos / nota) |
+|---|---:|---:|---:|---:|---:|
+| 1ª | 0% | 0% | 17% | 8% | 158 / 0,89 |
+| 2ª | 0% | 8% | 0% | 17% | 0 / 0,04 |
+| 3ª (a de cima, simulação final) | 0% | 0% | 8% | 0% | 108 / 0,64 |
+
+A queda de 8% do Iniciante na 2ª era um pouso com o equilíbrio já gasto, que o "pouso poupado" (12.4) passou a
+perdoar. Doze ondas por nível é amostra pequena: uma onda vale 8 pontos percentuais, e a meta de quedas do Iniciante
+(10%) só comporta uma.
+
+### 15.5 O que mudou nas regras
+
+**A. A espuma.** Física (`fisica.md`, seção 12): a onda espera quem ficou para trás, a espuma empurra e dá de 2 a
+3 s para voltar, e a cavada fecha sozinha no pé da onda — tudo proporcional à assistência (cheio no Iniciante,
+metade no Intermediário, nada de 0,3 para baixo). Na pontuação: tubo fechado por um empurrão não paga, nenhum tubo
+abre durante a janela, e a curva que a assistência faz sozinha não conta como guiar o tubo.
+
+**B. Backflip e coerência dos juízes.**
+- O flip exige o segundo dedo (tabela 11.4 de `fisica.md`). Sem ele, puxar para baixo no ar só ajusta a descida.
+  O aéreo de um dedo continua: empurrar para cima através do lábio decola e paga como `aereo`.
+- **Teto da nota pelo número de manobras** (`SC.NOTA_CAP [0; 5,5; 7,0]`): com uma manobra pontuada a nota não passa
+  de 5,5; com duas, de 7,0; de três em diante vale a fórmula inteira. Vale também para cada juiz. A cavada conta
+  como manobra, igual ao teste. Os pontos não têm teto: só a nota. (Teste P13.)
+
+**C. Onda de escola paga.**
+- **Carve de topo** (`TR.TOPTURN_*`): em face sem lábio para bater, a troca de direção no terço de cima (já depois
+  do filtro que exige ter subido a face) vale `carve` (base 360) quando a trajetória vira ≥ 75°, dura ≥ 0,3 s,
+  carrega ≥ 1,1 g, entra a ≥ 5 m/s e o dedo não está tremendo (`turnEnd.jitter < 2,0`). Qualidade
+  `0,2 + 0,8 × (0,4·ângulo 75→110° + 0,3·g 1,1→2,4 + 0,3·velocidade 5→9 m/s)`.
+- Na Macumba, pela página real, o casual do Iniciante recebe na primeira subida `cavada` 100 + `carve` 320–340; na
+  segunda, 50–60 + 180–210; na terceira, 30 + 90; daí para baixo (10–20 + 20–60) pela punição de repetição. Total
+  de 960 a 1.000 pontos em 30 s para quem só repete a mesma curva. No Intermediário o mesmo jogador chega ao topo
+  com mais velocidade, decola e mistura aéreo, rasgada, snap e batida: 2.865 a 4.880 pontos. A cavada sozinha
+  continua valendo pouco (≤ 150; teste M16).
+- **Teto de 30 s**: a onda termina em pé com `end.reason: 'time'` (aviso "Última seção" 2,5 s antes). Macumba tinha
+  38,8 s de onda.
+- O zigue-zague nervoso continua em zero (tabela 15.8).
+
+### 15.6 O casual dentro da simulação
+
+Robô `casual` (`src/sim/bots.js`: lê a cada 0,1 s, reage 0,2 s depois, nunca aperta o botão), Arpoador, Maresias,
+Macumba e Itaúna × 6 sementes = 24 ondas por linha:
+
+| Assist. | Duração mediana | Pontos (média) | Manobras por onda | Pego pela espuma | Quedas | Backflips | Nota > 7 com < 3 manobras |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 30,0 s | 3030 | 14,4 | 0% | 0% | 0 | 0 |
+| 0,65 | 30,0 s | 3000 | 12,5 | 0% | 0% | 0 | 0 |
+| 0,3 | 11,3 s | 1283 | 6,6 | 25% | 58% | 0 | 0 |
+| 0 | 9,5 s | 836 | 4,8 | 54% | 58% | 0 | 0 |
+
+Com assistência 0,3 e 0 (sem perdão) o mesmo jogador dura 10–11 s e cai em mais da metade das ondas: o perdão é da
+assistência, não da onda.
+
+### 15.7 Escada dos robôs depois da rodada 3 — onda de teste de 2 m, 30 sementes
+
+| Bot (assistência) | Pontos: média | p10 | p90 | Nota: média | p10 | p90 | Ondas com queda |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| parado (1) | 0 | 0 | 0 | 0.07 | 0.0 | 0.1 | 0% |
+| reto (1) | 0 | 0 | 0 | 0.07 | 0.0 | 0.1 | 0% |
+| aleatório (1) | 563 | 0 | 1620 | 1.83 | 0.1 | 3.8 | 0% |
+| aleatório (0,65) | 14 | 0 | 0 | 0.12 | 0.0 | 0.2 | 7% |
+| iniciante (1) | 1992 | 1550 | 2390 | 4.38 | 3.8 | 5.2 | 0% |
+| iniciante, mãos humanas (1) | 1923 | 1120 | 2805 | 4.37 | 3.2 | 5.3 | 0% |
+| pump (0,65) | 2084 | 1440 | 2805 | 4.00 | 3.3 | 4.9 | 0% |
+| cavada+batida (0,65) | 4100 | 2460 | 5115 | 5.69 | 5.2 | 6.0 | 0% |
+| cavada+batida, mãos humanas (0,65) | 4718 | 2720 | 6100 | 6.01 | 5.4 | 6.7 | 0% |
+| aéreo (0,65) | 3076 | 2580 | 3220 | 5.28 | 4.8 | 5.6 | 0% |
+| tubo (0,65) | 1111 | 0 | 2320 | 2.93 | 0.0 | 5.7 | 0% |
+| variado (0,65) | 10615 | 6990 | 13625 | 7.29 | 6.6 | 7.9 | 0% |
+| variado, mãos humanas (0,65) | 8599 | 5470 | 12875 | 6.87 | 5.8 | 8.0 | 0% |
+| excelente (0,65) | 17353 | 10680 | 24050 | 9.00 | 8.4 | 9.5 | 0% |
+| excelente (0,3) | 16110 | 9360 | 23025 | 9.16 | 8.7 | 9.6 | 0% |
+| excelente (0) | 14062 | 8220 | 20365 | 8.85 | 8.1 | 9.3 | 0% |
+
+A ordem pedida se mantém: iniciante 1.992 < cavada+batida 4.100 < variado 10.615 < excelente 17.353 (notas 4,4 <
+5,7 < 7,3 < 9,0). Em relação à rodada 2 (seção 4) os valores subiram um pouco (iniciante 1.804 → 1.992,
+cavada+batida 3.813 → 4.100, variado 9.476 → 10.615, excelente 14.116 → 17.353) porque com assistência as ondas
+duram mais. **Atenção: o aleatório no Iniciante subiu.** Na onda de teste foi de 26 pontos / nota 0,18 para 563 / 1,83; nas
+14 praias reais (tabela 15.8), de 19 / 0,21 para **532 / 2,06 — acima do 2,0 que eu usava como régua**. Ele agora
+sobrevive 27 s em vez de 6 s (a espuma empurra em vez de encerrar: 1,5 empurrão por onda) e em 27 s de comandos ao
+acaso algum acerta: 1,3 manobra por onda, sobretudo floater (18 em 42 ondas, 38% dos pontos) e carve. Nas mesmas
+14 praias, no Iniciante, o robô iniciante faz 1.474 / 3,51 e o casual 3.275 / 5,06, então quem surfa continua bem à
+frente de quem batuca; mas a folga diminuiu e eu não a recuperei. No Intermediário o aleatório faz 14–35 pontos
+(nota 0,1–0,3), e na página real, que roda no nível padrão, a batucada ficou em 0 a 158 pontos de média nas três
+execuções (nota 0,04 a 0,89; tabela em 15.4).
+
+As tabelas das seções 4 a 11 são da rodada 2 e não foram regeradas uma a uma.
+
+### 15.8 Zigue-zague e aleatório (14 praias × 3 sementes por linha)
+
+| Robô | Assist. | Pontos | Nota | Ondas com queda | Duração | Manobras por onda |
+|---|---:|---:|---:|---:|---:|---|
+| zigue-zague 40 ms | 1 | 15 | 0.16 | 0% | 25 s | tailslide 0.0 |
+| zigue-zague 320 ms | 1 | 10 | 0.15 | 0% | 25 s | snap 0.0 tailslide 0.0 |
+| zigue-zague 500 ms | 1 | 266 | 1.19 | 0% | 26 s | tailslide 0.4 batida 0.1 snap 0.1 carve 0.0 |
+| zigue-zague 750 ms | 1 | 2708 | 4.48 | 0% | 25 s | cavada 4.6 carve 2.8 tailslide 2.0 snap 0.4 batida 0.2 aereo 0.2 |
+| zigue-zague 1000 ms | 1 | 6094 | 5.90 | 0% | 25 s | cavada 5.0 aereo 2.4 snap 1.6 tailslide 1.4 batida 1.1 carve 1.1 rasgada 0.2 |
+| aleatório | 1 | 532 | 2.06 | 0% | 27 s | floater 0.4 carve 0.3 cavada 0.2 rasgada 0.1 tailslide 0.1 aereo 0.1 air-reverse 0.0 |
+| cavada+batida | 1 | 3656 | 4.73 | 0% | 25 s | cavada 9.8 batida 5.4 snap 3.2 carve 0.8 tailslide 0.1 rasgada 0.0 |
+| variado | 1 | 7092 | 7.47 | 0% | 26 s | cavada 3.0 snap 1.6 aereo 1.0 tubo 0.8 carve 0.5 batida 0.5 roundhouse 0.3 |
+| excelente | 1 | 10562 | 8.34 | 0% | 26 s | cavada 2.1 snap 1.1 tubo 0.9 aereo-grab 0.7 air-reverse 0.5 batida 0.5 aereo-360 0.4 |
+| zigue-zague 40 ms | 0,65 | 0 | 0.10 | 0% | 24 s | — |
+| zigue-zague 320 ms | 0,65 | 7 | 0.14 | 0% | 25 s | tailslide 0.0 |
+| zigue-zague 500 ms | 0,65 | 612 | 1.91 | 0% | 25 s | tailslide 0.7 snap 0.4 batida 0.2 tubo 0.0 tubo-profundo 0.0 cavada 0.0 |
+| zigue-zague 750 ms | 0,65 | 3125 | 5.32 | 7% | 25 s | cavada 6.4 tailslide 3.9 carve 1.5 batida 0.4 snap 0.3 aereo 0.1 tubo 0.1 |
+| zigue-zague 1000 ms | 0,65 | 7114 | 6.34 | 5% | 25 s | cavada 5.7 tailslide 3.0 aereo 2.1 batida 1.9 snap 0.8 carve 0.4 floater 0.2 |
+| aleatório | 0,65 | 35 | 0.27 | 43% | 9 s | cutback 0.0 cavada 0.0 rasgada 0.0 carve 0.0 |
+| cavada+batida | 0,65 | 3295 | 5.28 | 0% | 26 s | cavada 11.2 batida 8.5 snap 1.6 carve 0.3 tailslide 0.1 |
+| variado | 0,65 | 8217 | 7.54 | 0% | 25 s | cavada 3.3 batida 1.6 snap 1.3 tubo 1.0 aereo 0.9 carve 0.3 floater 0.2 |
+| excelente | 0,65 | 11209 | 8.54 | 0% | 25 s | cavada 2.2 batida 1.1 tubo 1.0 snap 0.8 aereo-grab 0.7 aereo-360 0.5 air-reverse 0.5 |
+| zigue-zague 40 ms | 0 | 0 | 0.10 | 0% | 6 s | — |
+| zigue-zague 320 ms | 0 | 0 | 0.10 | 0% | 7 s | — |
+| zigue-zague 500 ms | 0 | 104 | 0.73 | 17% | 7 s | tailslide 0.1 cutback 0.1 carve 0.0 |
+| zigue-zague 750 ms | 0 | 0 | 0.25 | 55% | 5 s | cavada 0.1 tailslide 0.1 |
+| zigue-zague 1000 ms | 0 | 643 | 2.73 | 10% | 5 s | tailslide 0.8 cavada 0.4 carve 0.0 snap 0.0 aereo 0.0 |
+| aleatório | 0 | 33 | 0.28 | 7% | 6 s | snap 0.0 cutback 0.0 |
+| cavada+batida | 0 | 1095 | 4.79 | 64% | 17 s | cavada 7.2 batida 6.9 tailslide 0.1 snap 0.0 carve 0.0 reentry 0.0 |
+| variado | 0 | 7958 | 7.47 | 14% | 24 s | cavada 3.2 batida 2.5 tubo 1.5 aereo 1.0 snap 0.4 tailslide 0.3 floater 0.3 |
+| excelente | 0 | 9358 | 8.45 | 17% | 23 s | cavada 2.5 batida 1.7 tubo 1.4 air-reverse 0.7 aereo-360 0.6 aereo-grab 0.5 snap 0.4 |
+
+O zigue-zague de 40 ms e o de 320 ms ficam em 0–15 pontos em todas as assistências. O de 1.000 ms no Iniciante, que
+na rodada 2 fazia 0,6 backflip por onda sem querer, não faz mais nenhum.
+
+### 15.9 O que não fechou
+
+- **Teto de 30 s com folga de até ≈ 1 s**: quem está no ar aos 30 s pousa antes de a onda encerrar (na página saíram
+  ondas de 30,2 a 30,5 s).
+- **O reto para a praia ainda encosta no pé da onda** com assistência (u até −0,03 por 1 a 3 s somados); não vai
+  mais para o flat (`fisica.md`, 12.3).
+- **Macumba para quem só repete**: 960–1.000 pontos em 30 s no Iniciante, abaixo da média pedida de 1.200 (a média
+  das quatro praias fecha com folga). A punição de repetição é a regra existente; mexer nela muda a escada.
+- **Aleatório no Iniciante com menos folga**: 532 pontos / nota 2,06 nas 14 praias (era 19 / 0,21), porque agora
+  sobrevive a onda inteira (15.7). A regra de ouro da página (batucada no nível padrão) continua fechando.
+- **Casual que só faz aéreo**: em Maresias, Arpoador e Itaúna o sobe-e-desce vira uma sequência de aéreos simples
+  (740, 520, 340, 200, 80…). Zero backflip, nota 4,6–5,8, mas pouca variedade: falta o jogo ensinar a variar.
+- Nada foi testado em aparelho nem com pessoas.

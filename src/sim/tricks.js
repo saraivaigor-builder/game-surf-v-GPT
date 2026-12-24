@@ -44,7 +44,7 @@ export const TR = {
   // snap, rasgada, carve
   SNAP_ANG: 70, SNAP_T: 0.45, SNAP_RATE: 3.5, SNAP_LIP_ANG: 55, SNAP_LIP_T: 0.5,
   RASGADA_ANG: 100, RASGADA_G: 1.5, RASGADA_U: 0.7,
-  TOPTURN_ANG: 75, TOPTURN_T: 0.3, TOPTURN_G: 1.1, TOPTURN_V: 5,   // carve de topo: troca de direção no terço de cima com velocidade
+  TOPTURN_ANG: 75, TOPTURN_T: 0.3, TOPTURN_G: 1.1, TOPTURN_V: 5, TOPTURN_JIT: 2.0,   // carve de topo: troca de direção no terço de cima com velocidade
   CARVE_ANG: 120, CARVE_T: 0.8, CARVE_SLIDE: 0.3,
   LAYBACK_ACT: 0.6, LAYBACK_G: 1.8, LAYBACK_ANG: 80,
   TAILSLIDE_T: 0.38, TAILSLIDE_ANG: 60,
@@ -230,9 +230,10 @@ export class TrickRecognizer {
     } else if (pa >= TR.CARVE_ANG && e.duration >= TR.CARVE_T && e.slide < TR.CARVE_SLIDE) {
       id = 'carve';
       q = 0.5 * smooth(TR.CARVE_ANG, 175, pa) + 0.3 * smooth(1.2, 2.0, e.gPeak) + 0.2 * smooth(0.6, 0.9, e.speedOut / Math.max(1, e.speedIn));
-    } else if (pa >= TR.TOPTURN_ANG && e.duration >= TR.TOPTURN_T && e.gPeak >= TR.TOPTURN_G && sp >= TR.TOPTURN_V) {
+    } else if (pa >= TR.TOPTURN_ANG && e.duration >= TR.TOPTURN_T && e.gPeak >= TR.TOPTURN_G && sp >= TR.TOPTURN_V && (e.jitter ?? 0) < TR.TOPTURN_JIT) {
       // face cheia, sem lábio para bater: a troca de direção de verdade no terço de cima, com velocidade, é um carve de topo
-      // (já passou por `climbed`: subiu ≥ CLIMB da face e chegou ao terço de cima — o zigue-zague nervoso não chega aqui)
+      // (já passou por `climbed`: subiu ≥ CLIMB da face e chegou ao terço de cima; e o dedo não pode estar tremendo:
+      //  curva que a onda fez sozinha debaixo de um zigue-zague nervoso não é manobra)
       id = 'carve';
       q = 0.2 + 0.8 * (0.4 * smooth(TR.TOPTURN_ANG, 110, pa) + 0.3 * smooth(TR.TOPTURN_G, 2.4, e.gPeak) + 0.3 * smooth(TR.TOPTURN_V, 9, sp));
     }

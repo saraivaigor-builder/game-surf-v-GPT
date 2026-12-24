@@ -56,6 +56,8 @@ export function makeSurferState(side = 1, stance = 'regular') {
     kick: 0,                       // 0..1 progresso da saída por trás
     airKind: '',                   // 'air' | 'float' quando no ar
     closeIn: 99,                   // segundos até a próxima seção que fecha começar a quebrar (99 = nenhuma à vista)
+    waveLag: 0,                    // quanto a onda já esperou pelo surfista (s): relógio da onda = t − waveLag
+    rescue: 0,                     // > 0: a espuma está empurrando de volta para a face (segundos que restam da janela)
     closeDist: 999,                // metros do surfista até o começo dessa seção
     closeLen: 0,                   // comprimento dela (m)
     exiting: false,                // a onda acabou: endireitando e saindo na espuma
@@ -69,7 +71,8 @@ export class Surfer {
    *          emit?:(ev:object)=>void, K?:object}} o
    */
   constructor(wave, o = {}) {
-    this.wave = wave;
+    // a simulação consulta a onda crua no relógio da onda (t − lag); o invólucro elástico (ride.wave) só guarda o atraso para quem desenha
+    this.el = wave.base ? wave : null; this.wave = wave.base || wave; this.lag = 0;
     const K = this.K = o.K || K_DEFAULT;
     this.assist = clamp(o.assist ?? 0.5, 0, 1);
     this.emit = o.emit || (() => {});
@@ -131,7 +134,7 @@ export class Surfer {
     this.brakeT = 0; this.brakeA = 0; this.deepT = 0; this.tubeActT = 0; this.ballPhi = K.FOAMBALL_PHI; this.exitT = 0; this.exitReason = ''; this.warned = -1; this.closeIdx = 0; this.warnedTube = -1; this.tubeIdx = 0; this.launchCharge = 0; this.airU = 1; this.autoB = false; this.pushT = 0; this.pushN = 0; this.warnedEnd = false;
     this.caughtT = 0; this.closedOverT = -99; this.cdPrev = 0; this.gainT = 0; this.warnedFoam = -1;
     // curva em curso
-    this.turn = { on: false, dir: 1, ang: 0, dur: 0, durA: 0, quiet: 0, fired: false, peak: 0, gPeak: 0, slide: 0, u0: 0, u1: 0, uMin: 0, uMax: 0,
+    this.turn = { on: false, dir: 1, ang: 0, dur: 0, durA: 0, quiet: 0, fired: false, peak: 0, gPeak: 0, jit: 0, slide: 0, u0: 0, u1: 0, uMin: 0, uMax: 0,
       v0: 0, v1: 0, psi0: 0, psi1: 0, pivot: 0, lip: false, foam: false, t0: 0, slideT: 0, actT: 0, cd0: 0, cdMin: 0, sigMax: 0, gSum: 0 };
     this.spawn(o.startTime ?? K.SPAWN_T);
   }
@@ -141,6 +144,7 @@ export class Surfer {
   /** Referencial local em (s, u, t). Se reuse, a coluna central já está calculada em this.col. */
   _frame(s, u, t, reuse) {
     const w = this.wave, F = this.F;
+    t -= this.lag;
     const col = reuse ? this.col : w.column(s, t, this.col);
     const p = w.front(col, u, _p);
     F.y = p.y; F.z = p.z; F.J = p.J;
@@ -181,7 +185,7 @@ export class Surfer {
     const st = this.state, K = this.K, w = this.wave;
     this.t0 = t0;
     st.t = t0; st.phase = 'drop';
-    st.s = w.curlS(t0) + K.SPAWN_AHEAD; st.u = K.SPAWN_U;
+    st.s = w.curlS(t0 - this.lag) + K.SPAWN_AHEAD; st.u = K.SPAWN_U;
     const F = this._frame(st.s, st.u, t0, false);
     st.pos.x = st.s; st.pos.y = F.y; st.pos.z = F.z;
     const v0 = K.SPAWN_SPEED * this.hScale, a = K.SPAWN_ANGLE;
@@ -302,15 +306,7 @@ export class Surfer {
       this.uHold = clamp(u + 0.22 * vy / J, 0.15, 0.86);
       press = K.PRESS_MIN + (1 - K.PRESS_MIN) * Math.pow(im, K.PRESS_EXP);
     }
-    // com assistência a cavada fecha sozinha no pé da onda: quem aponta para a base não vai parar no flat
     this.autoB = false;
-    if (a > 0 && dy < 0 && u < K.BOTTOM_U) {
-      const kb = a * (1 - smooth(K.BOTTOM_U0, K.BOTTOM_U, u));
-      this.autoB = kb > 0.3;                     // quem guia aqui é a assistência (não conta como guiar o tubo)
-      dy *= 1 - kb;
-      if (dx > -0.3 && dx < 0.6 * kb) dx = 0.6 * kb;
-      const m2 = Math.hypot(dx, dy) || 1; dx /= m2; dy /= m2;
-    }
     const dirx = ix > 0.3 ? 1 : ix < -0.3 ? -1 : this.lineDir;
 
     // ── o lábio vem aí? ──
@@ -349,9 +345,15 @@ export class Surfer {
         dx = lerp(dx, dirx * 0.94, a); dy = lerp(dy, -0.34, a);
         const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
         if (press < 0.92 * a) press = 0.92 * a;
-      } else if (dy < 0 && u < 0.32 && !neutral) {
-        const f = a * smooth(0.32, 0.05, u);
-        dx = lerp(dx, dirx, f); dy = lerp(dy, 0.12, f);
+      } else if (dy < 0 && u < K.BOTTOM_U && !neutral) {
+        // com assistência a cavada fecha sozinha no pé da onda: quem aponta para a base não vai parar no flat
+        // (cheia do Intermediário para cima; no flat a prancha já aponta de volta para a face)
+        // (na face baixa, proporcional à assistência, como sempre; bem no pé da onda, cheia do Intermediário para cima)
+        let f = a * smooth(K.BOTTOM_U, K.BOTTOM_U0, u);
+        const foot = Math.min(1, a / K.BOTTOM_A) * smooth(K.BOTTOM_FOOT, 0, u);
+        if (foot > f) f = foot;
+        this.autoB = f > 0.3;                    // quem guia aqui é a assistência (não conta como guiar o tubo)
+        dx = lerp(dx, dirx, f); dy = lerp(dy, K.BOTTOM_UP, f);
         const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
       }
     }
@@ -463,7 +465,7 @@ export class Surfer {
     V.x = vx1 * F.esx; V.y = vx1 * F.esy + vy1 * F.tuy; V.z = vx1 * F.esz + vy1 * F.tuz;
     const pxn = P.x + V.x * dt, pyn = P.y + V.y * dt, pzn = P.z + V.z * dt;
     const t1 = st.t + dt;
-    w.column(pxn, t1, col);
+    w.column(pxn, t1 - this.lag, col);
     let un = this._project(pyn, pzn, u);
     this.lipT += dt;
 
@@ -630,7 +632,7 @@ export class Surfer {
     const ao = om < 0 ? -om : om;
     if (!T.on) {
       if (ao > 1.0) {
-        T.on = true; T.dir = sgn(om); T.ang = 0; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0;
+        T.on = true; T.dir = sgn(om); T.ang = 0; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0; T.jit = this.jit;
         T.u0 = T.u1 = T.uMin = T.uMax = u; T.v0 = T.v1 = sp; T.psi0 = T.psi1 = psiV; T.pivot = 0; T.lip = false; T.foam = false; T.t0 = st.t;
         T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = st.curlDist; T.sigMax = st.sig; T.gSum = 0;
       }
@@ -644,6 +646,7 @@ export class Surfer {
       if (sgn(this.omR) === T.dir) {
         const gl = (L < 0 ? -L : L) / G;
         if (gl > T.gPeak) T.gPeak = gl;
+        if (this.jit > T.jit) T.jit = this.jit;
         if (st.slide > T.slide) T.slide = st.slide;
         if (st.slide > 0.5) T.slideT += dt;
         T.gSum += gl * dt;
@@ -685,7 +688,7 @@ export class Surfer {
     this.emit({
       type: 'turnEnd', t: st.t, kind, rot: T.dir, angle: ang / DEG, pathAngle: Math.abs(wrapPi(psi1 - T.psi0)) / DEG, reverse,
       dirIn: c0, dirOut: c1, upIn: s0, upOut: s1,
-      duration: T.durA, peakRate: T.peak, gPeak: T.gPeak, pivot: Math.abs(T.pivot) / DEG,
+      duration: T.durA, peakRate: T.peak, gPeak: T.gPeak, pivot: Math.abs(T.pivot) / DEG, jitter: T.jit,
       slide: T.slide, slideTime: T.slideT, action: T.durA > 0 ? Math.min(1, T.actT / T.durA) : 0, gAvg: T.durA > 0 ? T.gSum / T.durA : 0,
       u0: T.u0, u1: T.u1, uMin: T.uMin, uMax: T.uMax, speedIn: T.v0, speedOut: T.v1,
       lip: T.lip, foam: T.foam, s: st.s, phi: st.phi, sig: st.sig, sigMax: T.sigMax, curlDist: st.curlDist, curlDist0: T.cd0, curlDistMin: T.cdMin, t0: T.t0,
@@ -697,7 +700,7 @@ export class Surfer {
     this._closeTurn();
     const T = this.turn, d = wrapPi(psi1 - psi0);
     if (d > -0.3 && d < 0.3) return;
-    T.on = true; T.dir = sgn(d); T.ang = d; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0;
+    T.on = true; T.dir = sgn(d); T.ang = d; T.dur = 0; T.durA = 0; T.quiet = 0; T.fired = false; T.peak = 0; T.gPeak = 0; T.slide = 0; T.jit = this.jit;
     T.u0 = T.u1 = T.uMin = T.uMax = u; T.v0 = T.v1 = sp; T.psi0 = psi0; T.psi1 = psi1; T.pivot = d; T.lip = true; T.foam = false; T.t0 = this.state.t;
     T.slideT = 0; T.actT = 0; T.cd0 = T.cdMin = this.state.curlDist; T.sigMax = this.state.sig; T.gSum = 0;
     this.omV = 0;
@@ -900,7 +903,7 @@ export class Surfer {
     const hAbove = P.y - this.airY0;
     if (hAbove > st.airHeight) st.airHeight = hAbove;
 
-    w.column(P.x, st.t, col); this.colOk = false;
+    w.column(P.x, st.t - this.lag, col); this.colOk = false;
     // pousou em cima do lábio lançado?
     if (isAir && col.covered) {
       const rf = w.roofAt(col, P.z);
@@ -951,7 +954,7 @@ export class Surfer {
 
   _contextAir() {
     const st = this.state, col = this.col, V = st.vel;
-    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - this.wave.curlS(st.t);
+    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - this.wave.curlS(st.t - this.lag);
     st.inFoam = false; st.foam = 0; st.covered = false; st.tubeDepth = 0; st.roofClear = 99;
     st.vs = V.x; st.vu = V.y; st.rail *= 0.9; st.slide *= 0.9; st.stall = 0; st.lipIn = 99; st.armed = 0;
     st.speed = Math.hypot(V.x, V.y, V.z);
@@ -1036,7 +1039,13 @@ export class Surfer {
     // pousar a volta rápida do flip cobra equilíbrio (a assistência absorve a maior parte)
     this._drain(((1 - Q.q) * K.LAND_BAL + (this.flipDone > 0 ? K.FLIP_LAND_BAL * (0.3 + 0.7 * this.flipFast) * (1 - K.FLIP_ASSIST * this.assist) : 0)) / this.mStab, 'landing');
     this.emit(ev);
-    if (st.balance <= 0) { this._wipeout('landing'); return; }
+    if (st.balance <= 0) {
+      // com assistência, pouso decente não derruba quem já vinha sem equilíbrio: quem cai é quem pousa mal
+      // (qualidade exigida: 0,45 no Iniciante, ≈ 0,68 no Intermediário, sem perdão a partir de 0,3; flip não tem perdão)
+      const eA = smooth(K.ELASTIC_A0, 1, this.assist);
+      if (eA > 0 && this.flipDone <= 0 && Q.q >= lerp(K.LAND_SPARE_Q0, K.LAND_SPARE_Q1, eA)) st.balance = K.LAND_SPARE_BAL;
+      else { this._wipeout('landing'); return; }
+    }
     if (Q.rev) {
       // pouso de costas: a prancha completa a volta deslizando (air reverse)
       this.revertT = K.REVERT_T; this.revertFrom = st.spin > 0 ? PI : -PI;
@@ -1110,7 +1119,7 @@ export class Surfer {
     let vx = this.fvx * this.fFloat + ix * 1.2 * dt;
     this.fvx = vx;
     const s1 = st.s + vx * dt;
-    w.column(s1, st.t, col); this.colOk = false;
+    w.column(s1, st.t - this.lag, col); this.colOk = false;
     // topo do que houver ali: lábio lançado, crista ou pilha de espuma
     const th = col.lipArc > 0.02 ? (col.thTop < PI ? col.thTop : PI) : col.thF;
     const zt = col.zc - col.A * Math.sin(th), yt = -col.dip + col.B * (1 - Math.cos(th));
@@ -1187,7 +1196,7 @@ export class Surfer {
     return true;
   }
 
-  _lostTo() { const st = this.state, w = this.wave; return st.t - (w.lag || 0) > w.duration || st.s > w.length || st.t - this.closedOverT < 8 ? 'closed' : 'foam'; }
+  _lostTo() { const st = this.state, w = this.wave; return st.t - this.lag > w.duration || st.s > w.length || st.t - this.closedOverT < 8 ? 'closed' : 'foam'; }
 
   /** O tubo é do jogador (entrou de propósito): está numa seção de tubo, ou travou/agachou lá dentro. */
   _ownTube() { return this.tubeActT >= 0.25 || this.state.section === 'tubo'; }
@@ -1221,7 +1230,7 @@ export class Surfer {
       return;
     }
     // a onda já acabou e fechou em cima dele: com assistência isso é fim de onda, não queda
-    if (this.assist >= this.K.ASSIST_EXIT && cause !== 'landing' && (st.phase === 'face' || st.phase === 'drop') && st.t - (this.wave.lag || 0) > this.wave.duration) {
+    if (this.assist >= this.K.ASSIST_EXIT && cause !== 'landing' && (st.phase === 'face' || st.phase === 'drop') && st.t - this.lag > this.wave.duration) {
       st.balance = 0.3;
       if (this.exitT <= 0) this._finish('closed', false);
       return;
@@ -1240,7 +1249,7 @@ export class Surfer {
   _stepWipe() {
     const st = this.state, K = this.K, w = this.wave, col = this.col, dt = DT, V = st.vel, P = st.pos;
     this.wipeT += dt; st.t += dt;
-    w.column(P.x, st.t, col);
+    w.column(P.x, st.t - this.lag, col);
     const h = w.heightAt(col, P.z, _h);
     if (P.y > h.y + 0.05) {
       V.y -= G * dt; V.x *= 0.995; V.z *= 0.995;
@@ -1254,7 +1263,7 @@ export class Surfer {
     }
     st.s = P.x; st.speed = Math.hypot(V.x, V.y, V.z);
     st.rail *= 0.9; st.slide = 0; st.crouch = 1;
-    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - w.curlS(st.t);
+    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - w.curlS(st.t - this.lag);
     st.covered = false; st.tubeDepth = 0; st.grab = false;
     if (this.wipeT >= K.WIPE_TIME) this._end('wipeout');
   }
@@ -1285,7 +1294,7 @@ export class Surfer {
   /** Preenche o contexto da onda no ponto do surfista (na face). */
   _context(vx, vy, foam, wf) {
     const st = this.state, col = this.col, w = this.wave, V = st.vel;
-    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - w.curlS(st.t);
+    st.phi = col.phi; st.sig = col.sig; st.curlDist = st.s - w.curlS(st.t - this.lag);
     st.foam = foam; st.inFoam = foam > 0.35;
     st.vs = vx; st.vu = vy; st.speed = Math.hypot(vx, vy);
     st.speedGround = Math.hypot(V.x, V.y, V.z + w.c);
@@ -1325,11 +1334,15 @@ export class Surfer {
       }
       if (st.foam > 0.6 && col.phi > 1.25) this.foamT += DT; else if (this.foamT > 0) this.foamT = Math.max(0, this.foamT - 2 * DT);
       if (st.speed < 1.2) this.lowT += DT; else this.lowT = 0;
-      const tw = st.t - (w.lag || 0);            // relógio da onda (ela atrasa quando espera o surfista)
+      const tw = st.t - this.lag;                // relógio da onda (ela atrasa quando espera o surfista)
       const over = tw > w.duration;
       // teto de duração: a onda completa termina em pé
       if (st.t >= K.RIDE_MAX - K.WARN_T && !this.warnedEnd) { this.warnedEnd = true; this.emit({ type: 'warn', t: st.t, kind: 'fechando', text: 'Última seção', in: K.RIDE_MAX - st.t, dist: 0, len: 0, last: true }); }
-      if (st.t >= K.RIDE_MAX - (this.assist >= K.ASSIST_EXIT ? K.EXIT_T : 0)) { this._finish('time', true); return; }
+      if (st.t >= K.RIDE_MAX - (this.assist >= K.ASSIST_EXIT ? K.EXIT_T : 0)) {
+        this._finish('time', true);
+        if (this.exitT > 0) this.exitT = clamp(K.RIDE_MAX - st.t, 0.3, K.EXIT_T);      // quem estava no ar na hora do teto pousa e sai logo
+        return;
+      }
       // a espuma vem ganhando: avisa uma vez por seção (quem está no tubo sabe disso)
       const dcd = (st.curlDist - this.cdPrev) / DT; this.cdPrev = st.curlDist;
       if (st.curlDist < 2.5 && st.curlDist > -4 && dcd < -0.8 && !st.covered && st.foam < 0.4) this.gainT += DT; else this.gainT = 0;
@@ -1342,9 +1355,9 @@ export class Surfer {
       const eA = smooth(K.ELASTIC_A0, 1, this.assist);       // perdão: 1 no Iniciante, 0,5 no Intermediário, 0 do Avançado para baixo
       // a onda espera quem ficou para trás do bolso (não espera quem está no tubo nem depois de acabar)
       //  — no tubo ela não espera (tubo se faz por conta própria); espera quem a espuma está empurrando
-      if (eA > 0 && !over && w.lag !== undefined) {
+      if (eA > 0 && !over) {
         const need = this.pushT > 0 ? 1 : st.covered ? 0 : 1 - smooth(-K.ELASTIC_D, 1, st.curlDist);
-        w.lag += K.ELASTIC * eA * need * DT;
+        if (need > 0) { this.lag += K.ELASTIC * eA * need * DT; st.waveLag = this.lag; if (this.el) this.el.lag = this.lag; }
       }
       if (this.assist >= K.ASSIST_EXIT) {
         if (st.foam > 0.5 && st.curlDist < -K.CAUGHT_DIST && dcd < 0.3 && !st.covered) this.caughtT += DT; else this.caughtT = 0;
@@ -1356,6 +1369,7 @@ export class Surfer {
       // ficou para trás: se já estava na espuma, foi a espuma que pegou; senão, a onda foi embora
       else if (st.curlDist < -K.BEHIND_DIST || st.s < -25) { endR = over ? 'closed' : this.foamT > 1 ? 'foam' : 'behind'; hard = true; }
       // a espuma empurra em vez de encerrar: um empurrão e uma janela para voltar à face; só encerra quem fica lá dentro
+      st.rescue = this.pushT > 0 ? this.pushT : 0;
       if (this.pushT > 0) {
         this.pushT -= DT;
         if (st.curlDist > -K.PUSH_BACK && st.foam < 0.3) { this.pushT = 0; this.caughtT = 0; this.foamT = 0; }      // voltou
@@ -1367,7 +1381,7 @@ export class Surfer {
         this._finish('closed', true); return;
       }
     }
-    if (st.t - (w.lag || 0) > w.duration + 3 * K.CLOSED_GRACE) { this._closeAll(false); this._end('closed'); }
+    if (st.t - this.lag > w.duration + 3 * K.CLOSED_GRACE) { this._closeAll(false); this._end('closed'); }
   }
 
   /** A onda acabou para quem está em pé. Com assistência, endireita e sai na espuma antes de encerrar. */
@@ -1381,7 +1395,7 @@ export class Surfer {
   _lookAhead() {
     const st = this.state, w = this.wave, K = this.K, secs = w.spec.sections, n = secs.length;
     // seção de tubo chegando: avisa uma vez por seção (quem não quer o tubo desce a linha; quem quer, encaixa)
-    const tw = st.t - (w.lag || 0);
+    const tw = st.t - this.lag;
     let i = this.tubeIdx;
     while (i < n && (secs[i].kind !== 'tubo' || w.kt[i] <= tw - 0.2 || w.ks[i] <= st.s)) i++;
     this.tubeIdx = i;

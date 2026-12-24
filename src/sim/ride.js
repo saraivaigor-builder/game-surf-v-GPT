@@ -50,7 +50,7 @@ export class Ride {
     this.state = this.surfer.state;
     this._s0 = this.state.s;
     // Manobras e placar (docs/MANOBRAS-E-PONTUACAO.md): o reconhecedor lê os eventos e o estado; o placar soma.
-    this.tricks = new TrickRecognizer(this.wave, this.state);
+    this.tricks = new TrickRecognizer(this.wave.base, this.state);
     this.scoring = new Scoring({ seed: this.seed, assist: this.assist, c: this.wave.c, emit: (ev) => this._events.push(ev) });
     /** Placar no formato do contrato: { points, pending, mult, chain, comboTime, nota, judges, tricks }. */
     this.score = this.scoring.score;
@@ -114,15 +114,14 @@ export class Ride {
 
 /**
  * Onda "elástica": a mesma onda com o relógio atrasado em `lag` segundos. A simulação soma `lag` enquanto a onda
- * espera o surfista (assistência); quem desenha usa `ride.wave` e enxerga a mesma onda atrasada.
+ * espera o surfista (perdão proporcional à assistência) e consulta a onda crua (`base`) no relógio da onda;
+ * quem desenha usa `ride.wave` com o tempo da partida e enxerga a mesma onda, atrasada.
  * `kt`, `ks`, `duration` e `breakTime` continuam no relógio da onda (compare com `t - lag`).
  */
-function elastic(base) {
-  if (base.lag !== undefined && base.base) base = base.base;      // nunca empilha
-  const w = Object.create(base);
-  w.base = base; w.lag = 0;
-  w.column = (s, t, o) => base.column(s, t - w.lag, o);
-  w.curlS = (t) => base.curlS(t - w.lag);
-  w.frame = (s, u, t, out) => base.frame(s, u, t - w.lag, out);
-  return w;
+class ElasticWave extends Wave {
+  constructor(base) { super(base.spec); this.base = base; this.lag = 0; }
+  curlS(t) { return super.curlS(t - this.lag); }
+  column(s, t, o) { return super.column(s, t - this.lag, o); }     // `frame` passa por aqui: atrasa uma vez só
 }
+
+function elastic(wave) { return new ElasticWave(wave.base || wave); }

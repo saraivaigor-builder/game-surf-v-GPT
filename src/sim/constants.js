@@ -107,6 +107,8 @@ export const K = {
   FLIP_HOLD: 0.05,       // s com o gesto mantido para comprometer
   AIR_SAFE_A: 0.65, AIR_SAFE_U0: 0.30, AIR_SAFE_U1: 0.60,   // com assistência, a deriva para a base some quando o chão embaixo já é a parte baixa da face
   FLIP_CHARGE: 0.3,      // o flip exige o segundo dedo: ação segurada no gesto, ou salto carregado pelo menos até aqui
+  LAND_SPARE_Q0: 0.9, LAND_SPARE_Q1: 0.45, // pouso com esta qualidade ou mais não derruba quem vinha sem equilíbrio (sem assistência … Iniciante)
+  LAND_SPARE_BAL: 0.1,   // …e sobra este tanto de equilíbrio
   FLIP_WINDOW: 0.45,     // janela de comando: os primeiros 0,45 s do voo…
   FLIP_WINDOW_FRAC: 0.40,// …ou esta fração do voo previsto, o que for maior
   FLIP_T_MIN: 0.65,      // volta mais rápida (corpo grupado), s
@@ -187,7 +189,10 @@ export const K = {
   PUSH_BAL: 0.5,         // equilíbrio mínimo devolvido pelo empurrão
   PUSH_BACK: 2.5,        // "voltou à face" = menos que isto atrás do curl, fora da espuma
   PUSH_ACC: 9, PUSH_V: 3,         // empurrão da espuma na janela: aceleração (m/s²) até a velocidade do peel + PUSH_V
-  BOTTOM_U0: 0.04, BOTTOM_U: 0.22,// a cavada fecha sozinha entre estas alturas da face (× assist)
+  BOTTOM_U0: 0.05, BOTTOM_U: 0.32,// a cavada fecha sozinha entre estas alturas da face
+  BOTTOM_A: 0.65,        // …bem no pé, cheia a partir desta assistência (proporcional abaixo)
+  BOTTOM_FOOT: 0.08,     // "bem no pé" = abaixo desta altura
+  BOTTOM_UP: 0.12,       // no pé da onda o comando para a base vira este tanto para cima
   WARN_T: 2.5,           // antecedência do aviso de seção fechando (s)
   WARN_DIST: 70,         // só avisa se a seção estiver a menos disto (m)
 };

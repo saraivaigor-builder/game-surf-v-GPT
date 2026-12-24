@@ -335,22 +335,28 @@ com pessoas. Suíte: `node --test "tests/sim/*.test.js"` → 46 testes, 46 passa
 
 ### 11.4 Vocabulário do Intent no ar — constantes finais
 
-Convenção: `steerY` negativo = dedo para baixo; `steerX` = giro; `action` = botão. Qualquer mudança futura no ar
-tem de ser registrada nesta tabela (os testes dos controles leem daqui).
+Convenção: `steerY` negativo = dedo para baixo; `steerX` = giro; `action` = botão (o segundo dedo). Qualquer mudança
+futura no ar tem de ser registrada nesta tabela (os testes dos controles leem daqui).
+
+**Atualizada na rodada 3.** O que mudou: o flip passou a exigir o segundo dedo (linha "Backflip — segundo dedo");
+sem ele, puxar para baixo no ar só ajusta a descida; e, com assistência, essa descida não leva mais ao flat (linha
+"Deriva"). O aéreo de um dedo continua igual: empurrar para cima através do lábio decola e paga como aéreo simples.
 
 | Gesto | Regra | Constantes (`src/sim/constants.js`) |
 |---|---|---|
-| **Backflip — gesto** | `steerY ≤ −0,70` com `|steerX| < 0,50`, mantido por 50 ms | `FLIP_Y −0.7`, `FLIP_X 0.5`, `FLIP_HOLD 0.05` |
+| **Backflip — gesto** | `steerY ≤ −0,70` com `|steerX| < 0,50`, mantido por 50 ms **com o segundo dedo armado** (linha seguinte) | `FLIP_Y −0.7`, `FLIP_X 0.5`, `FLIP_HOLD 0.05` |
+| **Backflip — segundo dedo** (rodada 3) | os 50 ms do gesto só contam enquanto `action` está apertado **no ar**, ou se o salto saiu carregado: `action` segurado antes do lábio até carga ≥ 0,30 (≈ 0,14 s de botão; vale ainda apertado ou solto há menos de 0,35 s na decolagem). Sem uma das duas coisas não há flip nem aviso de flip: o puxão para baixo é só deriva | `FLIP_CHARGE 0.3` (carga = tempo de botão ÷ `JUMP_CHARGE_T 0.45`) |
 | **Backflip — trava** | nos primeiros 0,10 s do voo o gesto não conta; se o dedo já estava abaixo de −0,30 na decolagem ou nesses 0,10 s, só volta a valer depois de subir acima de −0,30 (o gesto tem de nascer no ar) | `FLIP_ARM 0.10`, `FLIP_REARM −0.3` |
 | **Backflip — janela** | de 0,10 s até `max(0,45 s; 0,40 × voo previsto)` depois da decolagem; um flip por voo | `FLIP_WINDOW 0.45`, `FLIP_WINDOW_FRAC 0.40` |
-| **Backflip — rotação** | a volta dura o voo que resta menos 0,05 s, limitada a 0,65–1,05 s (÷ multiplicador de aéreo da prancha e do surfista); com `action` no momento do gesto o mínimo cai para 0,60 s | `FLIP_T_MIN 0.65`, `FLIP_T_MAX 1.05`, `FLIP_GRAB_MUL 0.92`, `FLIP_MARGIN 0.05` |
+| **Backflip — rotação** | a volta dura o voo que resta menos 0,05 s, limitada a 0,65–1,05 s (÷ multiplicador de aéreo da prancha e do surfista); com `action` apertado no momento do gesto (o caso comum desde a rodada 3) o mínimo é 0,60 s; pelo salto carregado, sem botão no ar, 0,65 s | `FLIP_T_MIN 0.65`, `FLIP_T_MAX 1.05`, `FLIP_GRAB_MUL 0.92`, `FLIP_MARGIN 0.05` |
 | **Backflip — sem altura** | se o voo que resta é menor que a volta mínima + 0,05 s: não começa, `warn` `flip` | as mesmas |
 | **Backflip — risco** | `flipFast` = 0 (volta de 1,05 s) a 1 (volta de 0,60 s; a mínima sem grab, 0,65 s, dá 0,88); tolerância de pouso × `(1 − 0,35·flipFast)`; equilíbrio cobrado no pouso `0,92 × (0,3 + 0,7·flipFast) × (1 − 0,35·assist)`; criticidade até ×1,35; a assistência não alarga a janela de pouso do flip | `FLIP_RISK 0.35`, `FLIP_LAND_BAL 0.92`, `FLIP_ASSIST 0.35`, `FLIP_CLEAN 35°`, `FLIP_SLOPPY 72°` |
 | **Giro** | `|steerX|` acima da zona morta `0,15 + 0,35 × assist`, e só depois de o comando andar 0,35 de lado desde a decolagem ou de o dedo soltar (< 0,10): dedo parado onde estava não é pedido de giro | `ASSIST_SPIN_DEAD 0.35`, `SPIN_LATCH 0.35` |
 | **Giro — taxa** | até 7,4 rad/s, aceleração 19 rad/s², amortece com o dedo solto; herda 60% do giro da curva de entrada | `SPIN_MAX 7.4`, `SPIN_ACC 19`, `SPIN_DAMP 4.5`, `SPIN_INHERIT 0.6` |
-| **Grab** | `action` segurado ≥ 0,20 s no ar | `GRAB_T 0.2` |
-| **Deriva** | `steerY` para baixo cai mais à frente, para cima segura perto do lábio (fora do flip) | `AIR_DRIFT 3.0`, `AIR_DRIFT_MAX 2.2` |
-| **Impulso na decolagem** | `action` segurado antes do lábio carrega o pulo (cheio em 0,45 s) | `JUMP_CHARGE_T 0.45`, `JUMP_POP 1.1` |
+| **Grab** | `action` segurado ≥ 0,20 s no ar. Atenção ao flip de dois dedos: botão segurado por 0,20 s ou mais vira grab (o backflip passa a `backflip-grab`, +25%), e pousar com o grab preso custa qualidade — soltar pelo menos 0,07 s antes do pouso. Toque curto no botão durante o puxão dá o flip sem grab | `GRAB_T 0.2` |
+| **Deriva** | `steerY` para baixo cai mais à frente, para cima segura perto do lábio (fora do flip). Com assistência (rodada 3) a deriva para a base é multiplicada por `1 − min(1, assist ÷ 0,65) × (1 − smooth(0,30; 0,60; u do chão embaixo))`: no Iniciante e no Intermediário, quem segura o dedo para baixo o voo inteiro pousa na transição (u ≈ 0,15–0,3) em vez do flat; sem assistência nada muda | `AIR_DRIFT 3.0`, `AIR_DRIFT_MAX 2.2`, `AIR_SAFE_A 0.65`, `AIR_SAFE_U0 0.30`, `AIR_SAFE_U1 0.60` |
+| **Impulso na decolagem** | `action` segurado antes do lábio carrega o pulo (cheio em 0,45 s); carga ≥ 0,30 também arma o flip daquele voo | `JUMP_CHARGE_T 0.45`, `JUMP_POP 1.1`, `FLIP_CHARGE 0.3` |
+| **Aéreo de um dedo** | `steerY > 0,3` (ou botão recém-solto) ao cruzar o lábio com velocidade decola; não precisa de `action`. Inalterado | — |
 | **Pouso** | limpo até 25°, sujo até 60° (do alinhamento com a linha de descida); pouso de costas (air reverse) com tolerância de 50°; batida vertical suave até 6,0 m/s, dura a partir de 11,5 m/s | `LAND_CLEAN 25°`, `LAND_SLOPPY 60°`, `LAND_REV 50°`, `LAND_VN_SOFT 6.0`, `LAND_VN_HARD 11.5`, `LAND_BAL 0.8` |
 
 Eventos do flip: `flipStart { time, fast, airLeft }`; `land` ganhou `flipTime` e `flipFast`.
@@ -377,3 +383,119 @@ Tabela das seis pranchas (trim, velocidade máxima, raio da cavada, tempo e altu
   `beaches.js` ou em `makeWaveSpec`, que não foram tocados.
 - `src/sim/wave.js` não mudou nesta rodada.
 
+
+## 12. Rodada 3 — o jogador casual: perdão proporcional à assistência
+
+Pedido da direção: o casual de verdade (um dedo, sobe até u > 0,8, desce até u < 0,38, 0,2 s de reação) era pego
+pela espuma aos 6,5 s em toda onda, virava backflip sem querer e não ganhava nada em onda de escola. Saída do teste
+de aceitação antes e depois: `docs/relatorios/pontuacao.md`, seção 15.
+
+Tudo abaixo é pesado por um mesmo fator, **`eA = smooth(0,3; 1; assistência)`**: 1 no Iniciante (assistência 1,0),
+0,5 no Intermediário (0,65), 0 de 0,3 para baixo. Sem assistência a física é a da rodada 2.
+
+### 12.1 A onda espera (elástico)
+
+- O relógio da onda passou a ser `t − atraso`. O atraso cresce `ELASTIC 0.7 × eA × falta` por segundo, onde
+  `falta = 1 − smooth(−8 m; +1 m; curlDist)` (`ELASTIC_D 8`): zero para quem está 1 m ou mais à frente da linha de
+  quebra, cheio para quem ficou 8 m ou mais para trás. No limite o peel anda a 30% da velocidade no Iniciante e a
+  65% no Intermediário. Quem está coberto (no tubo) não é esperado: tubo se faz por conta própria.
+- `ride.wave` é uma `ElasticWave` (subclasse de `Wave`, campos `base` e `lag`): `column`, `curlS` e `frame` já
+  devolvem a onda atrasada, então quem desenha não precisa mudar nada. `state.waveLag` espelha o atraso.
+- Medido (4 praias × 3 sementes): o casual acumula 0,4 s de atraso por onda em média (máximo 1,2–1,4 s); o robô
+  `variado` no Iniciante, 1,5 s (máximo 3,5 s); com assistência 0,3 ou menos, zero.
+
+### 12.2 A espuma empurra em vez de encerrar
+
+- Quando a onda ia encerrar por espuma (alcançado por `CAUGHT_T`, engolido e poupado, comido pela bola de espuma),
+  abre-se uma janela de `PUSH_T0 2.0 … PUSH_T1 3.0` s (3,0 s no Iniciante, 2,5 s no Intermediário): empurrão ao
+  longo da linha de `PUSH_ACC 9 × eA` m/s² até `peel + PUSH_V 3` m/s, equilíbrio reposto até `PUSH_BAL 0.5`, drenos
+  de espuma/lábio/tubo suspensos, a onda esperando no máximo. Evento: `warn` de `kind: 'espuma'` com `push: true`,
+  `window` (s) e `left` (empurrões que restam), texto "A espuma te empurra: volte para a face". `state.rescue` são
+  os segundos que restam.
+- Voltou = `curlDist > −PUSH_BACK 2.5` m com espuma < 0,3. Se a janela acaba e ele continua lá dentro
+  (`curlDist < −7 m` descoberto, ou espuma > 0,5), a onda encerra com `end.reason: 'foam'`.
+- Empurrões por onda: `round(PUSH_MAX 3 × eA)` — 3 no Iniciante, 2 no Intermediário, nenhum de 0,3 para baixo.
+- Durante a janela nenhum tubo abre, e o tubo que estava aberto fecha sem pagar (era o furo que deixava o robô que
+  aponta reto para a praia ganhar tubo de graça).
+- **Rebote**: com assistência, comando que aponta para trás do bolso (`dx < 0`) a mais de `REBOUND_D0 1 …
+  REBOUND_D1 5` m atrás da linha, ou dentro da espuma, é espelhado para a frente (peso `eA`).
+
+### 12.3 A cavada fecha sozinha no pé da onda
+
+- Quem aponta para a base abaixo de `BOTTOM_U 0.32` tem o comando misturado para (linha da onda, `BOTTOM_UP 0.12`
+  para cima): proporcional à assistência na face baixa, como na rodada 1, e cheio a partir de `BOTTOM_A 0.65` bem
+  no pé (abaixo de `BOTTOM_FOOT 0.08`). A velocidade da descida fica na linha (é a cavada que a devolve).
+- Essa curva é da assistência, não do jogador: não conta como "guiar o tubo" e sozinha não rende manobra.
+- Medido com o robô que aponta reto para a praia (semente 2; mínimo de u depois de 2,5 s; tempo somado abaixo de 0):
+
+| Onda | Assist. 1,0 | 0,65 | 0,3 | 0 |
+|---|---:|---:|---:|---:|
+| `parede` | 0,03 (0 s) | −0,01 (1,6 s) | −0,32 | −0,37 |
+| `cavada` | −0,01 (1,2 s) | −0,02 (3,1 s) | −0,45 | −0,48 |
+| Maresias | 0,07 (0 s) | −0,02 (1,7 s) | −0,57 | −0,53 |
+| Macumba | 0,04 (0 s) | −0,01 (1,5 s) | −0,34 | −0,42 |
+| Arpoador | 0,02 (0 s) | −0,01 (2,1 s) | −0,45 | −0,44 |
+| Itaúna | −0,03 (2,2 s) | −0,02 (3,1 s) | −0,52 | −0,47 |
+
+  Não fechou por completo: com assistência o reto ainda encosta no pé da onda (até 3% da altura da face abaixo de
+  zero, por 1 a 3 s somados numa onda inteira); não vai mais parar no flat. Em todas as células o reto faz zero ponto.
+
+### 12.4 No ar
+
+Tabela 11.4 atualizada. Resumo: (a) **flip só com o segundo dedo** (`action` apertado no gesto, ou salto carregado
+até `FLIP_CHARGE 0.3`); sem isso, puxar para baixo só ajusta a descida e não sai nem aviso de flip; (b) com
+assistência a deriva para a base é cortada conforme o chão embaixo se aproxima do flat (`AIR_SAFE_*`), porque o
+casual segurava o dedo para baixo o voo inteiro e pousava no plano (33% de quedas no Iniciante na primeira medição);
+(c) **pouso poupado**: com assistência, pouso de qualidade ≥ `LAND_SPARE_Q1 0.45` no Iniciante (≈ 0,68 no
+Intermediário; sem perdão de 0,3 para baixo; nunca em flip) não derruba quem já vinha sem equilíbrio — sobra
+`LAND_SPARE_BAL 0.1`. Pouso ruim derruba como antes.
+
+Com o jogador roteirizado da rodada 2 (comanda o flip 0,25 s depois de decolar; Maresias, Itaúna e Prainha, médio e
+grande, 6 sementes): **sem o botão, 0 flip em 697 aéreos** (e nenhum aviso); com o botão apertado junto do puxão, o
+flip sai em 100% dos voos de 1 s ou mais em todas as assistências (203/203, 198/198, 159/159, 112/112), com pouso
+limpo em 58–66% deles. Os robôs `variado` e `excelente` não fazem backflip (nunca fizeram): continuam pagando por
+aéreo, air reverse e 360.
+
+### 12.5 Teto de 30 s
+
+`RIDE_MAX 30`: aos 27,5 s sai `warn` `fechando` com `last: true` e texto "Última seção"; aos 30 s a onda termina em
+pé com **`end.reason: 'time'`** (com assistência ≥ 0,5 o surfista endireita antes, dentro dos 30 s). Quem está no ar
+na hora pousa e sai logo: nesses casos a onda pode passar de 30 s em até ≈ 1 s (teste M19: nunca mais de 31 s).
+
+### 12.6 Reconhecimento que a física passou a informar
+
+`turnEnd` ganhou `jitter` (o maior tremor do comando durante a curva, na mesma medida de `TUBE_JITTER`): o carve de
+topo da onda cheia (pontuacao.md, seção 15) só vale com `jitter < 2,0`. Um casual que sobe e desce tem ≈ 1,0–1,1; o
+zigue-zague de 40 ms, 16.
+
+### 12.7 Campos e eventos novos (para quem consome)
+
+- `end.reason: 'time'` (o app já traduz como "Onda completa").
+- `warn` `espuma` com `push`, `window`, `left`; `warn` `fechando` com `last: true` no teto de 30 s.
+- `state.waveLag` (s), `state.rescue` (s), `turnEnd.jitter`.
+- `ride.wave` é `ElasticWave`: `ride.wave.base` é a onda original, `ride.wave.lag` o atraso.
+
+### 12.8 Testes
+
+`node --test "tests/sim/*.test.js"`: **53 testes, 53 passam** (eram 46). Novos: M15 (casual na simulação contra as
+metas do teste de aceitação, três aberturas de dedo), M16 (Macumba paga), M17 (a onda espera e empurra conforme a
+assistência), M18 (o reto não vai para o flat com assistência), M19 (teto de 30 s), M20 (pouso poupado), P13 (teto
+da nota por número de manobras).
+
+Testes meus que mudei, e por quê:
+- 2, 3, 5b e 14 (física): aceitam `end.reason: 'time'`, ignoram os passos de saída, e as corridas contra o peel
+  (5b, 14) rodam com assistência 0,3 — com mais do que isso a onda espera e a corrida deixa de medir o pump.
+- 11 (custo do passo): passou a tomar a melhor de três passadas. A máquina estava com carga 12–15 durante a rodada
+  e a primeira passada (JIT frio) estourava os 30 µs; o limite não mudou. Medido lado a lado, o passo novo custa o
+  mesmo que o da rodada 2 (≈ 2–3 µs em regime).
+- M11 e M12 (flip): os jogadores roteirizados passaram a apertar o botão; M12 ganhou o caso "sem botão não há flip".
+- M18 (novo) mede os primeiros 10 s e aceita mínimo de u > −0,03 com assistência (ver 12.3).
+
+### 12.9 Limitações desta rodada
+
+- O casual que só sobe e desce repete o mesmo aéreo: a punição de repetição leva o sexto aéreo a 80 pontos. É a
+  regra funcionando, mas o jogo ainda não ensina a variar; isso é assunto de tutorial e HUD.
+- No Intermediário o casual ainda cai em 1–2 ondas de 12 (lábio, bico) e o reto para a praia termina na espuma aos
+  11–15 s depois de gastar os dois empurrões.
+- O elástico muda o tempo da onda: replays e fantasmas precisam gravar `waveLag` (ou os comandos) para reproduzir.
+- Nada disto foi sentido na mão: os números vêm de robôs na simulação e de toque emulado em Chromium sem tela.

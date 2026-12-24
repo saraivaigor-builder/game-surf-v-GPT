@@ -291,3 +291,137 @@ test('M14. tubo surfável: o robô de tubo sai limpo da maioria dos tubos em Mar
     assert.ok(died <= 1, `${wave}: ${died} quedas dentro do tubo`);
   }
 });
+
+// ───────────────────────────── rodada 3: o jogador casual ─────────────────────────────
+
+/** O casual de tests/e2e/jogo-casual.cjs do lado da simulação: um dedo, sobe até u > 0,8, desce até u < 0,38, 0,2 s de reação. */
+function casualWaves(assist, { waves = ['arpoador', 'maresias', 'macumba', 'itauna'], seeds = [1, 2, 3], botOpts } = {}) {
+  const out = [];
+  for (const wave of waves) for (const seed of seeds) {
+    const r = run({ bot: 'casual', wave, seed, assist, botOpts });
+    const end = r.of('wipeout').length ? 'wipeout' : (r.of('end')[0] || {}).reason;
+    out.push({ wave, seed, r, t: r.ride.state.t, pts: r.S.points, nota: r.S.nota, n: r.of('trick').length, end, ids: r.of('trick').map((e) => e.id) });
+  }
+  return out;
+}
+const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+
+test('M15. jogador casual (um dedo, sobe e desce): dura, pontua, não é pego pela espuma, não cai, não dá backflip — Iniciante e Intermediário', () => {
+  for (const [assist, minDur, maxFoam, maxWipe] of [[1, 16, 0.15, 0.10], [0.65, 13, 0.25, 0.30]]) {
+    // o comando "para a frente" muda com o mapeamento dos controles: as metas valem com pouco e com muito
+    for (const fwd of [0.05, 0.27, 0.4]) {
+      const W = casualWaves(assist, { botOpts: { fwd } }), tag = `assist ${assist}, fwd ${fwd}`;
+      assert.ok(median(W.map((x) => x.t)) >= minDur, `${tag}: duração mediana ${median(W.map((x) => x.t)).toFixed(1)} s`);
+      assert.ok(mean(W.map((x) => x.n)) >= 3, `${tag}: ${mean(W.map((x) => x.n)).toFixed(1)} manobras por onda`);
+      assert.ok(mean(W.map((x) => x.pts)) >= 1200, `${tag}: ${mean(W.map((x) => x.pts)).toFixed(0)} pontos por onda`);
+      assert.ok(W.filter((x) => x.end === 'foam' || x.end === 'behind').length / W.length <= maxFoam, `${tag}: pego pela espuma em ${W.filter((x) => x.end === 'foam' || x.end === 'behind').map((x) => x.wave + '/' + x.seed)}`);
+      assert.ok(W.filter((x) => x.end === 'wipeout').length / W.length <= maxWipe, `${tag}: caiu em ${W.filter((x) => x.end === 'wipeout').map((x) => x.wave + '/' + x.seed)}`);
+      for (const x of W) {
+        assert.ok(!x.ids.some((id) => /backflip/.test(id)), `${tag} ${x.wave}/${x.seed}: backflip sem o segundo dedo`);
+        assert.equal(x.r.of('flipStart').length, 0, `${tag} ${x.wave}/${x.seed}: flip sem o segundo dedo`);
+        assert.ok(!(x.nota > 7 && x.n < 3), `${tag} ${x.wave}/${x.seed}: nota ${x.nota} com ${x.n} manobra(s)`);
+        assert.ok(x.t <= 31, `${tag} ${x.wave}/${x.seed}: onda de ${x.t.toFixed(1)} s (teto de 30 s; só um voo em andamento termina depois)`);
+      }
+    }
+  }
+});
+
+test('M16. onda de escola paga: na Macumba o casual tira carve de topo (150–400 pontos o primeiro), a cavada vale menos, e a repetição desaba', () => {
+  for (const assist of [1, 0.65]) for (const seed of [1, 2, 3, 4]) {
+    const r = run({ bot: 'casual', wave: 'macumba', seed, assist });
+    const tops = r.of('trick').filter((e) => e.id === 'carve' || e.id === 'rasgada' || e.id === 'snap');
+    assert.ok(tops.length >= 2, `macumba/${seed} a${assist}: ${tops.length} manobra(s) de topo em ${r.ride.state.t.toFixed(0)} s`);
+    assert.ok(tops[0].points >= 150 && tops[0].points <= 400, `macumba/${seed} a${assist}: a primeira vale ${tops[0].points}`);
+    const cav = r.of('trick').filter((e) => e.id === 'cavada');
+    for (const c of cav) assert.ok(c.points <= 150, `cavada de ${c.points} pontos`);
+    const carves = r.of('trick').filter((e) => e.id === 'carve');
+    if (carves.length >= 4) assert.ok(carves[3].points <= 0.5 * carves[0].points, `repetição: ${carves.map((e) => e.points)}`);
+    assert.ok(r.S.points <= 6000, `macumba/${seed} a${assist}: ${r.S.points} pontos (subir e descer não é fábrica de pontos)`);
+  }
+  // sem subir de verdade não há carve de topo: o zigue-zague continua em zero (M2) e o reto também
+  for (const seed of [1, 2, 3]) assert.equal(run({ bot: 'straight', wave: 'macumba', seed, assist: 1 }).S.points, 0);
+});
+
+test('M17. perdão proporcional à assistência: a onda espera e a espuma empurra no Iniciante, menos no Intermediário, nada do Avançado para baixo', () => {
+  const lag = {}, push = {}, rate = {};
+  for (const assist of [1, 0.65, 0.3, 0]) {
+    lag[assist] = 0; push[assist] = 0; rate[assist] = 0;
+    for (const wave of ['maresias', 'itauna', 'arpoador']) for (const seed of [1, 2, 3]) {
+      let prev = 0;
+      const r = run({ bot: 'casual', wave, seed, assist, onStep: (st) => { const d = (st.waveLag - prev) / DT; prev = st.waveLag; if (d > rate[assist]) rate[assist] = d; } });
+      lag[assist] += r.ride.state.waveLag;
+      const p = r.of('warn').filter((e) => e.push);
+      push[assist] += p.length;
+      assert.ok(p.length <= (assist >= 0.99 ? 3 : assist >= 0.6 ? 2 : 0), `${wave}/${seed} a${assist}: ${p.length} empurrões`);
+      for (const e of p) { assert.equal(e.kind, 'espuma'); assert.ok(e.window >= 2 && e.window <= 3, `janela de ${e.window} s`); }
+      assert.ok(Math.abs(r.ride.wave.lag - r.ride.state.waveLag) < 1e-9, 'quem desenha enxerga o mesmo atraso');
+    }
+  }
+  assert.ok(lag[1] > 0 && lag[0.65] > 0, `a onda espera: ${JSON.stringify(lag)}`);
+  // elástico: no máximo 70% do peel some no Iniciante, metade disso no Intermediário
+  assert.ok(rate[1] > 0.6 && rate[1] <= 0.7 + 1e-6, `ritmo no Iniciante ${rate[1].toFixed(2)}`);
+  assert.ok(rate[0.65] > 0.25 && rate[0.65] <= 0.35 + 1e-6, `ritmo no Intermediário ${rate[0.65].toFixed(2)}`);
+  assert.equal(lag[0.3], 0); assert.equal(lag[0], 0);
+  assert.equal(push[0.3], 0); assert.equal(push[0], 0);
+  // a onda atrasada é a mesma onda: ride.wave no tempo da partida = onda crua no relógio da onda
+  const ride = new Ride({ wave: makeWaveSpec(PEAKS.dev, 3), seed: 3, assist: 1 });
+  ride.wave.lag = 1.25;
+  const a = ride.wave.column(40, 9, {}), b = ride.wave.base.column(40, 7.75, {});
+  assert.equal(a.phi, b.phi); assert.equal(a.H, b.H);
+  assert.equal(ride.wave.curlS(9), ride.wave.base.curlS(7.75));
+  assert.equal(ride.wave.frame(40, 0.5, 9).y, ride.wave.base.frame(40, 0.5, 7.75).y);
+});
+
+test('M18. com assistência quem aponta para a base não vai parar no flat: a cavada fecha sozinha no pé da onda (e isso não paga nada)', () => {
+  const low = (assist, wave) => {
+    let m = 9;
+    const r = run({ bot: 'straight', wave, seed: 2, assist, onStep: (st) => { if (st.t > 2.5 && (st.phase === 'face' || st.phase === 'drop') && !st.exiting && st.t < 10 && st.u < m) m = st.u; } });
+    return { m, r };
+  };
+  for (const wave of ['parede', 'cavada', 'maresias', 'macumba', 'arpoador', 'itauna']) {
+    for (const assist of [1, 0.65]) {
+      const hi = low(assist, wave);
+      assert.ok(hi.m > -0.03, `${wave} a${assist}: desceu até u = ${hi.m.toFixed(2)}`);
+      assert.equal(hi.r.S.points, 0, `${wave} a${assist}: reto para a praia não pontua`);
+      assert.equal(hi.r.of('wipeout').length, 0);
+    }
+    const no = low(0, wave);
+    assert.ok(no.m < -0.2, `${wave}: sem assistência o reto vai para o flat (u = ${no.m.toFixed(2)})`);
+  }
+});
+
+test('M19. teto de 30 s: nenhuma onda passa disso; termina em pé com end.reason "time" e aviso antes', () => {
+  for (const wave of ['macumba', 'arpoador', 'itauna', 'parede']) for (const bot of ['idle', 'casual', 'beginner']) for (const assist of [1, 0.65, 0]) {
+    const r = run({ bot, wave, seed: 1, assist });
+    assert.ok(r.ride.state.t <= 31, `${bot} ${wave} a${assist}: ${r.ride.state.t.toFixed(1)} s`);
+    if (r.of('launch').length === 0) assert.ok(r.ride.state.t <= 30.05, `${bot} ${wave} a${assist}: sem voo, ${r.ride.state.t.toFixed(2)} s`);
+    const end = r.of('end')[0];
+    if (end && end.reason === 'time') {
+      assert.equal(r.of('wipeout').length, 0);
+      assert.ok(r.of('warn').some((e) => e.kind === 'fechando' && e.last), `${bot} ${wave}: sem aviso de última seção`);
+    }
+  }
+  assert.equal(run({ bot: 'idle', wave: 'macumba', seed: 1, assist: 1 }).of('end')[0].reason, 'time');
+});
+
+
+test('M20. com assistência, pouso decente não derruba quem já vinha sem equilíbrio; sem assistência derruba; pouso ruim derruba sempre', () => {
+  // o mesmo aéreo, com o equilíbrio zerado em pleno voo: o que decide é a qualidade do pouso e a assistência
+  const tally = (assist) => {
+    let spared = 0, fell = 0, bad = 0;
+    for (const wave of ['dev', 'itauna', 'prainha']) for (let seed = 1; seed <= 4; seed++) {
+      let armed = false;
+      const r = run({ bot: 'aerial', wave, seed, assist, onStep: (st) => { if (!armed && st.phase === 'air' && st.airKind === 'air' && st.airTime > 0.3) { st.balance = 0.001; armed = true; } } });
+      if (!armed) continue;
+      const land = r.of('land')[0], wipe = r.of('wipeout').find((e) => land && Math.abs(e.t - land.t) < 0.02);
+      if (!land) continue;
+      if (wipe && wipe.cause === 'landing') { fell++; if (land.quality < 0.45) bad++; } else spared++;
+      if (assist >= 0.9 && land.quality >= 0.45 && !land.flips) assert.ok(!wipe, `${wave}/${seed}: pouso q ${land.quality.toFixed(2)} não devia derrubar no Iniciante`);
+      if (assist === 0 && land.quality < 0.99) assert.ok(wipe, `${wave}/${seed}: sem assistência, sem equilíbrio, o pouso derruba`);
+    }
+    return { spared, fell, bad };
+  };
+  const a1 = tally(1), a0 = tally(0);
+  assert.ok(a1.spared >= 6, `Iniciante: só ${a1.spared} pousos poupados`);
+  assert.ok(a0.fell >= 6 && a0.spared <= 1, `sem assistência: ${a0.fell} quedas, ${a0.spared} poupados`);
+});
