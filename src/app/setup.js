@@ -10,7 +10,7 @@ import { DIFFICULTY_BY_ID } from '../data/levels.js';
 import { effectiveSurfer } from './profile.js';
 
 /** Muda quando a simulação muda de comportamento: replays gravados em outra versão são descartados. */
-export const SIM_VERSION = 1;
+export const SIM_VERSION = 2;
 
 /**
  * Descrição completa e serializável de uma onda.
