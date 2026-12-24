@@ -132,12 +132,19 @@ export class SurferBody {
     this.triangles = Object.values(this.meshes).reduce((s, m) => s + m.geometry.index.count / 3, 0);
   }
 
-  /** Troca visual. Mudar `body` reconstrói o esqueleto (o chamador deve refazer o rig). */
+  /**
+   * Troca visual. Mudar `body` reconstrói o esqueleto (o chamador deve refazer o rig). O mesmo visual de antes não
+   * refaz nada (malhas e materiais ficam: nenhum shader novo); se só o molhado mudou, só o uniforme muda.
+   */
   setLook(opts) {
-    const prevBody = this.look.body;
-    this.look = normalizeLook({ ...this._lastOpts, ...opts });
+    const prev = this.look, look = normalizeLook({ ...this._lastOpts, ...opts });
     this._lastOpts = { ...this._lastOpts, ...opts };
-    if (this.look.body !== prevBody) { this._clearMeshes(); this.group.remove(this.rootBone); this.skeleton.dispose(); this._build(); return true; }
+    let igual = true, soMolhado = true;
+    for (const k in look) if (look[k] !== prev[k]) { igual = false; if (k !== 'wet') soMolhado = false; }
+    this.look = look;
+    if (igual) return false;
+    if (look.body !== prev.body) { this._clearMeshes(); this.group.remove(this.rootBone); this.skeleton.dispose(); this._build(); return true; }
+    if (soMolhado) { this.setWet(look.wet); return false; }
     this._applyLook();
     return false;
   }

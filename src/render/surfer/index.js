@@ -23,6 +23,7 @@ function makeLeash() {
   for (let i = 0; i < LN; i++) for (let j = 0; j < LR; j++) { const a = i * LR + j, b = i * LR + (j + 1) % LR, c = a + LR, d = b + LR; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length), 3));
   const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x1b1f24, roughness: 0.45 }));
   mesh.frustumCulled = false; mesh.name = 'leash';
   return mesh;
@@ -57,7 +58,7 @@ export function createSurfer(opts = {}) {
     const free = anim.bw.on && anim.phase === 'wipeout';
     if (free) { const d = _a.distanceTo(_b), sag = 0.5 * Math.max(0, 1 - d / 2.1) + 0.05; _c1.copy(_a).lerp(_b, 0.33); _c1.y -= sag; _c2.copy(_a).lerp(_b, 0.66); _c2.y -= sag; }
     else { _c1.copy(_a); _c1.y = Math.max(_b.y - 0.02, _a.y - 0.12); _c1.z -= 0.22; _c2.copy(_b); _c2.z -= 0.55; _c2.y -= 0.06; }
-    const pa = leash.geometry.attributes.position;
+    const pa = leash.geometry.attributes.position, na = leash.geometry.attributes.normal;
     _bn.set(1, 0, 0);
     for (let i = 0; i <= LN; i++) {
       const t = i / LN, k = 1 - t;
@@ -66,9 +67,14 @@ export function createSurfer(opts = {}) {
       if (_t.lengthSq() < 1e-8) _t.set(0, 0, -1);
       _t.normalize();
       _n.crossVectors(_t, _bn); if (_n.lengthSq() < 1e-6) _n.set(0, 1, 0); _n.normalize(); _bn.crossVectors(_n, _t).normalize();
-      for (let j = 0; j < LR; j++) { const a = (j / LR) * Math.PI * 2, c = Math.cos(a) * 0.0045, s2 = Math.sin(a) * 0.0045; pa.setXYZ(i * LR + j, _p.x + _n.x * c + _bn.x * s2, _p.y + _n.y * c + _bn.y * s2, _p.z + _n.z * c + _bn.z * s2); }
+      for (let j = 0; j < LR; j++) {
+        // a normal de um tubo é a direção radial: sai da mesma conta (computeVertexNormals alocava ~10 kB por quadro)
+        const a = (j / LR) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), c = ca * 0.0045, s2 = sa * 0.0045, v = i * LR + j;
+        pa.setXYZ(v, _p.x + _n.x * c + _bn.x * s2, _p.y + _n.y * c + _bn.y * s2, _p.z + _n.z * c + _bn.z * s2);
+        na.setXYZ(v, _n.x * ca + _bn.x * sa, _n.y * ca + _bn.y * sa, _n.z * ca + _bn.z * sa);
+      }
     }
-    pa.needsUpdate = true; leash.geometry.computeVertexNormals();
+    pa.needsUpdate = true; na.needsUpdate = true;
   }
 
   const api = {
@@ -97,10 +103,21 @@ export function createSurfer(opts = {}) {
     onEvent(ev) { anim.onEvent(ev); },
     /** Recomeço de onda: zera molas e devolve a prancha aos pés. */
     reset() { anim.reset(); },
-    /** Troca visual, base ou prancha: { body, skin, lycra, shorts, hair, hairStyle, top, bottom, suit, stance, board } */
+    /**
+     * Troca visual, base ou prancha: { body, skin, lycra, shorts, hair, hairStyle, top, bottom, suit, stance, board }.
+     * Só refaz o que mudou de verdade. O jogo chama isto a cada onda com a aparência de quem está na água; repetir a
+     * mesma não reconstrói geometria, material nem a arte da prancha — logo não compila shader nem reenvia textura.
+     * (Prancha: modelo, tamanho e cores. Corpo: o visual normalizado. Base: só a pose, nunca reconstrói.)
+     */
     setLook(o = {}) {
       if (o.stance) { stance = o.stance === 'goofy' ? 'goofy' : 'regular'; anim.stance = stance; }
-      if (o.board) { if (o.board.model || o.board.size !== undefined) { board.opts.model = o.board.model || board.opts.model; if (o.board.size !== undefined) board.opts.size = o.board.size; } if (o.board.colors) board.opts.colors = { ...board.opts.colors, ...o.board.colors }; board.rebuild(); }
+      if (o.board) {
+        const bo = board.opts;
+        if (o.board.model) bo.model = o.board.model;
+        if (o.board.size !== undefined) bo.size = o.board.size;
+        if (o.board.colors) bo.colors = { ...bo.colors, ...o.board.colors };
+        board.sync();
+      }
       const { board: _ignore, stance: _s, ...look } = o;
       if (Object.keys(look).length && body.setLook(look)) { group.add(body.group); anim.setBody(body); anim.reset(); }
     },

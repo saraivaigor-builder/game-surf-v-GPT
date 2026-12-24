@@ -10,6 +10,11 @@
 //   1 'medio': 6 buscas — + veios largos (s2), 2ª marola (n2), 2ª camada de espuma (f2).
 //   2 'alto' : 8 buscas — + 3ª camada de espuma que "ferve" (f3) e manchas de espuma solta (cl).
 // Não há `discard`: a ponta do lábio é uma borda inteira com dedos de espuma pintados (s1/s2, nenhuma busca própria).
+//
+// Fim da onda (rodada 5): `vK` é a presença da onda naquele x (1 onde se surfa, 0 além do corredor de surfe ou
+// depois que a onda acabou — trapézio `uWaveX`, o mesmo de WaveMesh.fadeAt, calculado por vértice). Com vK = 0 a
+// folha é só mar: tudo que desenhava a "linha" da onda (vinco e reflexo da parede na base, água fina atrás da crista,
+// pele do lábio, diferença entre o plano em frente e o mar atrás) sai de cena. Com vK = 1 nada muda.
 import * as THREE from 'three';
 import { GLSL_ENV, GLSL_OUT } from './env.js';
 
@@ -19,15 +24,18 @@ attribute vec4 aB;   // oclusão do tubo, aeração, lençol do lábio, face lis
 uniform float uTime;
 uniform sampler2D uFoamTex;
 uniform float uFoamRelief;
+uniform vec4 uWaveX;   // presença da onda em x: sobe em [x, y], cai em [z, w] (m)
 varying vec3 vPos;
 varying vec3 vN;
 varying vec4 vA;
 varying vec4 vB;
+varying float vK;
 void main() {
   vec3 p = position;
+  vK = smoothstep(uWaveX.x, uWaveX.y, p.x) * (1.0 - smoothstep(uWaveX.z, uWaveX.w, p.x));
   #ifdef FOAM_RELIEF
   // pilha de espuma com volume: desloca ao longo da normal onde a espuma é espessa
-  float body = smoothstep(0.55, 1.15, aA.z) * (1.0 - aB.z);
+  float body = smoothstep(0.55, 1.15, aA.z * vK) * (1.0 - aB.z);
   if (body > 0.001) {
     vec2 fuv = vec2(p.x, aA.x) * 0.13;
     float h = textureLod(uFoamTex, fuv + uTime * vec2(0.075, 0.03), 0.0).g;
@@ -72,6 +80,7 @@ varying vec3 vPos;
 varying vec3 vN;
 varying vec4 vA;
 varying vec4 vB;
+varying float vK;
 
 float blob(vec3 c, float r) {
   vec3 d = c - vPos;
@@ -86,8 +95,9 @@ void main() {
   float dist = length(toCam);
   vec3 V = toCam / dist;
   vec3 Ng = normalize(vN);
-  float qf = vA.x, u = vA.y, foamAmt = vA.z, thick = vA.w;
-  float occ = vB.x, aer = vB.y, sheet = vB.z, glass = vB.w;
+  float K = vK;                                              // presença da onda aqui (ver cabeçalho)
+  float qf = vA.x, u = vA.y, foamAmt = vA.z * K, thick = mix(9.0, vA.w, K);
+  float occ = vB.x * K, aer = vB.y * K, sheet = vB.z * K, glass = vB.w * K;
   vec2 uv = vec2(vPos.x, qf);
 
   // ── marola presa à água (busca 1). Os canais lentos (b, a) também dobram e modulam os veios ──
@@ -110,8 +120,8 @@ void main() {
   // buraco escuro (papel rasgado) visto de trás, de cima ou de dentro do tubo. A borda irregular fica por conta
   // dos dedos de espuma pintados na ponta (ver mask) e do spray.
 
-  float sea = smoothstep(2.55, 3.0, u);
-  float onFace = smoothstep(-0.05, 0.3, u) * (1.0 - smoothstep(2.25, 2.5, u));    // face, lençol e pele do lábio, não as costas
+  float sea = mix(1.0, smoothstep(2.55, 3.0, u), K);
+  float onFace = smoothstep(-0.05, 0.3, u) * (1.0 - smoothstep(2.25, 2.5, u)) * K;    // face, lençol e pele do lábio, não as costas
   float steep = smoothstep(0.10, 0.7, 1.0 - Ng.y);
   // fortes no bolso (parede empinada prestes a quebrar: glass alto) e na lâmina do lábio; quase nada no ombro
   float pocket = mix(0.08, 1.0, smoothstep(0.3, 0.9, glass));
@@ -153,7 +163,7 @@ void main() {
   float warmK = uWall * lowSun;
   R.y *= 1.0 - 0.6 * warmK * (1.0 - sea * 0.5);
   // pele de cima do lábio, vista rasante: reflete o horizonte, não o zênite (senão viram tracinhos azuis sobre a crista)
-  float topSkin = smoothstep(1.0, 1.3, u) * (1.0 - smoothstep(2.5, 2.9, u));
+  float topSkin = smoothstep(1.0, 1.3, u) * (1.0 - smoothstep(2.5, 2.9, u)) * K;
   R.y = mix(R.y, min(R.y, 0.05), topSkin);
   vec3 refl = skyBase(normalize(R));
 
@@ -169,7 +179,7 @@ void main() {
   vec3 body = deep * (0.45 + 0.8 * dot(illum, vec3(0.33))) + uScatter * illum * ((0.16 + 1.25 * T1) * streak * (1.0 + shallow));
   body *= 1.0 - 0.10 * swell * sea;
   // vinco da base: a água sugada para a parede escurece (onde fica o "chão" da cavada)
-  body *= 1.0 - 0.24 * exp(-u * u * 70.0);
+  body *= 1.0 - 0.24 * exp(-u * u * 70.0) * K;
   // luz de frente (refletores à noite): a parede virada para a praia acende, o mar plano fica escuro
   body += uScatter * uSunColor * (uFrontLit * max(dot(Ng, uKeyDir), 0.0) * (0.35 + T1));
   vec3 Lh = normalize(vec3(uSunDir.x, uSunDir.y * 0.4, uSunDir.z));
@@ -207,7 +217,7 @@ void main() {
   refl = mix(refl, mix(tubeRefl, refl * 0.85, mouth), occ);
   // base da onda: o plano em frente espelha a PAREDE, não o céu. É a faixa escura que mostra onde a face começa
   // (quanto mais alta a onda, mais larga a faixa).
-  float flat0 = 1.0 - smoothstep(-0.03, 0.05, u);
+  float flat0 = (1.0 - smoothstep(-0.03, 0.05, u)) * K;
   float dz = max(vPos.z - uBaseZ, 0.0) + 0.3;
   float hit = (1.0 - smoothstep(0.4, 1.0, R.y / max(-R.z, 0.03) * dz / uWaveH)) * step(R.z, 0.0) * flat0;
   vec3 wallCol = uScatter * illum * 0.8 + deep * 0.45 + warm * 0.07;
@@ -220,7 +230,7 @@ void main() {
   float nh = max(dot(N, Hh), 0.0);
   // na onda (parede e ombro) as marolas e os veios picotam o reflexo do sol num rabisco branco ao lado do surfista:
   // ali fica só um brilho largo e fraco. O rastro de sol inteiro é do plano em frente e do mar atrás.
-  float onWave = smoothstep(-0.25, 0.1, u) * (1.0 - smoothstep(2.3, 2.7, u));
+  float onWave = smoothstep(-0.25, 0.1, u) * (1.0 - smoothstep(2.3, 2.7, u)) * K;
   float spec = pow(nh, 420.0) * 4.5 * (1.0 - 0.94 * onWave) + pow(nh, 90.0) * 0.10 * (1.0 - 0.5 * onWave);
   vec3 specCol = uSunColor * spec * (1.0 - occ) * (0.2 + 0.8 * fres) * sunUp * uSpec;
 
@@ -332,6 +342,7 @@ export function makeWaterMaterial(env, { relief = true, quality = 2 } = {}) {
       uSurferFwd: { value: new THREE.Vector3(1, 0, 0) }, uShadow: { value: 0 }, uContact: { value: 0 },
       uSeaFoam: { value: 0.5 }, uFrontLit: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 1, 0) }, uShoreZ: { value: 400 }, uShallow: { value: new THREE.Color(0.03, 0.20, 0.19) },
       uWall: { value: 0 }, uWallColor: { value: new THREE.Color(1, 0.62, 0.2) }, uFoamNear: { value: 0 }, uSpec: { value: 1 }, uVeins: { value: 1 }, uBaseZ: { value: 0 }, uWaveH: { value: 2 },
+      uWaveX: { value: new THREE.Vector4(-1e6, -1e6 + 1, 1e6 - 1, 1e6) },
     },
     defines: relief ? { FOAM_RELIEF: 1, QUALITY: quality } : { QUALITY: quality },
     side: THREE.FrontSide,

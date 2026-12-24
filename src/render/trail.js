@@ -113,7 +113,7 @@ export class Trail {
       if (j === 0) { dx = side; dy = 0; dz = 0; }
       // lateral = n × dir
       let lx = ny * dz - nz * dy, ly = nz * dx, lz = -ny * dx;
-      const lm = Math.hypot(lx, ly, lz) || 1;
+      const lm = Math.sqrt(lx * lx + ly * ly + lz * lz) || 1;
       const w = (pw[i] + age * 0.13) / lm;
       lx *= w; ly *= w; lz *= w;
       const ox = 0, oy = ny * 0.025, oz = nz * 0.025;

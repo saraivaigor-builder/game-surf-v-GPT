@@ -242,6 +242,7 @@ export class Board {
     this.params = P; this.shape = S; this.model = o.model;
     this.length = P.length; this.width = P.width;
     this._disposables = [];
+    this._builtKey = this._key();
     const own = (x) => { this._disposables.push(x); return x; };
     const art = own(paintArt(o.colors, P, S));
     const hullMat = own(addSkyReflection(new THREE.MeshPhysicalMaterial({ map: art, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07 }), 1));
@@ -298,8 +299,12 @@ export class Board {
   /** ponto da borda (para grabs): lado = +1 esquerda (+X), −1 direita */
   railPoint(z, side, out = new THREE.Vector3()) { const t = this.tOf(z); return out.set(side * this.shape.half(t), this.shape.rocker(t) + this.shape.thick(t) * 0.42, z); }
 
-  setColors(colors) { this.opts.colors = { ...this.opts.colors, ...colors }; this.rebuild(); }
-  setModel(model, size) { this.opts.model = model; if (size !== undefined) this.opts.size = size; this.rebuild(); }
+  setColors(colors) { this.opts.colors = { ...this.opts.colors, ...colors }; this.sync(); }
+  setModel(model, size) { this.opts.model = model; if (size !== undefined) this.opts.size = size; this.sync(); }
+  /** Tudo de que a prancha construída depende: modelo, tamanho e cores (em ordem estável). */
+  _key() { const o = this.opts, c = o.colors || {}; return JSON.stringify([o.model, o.size, Object.keys(c).sort().map((k) => [k, c[k]])]); }
+  /** Reconstrói só se `opts` mudou desde a última construção (arte de 512×1024, materiais e geometria). @returns {boolean} reconstruiu? */
+  sync() { if (this._key() === this._builtKey) return false; this.rebuild(); return true; }
   rebuild() { this.disposeMeshes(); this._build(); }
   disposeMeshes() { for (const d of this._disposables) d.dispose(); this._disposables = []; this.group.clear(); }
   dispose() { this.disposeMeshes(); }

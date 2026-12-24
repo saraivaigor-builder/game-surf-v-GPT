@@ -57,7 +57,18 @@ export class CameraRig {
       pitchPortrait: 10,           // retrato: inclinação da câmera (graus)
       surferYPortrait: 0.09,       // retrato: surfista essa fração da altura visível abaixo do centro
       aspect0: 0.7, aspect1: 1.9,
+      // retrato: o rumo cede até `yawLandmark` graus na direção do marco da praia (`c.landmark`) quando isso o põe
+      // `yawLandmarkIn` graus dentro do quadro; marco fora de alcance (ou do outro lado) não mexe em nada. 0 = desligado.
+      // DESLIGADO de propósito (rodada 5): pôr o marco do Arpoador no quadro custa a leitura da linha — crista visível
+      // à frente do surfista 20–24 m (hoje) → 12–14 m (rumo 50°) → 9–11 m (40° ou ceder 22°); na Cacimba o marco fica
+      // atrás ou do outro lado e nenhum rumo que olhe a onda o alcança. Números em docs/relatorios/render.md.
+      yawLandmark: 0, yawLandmarkIn: 3,
+      // onda grande, paisagem: a lente sobe até `liftBig` m quando a face local passa de liftH0 → liftH1, para a crista
+      // cobrir menos o marco do fundo (Cacimba grande: 59–70 % do morro coberto → 36–49 %; Itaúna grande: 35–46 → 20–29 %).
+      // O enquadramento do surfista, do lábio e da boca do tubo não muda (folhas docs/capturas/render5-lente-*).
+      liftBig: 0.5, liftH0: 2.3, liftH1: 3.2,
     };
+    this.pull = 0;                 // graus cedidos ao marco neste quadro (amortecido)
     this.hLoc = 1.6; this.yBase = 0;
     /** Posição e alvo finais em coordenadas da simulação (para depuração e para o áudio). */
     this.simPos = new THREE.Vector3(); this.simTgt = new THREE.Vector3();
@@ -194,7 +205,20 @@ export class CameraRig {
       V *= 1 + 0.10 * fast + air * (0.10 + 0.10 * ah);
       fov = lerp(P.fov[0], P.fov[1], kA) + 3 * fast + 3 * air;
       const th = Math.tan(fov * 0.5 * DEG);
-      const psi = (lerp(P.yaw[0], P.yaw[1], kA) + P.yawSpeed * fast) * DEG;
+      let psiDeg = lerp(P.yaw[0], P.yaw[1], kA) + P.yawSpeed * fast;
+      {
+        // marco da praia: rumo visto do surfista (0 = mar afora, + = para onde a onda descasca) e quanto falta girar
+        const L = c.landmark, max = P.yawLandmark * (1 - kA);
+        let want = 0;
+        if (L && max > 0.01) {
+          const beta = Math.atan2(L.x - ps, pz - L.z) / DEG, half = Math.atan(th * aspect) / DEG;
+          const falta = -psiDeg - (beta + half - P.yawLandmarkIn);
+          want = clamp(falta, 0, max) * (1 - smooth(max + 3, max + 12, falta));
+        }
+        this.pull = this._snap ? want : damp(this.pull, want, 0.9, dt);
+        psiDeg += this.pull;
+      }
+      const psi = psiDeg * DEG;
       const xs = lerp(P.surferX[0], P.surferX[1], kA);
       const ths = psi + Math.atan(xs * th * aspect);                       // direção câmera → surfista, medida a partir de −z
       const dh = V / (2 * th * Math.cos(ths - psi));                       // distância horizontal câmera–surfista
@@ -204,7 +228,8 @@ export class CameraRig {
       kZ = 4.5;                                                            // o travelling em z é mais lento que o resto: a onda não "respira" a cada cavada
       const yMid = py + 0.85 - yb;                                         // meio do corpo acima da base
       const yT = yb + lerp(yMid + P.surferYPortrait * V, P.baseY * V + 0.12 * (py - yb - 0.5 * hl), kA) + 0.4 * air * ah;
-      const yC = yb + lerp(yT - yb + dh * Math.tan(P.pitchPortrait * DEG), P.camHeight0 + P.camHeightH * hl, kA) + 0.3 * air * ah;
+      const lift = P.liftBig * smooth(P.liftH0, P.liftH1, hl);
+      const yC = yb + lerp(yT - yb + dh * Math.tan(P.pitchPortrait * DEG), P.camHeight0 + P.camHeightH * hl + lift, kA) + 0.3 * air * ah;
       dT.set(aS + dh * (sn - cs * tp), yT, aZ);
       dO.set(dh * cs * tp, yC - yT, dh * cs);
     }
@@ -221,7 +246,7 @@ export class CameraRig {
       const ag = Math.atan2(dO.x, dO.z), tx = sc - (ps - 0.6), tzo = cz - tz;
       let da = Math.atan2(tx, tzo) - ag;
       if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
-      const a = ag + da * k, r = lerp(Math.hypot(dO.x, dO.z), Math.hypot(tx, tzo), k);
+      const a = ag + da * k, r = lerp(Math.sqrt(dO.x * dO.x + dO.z * dO.z), Math.sqrt(tx * tx + tzo * tzo), k);
       dO.x = r * Math.sin(a); dO.z = r * Math.cos(a); dO.y = lerp(dO.y, cy - ty, k);
       fov = lerp(fov, portrait ? 74 : 60, k);
       kT = lerp(kT, 10, k); kO = lerp(kO, 4.5, k); if (k > 0.5) kZ = 0;
@@ -233,7 +258,7 @@ export class CameraRig {
       this.tgt.x += (dT.x - this.tgt.x) * aT; this.tgt.z += (dT.z - this.tgt.z) * (kZ > 0 ? 1 - Math.exp(-kZ * dt) : aT);
       this.tgt.y += (dT.y - this.tgt.y) * (1 - Math.exp(-kT * 0.6 * dt));
       // o deslocamento também persegue o alvo girando (quando os dois têm raio horizontal que se preste a isso)
-      const of = this.off, r0 = Math.hypot(of.x, of.z), r1 = Math.hypot(dO.x, dO.z);
+      const of = this.off, r0 = Math.sqrt(of.x * of.x + of.z * of.z), r1 = Math.sqrt(dO.x * dO.x + dO.z * dO.z);
       if (r0 > 1 && r1 > 1) {
         const a0 = Math.atan2(of.x, of.z);
         let da = Math.atan2(dO.x, dO.z) - a0;
@@ -286,11 +311,11 @@ export class CameraRig {
     // direção horizontal surfista → marco (sem marco: a praia, em +z)
     const L = c.landmark;
     let dx = L ? L.x - cx : 0, dz = L ? L.z - cz : 1;
-    const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    const dl = Math.sqrt(dx * dx + dz * dz) || 1; dx /= dl; dz /= dl;
     const ly = L ? L.y : 8, ldist = L ? dl : 300;
     const r0 = (portrait ? 11 : 9.5) + 1.6 * H, h0 = 2.2 + 0.55 * H;
     // pose de jogo em cilíndricas
-    const gx = sp.x - cx, gz = sp.z - cz, r1 = Math.hypot(gx, gz) || 1, h1 = sp.y - cy;
+    const gx = sp.x - cx, gz = sp.z - cz, r1 = Math.sqrt(gx * gx + gz * gz) || 1, h1 = sp.y - cy;
     const a0 = Math.atan2(-dx, -dz), a1 = Math.atan2(gx, gz);
     let da = a1 - a0;
     if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;

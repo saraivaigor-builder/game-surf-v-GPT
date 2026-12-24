@@ -35,11 +35,45 @@ const EXT_BEACH = [900, 280, 90, 30, 9];           // metros além do flat mais 
 const EXT_SEA = [5, 16, 45, 120, 330, 1000, 3200, 9000];
 const FAR_S = [600, 1800, 6000];                   // colunas extras além da treliça, até o horizonte lateral
 
+// Fim da onda (rodada 5). A folha é infinita em x, mas a ONDA não: além do corredor de surfe do cenário
+// (docs/CENARIO-CONTRATO.md 4.2: |x| ≤ corridor.halfWidth) ficam os costões, e a linha da onda não pode chegar
+// neles. `presença` K(s) vale 1 onde se surfa e cai a 0 em FADE_W metros:
+//   - onde a própria onda já acabou (envelope de altura da simulação = 0), FADE_GAP metros depois do fim: ali não há
+//     mais altura nenhuma e o K só apaga o que sobrava da linha no shader (vinco da base, faixa de água "fina" atrás
+//     da crista, reflexo da parede, fronteira entre "plano em frente" e "mar atrás");
+//   - no máximo na borda do corredor: se a onda ainda tiver altura ali, a coluna inteira encolhe por K (todas as
+//     medidas do perfil são proporcionais à altura, então é a mesma onda, mais baixa) e a espuma some com ela.
+// O mesmo trapézio vai para o shader da água (`fadeX` → uniforme uWaveX), que calcula K por vértice.
+const FADE_W = 70, FADE_GAP = 12, FADE_MIN = 20, FADE_KEEP = 25;
+
+/**
+ * Os mesmos números de um arranjo tipado, já "encaixotados" uma vez (arranjo comum, de elementos genéricos).
+ * `wave.front()` e `wave.back()` são grandes e o V8 não os embute no laço da malha; passar a eles um double lido de um
+ * Float32Array obriga o motor a alocar um número de heap por chamada, isto é, um por vértice por quadro (medido no
+ * Chromium, nível médio: ~200 kB de lixo por quadro só nisso). Com o número já encaixotado a chamada passa o ponteiro.
+ * O valor é o mesmo double: a malha sai idêntica, byte a byte.
+ */
+function boxed(a) {
+  const out = [null]; out.length = 0;                      // nasce genérico: não vira "arranjo de doubles" nunca
+  for (let i = 0; i < a.length; i++) out.push(a[i]);
+  return out;
+}
+
+/** Encolhe uma coluna de `wave.column()` pelo fator k (0..1): a mesma onda com k vezes a altura. */
+export function fadeColumn(o, k) {
+  o.H *= k; o.Hc *= k; o.zWall *= k; o.zc *= k; o.dip *= k; o.zTip *= k; o.yTip *= k;
+  const ar = o.A / o.B;                                    // mesmo piso da simulação (B ≥ 0,1 mm), mesma proporção
+  o.B = Math.max(1e-4, o.B * k); o.A = ar * o.B;
+  return o;
+}
+
 export class WaveMesh {
   /** @param {keyof MESH_LEVELS} level */
   constructor(level = 'alto') {
     this.geometry = new THREE.BufferGeometry();
     this.wave = null; this.side = 1;
+    this.corridor = Infinity;
+    this._k0 = -1e6; this._k1 = -1e6 + 1; this._k2 = 1e6 - 1; this._k3 = 1e6;      // presença: sobe em [k0,k1], cai em [k2,k3] (em s)
     this.cols = 0; this.rows = 0;
     this._f = {}; this._col = {};
     this._range = { start: 0, count: 0 };
@@ -65,6 +99,7 @@ export class WaveMesh {
     this.rows = kinds.length;
     this.rowKind = Uint8Array.from(kinds);
     this.rowParam = Float32Array.from(params);
+    this.rowParamBox = boxed(this.rowParam);               // os mesmos valores, para passar a wave.front/back sem lixo
     this.rowStretch = Float32Array.from(stretch);
     this.firstBack = r.extB + r.flat + 1 + r.face + r.lip;
     this.nLip = r.lip;
@@ -106,7 +141,12 @@ export class WaveMesh {
         else { idx[k++] = a; idx[k++] = b; idx[k++] = c; idx[k++] = b; idx[k++] = d; idx[k++] = c; }
       }
     }
-    this.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
+    // Trocar de lado só inverte a ordem dos triângulos: reescreve o índice que já está na GPU. `setIndex` com um
+    // atributo novo deixava o anterior vivo até o `dispose()` da geometria (um buffer a mais por troca de lado).
+    const velho = this.geometry.index;
+    if (velho && velho.array.length === idx.length && velho.array.constructor === idx.constructor) {
+      velho.array.set(idx); velho.needsUpdate = true;
+    } else this.geometry.setIndex(new THREE.BufferAttribute(idx, 1));
   }
 
   /** @param {import('../sim/wave.js').Wave} wave  @param {number} side −1 direita, +1 esquerda */
@@ -118,6 +158,43 @@ export class WaveMesh {
     // maior alcance possível do flat em direção à praia (ombro: elipse larga)
     this.zFront = (wave.arShoulder * 0.84 * Math.sin(a) / (1 - Math.cos(a))) * wave.H0 * 1.3 + wave.flatLen + 2;
     this.zBack = wave.backLen + 0.2;
+    this._fade();
+  }
+
+  /** Meia-largura do corredor de surfe do cenário (m); sem cenário ou sem o dado, Infinity. */
+  setCorridor(halfWidth) {
+    this.corridor = halfWidth > 0 && Number.isFinite(halfWidth) ? halfWidth : Infinity;
+    this._fade();
+  }
+
+  // Trapézio de presença em s para a onda e o corredor atuais. Uma vez por onda (ou por cenário), nunca por quadro.
+  _fade() {
+    const w = this.wave, hw = this.corridor;
+    let e0 = -Infinity, e1 = Infinity, len = 0;
+    if (w && typeof w.envelope === 'function') {
+      // suporte do envelope de altura, por varredura (não copia as constantes da simulação)
+      len = w.length || 0;
+      const a = -800, b = len + 800, n = 800, ds = (b - a) / n;
+      let lo = NaN, hi = NaN;
+      for (let i = 0; i <= n; i++) { const s = a + i * ds; if (w.envelope(s) > 1e-3) { if (lo !== lo) lo = s; hi = s; } }
+      if (lo === lo) { if (lo > a) e0 = lo - ds; if (hi < b) e1 = hi + ds; }
+    }
+    const k3 = Math.min(hw, e1 + FADE_GAP + FADE_W, 1e6);
+    const k2 = Math.max(k3 - FADE_W, Math.min(k3 - FADE_MIN, len + FADE_KEEP));       // nunca começa em cima de quem surfa
+    const k0 = Math.max(-hw, e0 - FADE_GAP - FADE_W, -1e6);
+    const k1 = Math.min(k0 + FADE_W, Math.max(k0 + FADE_MIN, -FADE_KEEP));
+    this._k0 = k0; this._k1 = k1; this._k2 = k2; this._k3 = k3;
+  }
+
+  /** Presença da onda em s (0..1). 1 em todo o trecho surfável. */
+  fadeAt(s) {
+    return s <= this._k0 || s >= this._k3 ? 0 : smooth(this._k0, this._k1, s) * (1 - smooth(this._k2, this._k3, s));
+  }
+
+  /** O trapézio de presença em x do mundo (x = lado · s), para o shader: sobe em [x, y], cai em [z, w]. */
+  fadeX(out) {
+    if (this.side < 0) return out.set(-this._k3, -this._k2, -this._k1, -this._k0);
+    return out.set(this._k0, this._k1, this._k2, this._k3);
   }
 
   // Treliça de colunas em torno de [fLo, fHi]. Sem alocação.
@@ -162,13 +239,14 @@ export class WaveMesh {
     }
     this._buildColumns(fLo, fHi);
     const nc = this.cols, nr = this.rows, D = this.data, S = this.colS, side = this.side;
-    const kind = this.rowKind, par = this.rowParam, str = this.rowStretch, f = this._f, o = this._col;
+    const kind = this.rowKind, par = this.rowParam, parB = this.rowParamBox, str = this.rowStretch, f = this._f, o = this._col;
     const zFront = this.zFront, zBack = this.zBack, c = wave.c, flow = c * t, H0 = wave.H0;
-    const firstBack = this.firstBack;
+    const firstBack = this.firstBack, k1 = this._k1, k2 = this._k2;
 
     for (let i = 0; i < nc; i++) {
       const s = S[i];
       wave.column(s, t, o);
+      if (s < k1 || s > k2) fadeColumn(o, this.fadeAt(s));
       const x = side * s;
       const d = o.d, lam = o.lam, kap = o.kap, kc = o.kc, sig = o.sig, Hc = o.Hc, A = o.A;
       const live = clamp(o.H / (0.3 * H0), 0, 1);
@@ -208,7 +286,7 @@ export class WaveMesh {
         const k = kind[j], p = par[j];
         let z, y, ty = 0, tz = -1, u, foam = 0, thick = 9, occ = 0, aer = 0, sheet = 0, st = str[j];
         if (k === K_FRONT) {
-          wave.front(o, p, f);
+          wave.front(o, parB[j], f);
           z = f.z; y = f.y; ty = f.ty; tz = f.tz; u = p;
           aer = o.aer;
           if (p <= 0) {
@@ -236,17 +314,17 @@ export class WaveMesh {
               z += dz; y += dy;
               lDz[++lipRow] = dz; lDy[lipRow] = dy;
             } else { lDz[++lipRow] = 0; lDy[lipRow] = 0; }
-            const m = Math.hypot(Tz, Ty) || 1;
+            const m = Math.sqrt(Tz * Tz + Ty * Ty) || 1;
             tz = Tz / m; ty = Ty / m;
             lTz[lipRow] = tz; lTy[lipRow] = ty;
-            lipLen += Math.hypot(z - pz, y - py);              // comprimento da lâmina como desenhada
+            { const ez = z - pz, ey = y - py; lipLen += Math.sqrt(ez * ez + ey * ey); }   // comprimento da lâmina como desenhada
           }
           if (p <= 1) {
             pzo = z; pyo = y;
             if (p === 1) { lDz[0] = 0; lDy[0] = 0; lTz[0] = tz; lTy[0] = ty; }
           }
         } else if (k === K_BACK) {
-          wave.back(o, p, f);
+          wave.back(o, parB[j], f);
           z = f.z; y = f.y; u = 2 + p;
           const dist = o.zWall - z;
           let gEq = 0;
@@ -254,7 +332,7 @@ export class WaveMesh {
             // pele de fora: acompanha o ponto da lâmina logo abaixo e se afasta dela pela normal (espessura extra)
             let nz = -lTy[nLip], ny = lTz[nLip];
             if (j > firstBack) {
-              const dz = z - pzo, dy = y - pyo, m = Math.hypot(dz, dy);
+              const dz = z - pzo, dy = y - pyo, m = Math.sqrt(dz * dz + dy * dy);
               aBack += m;
               if (m > 1e-5) { nz = dy / m; ny = -dz / m; }
             }
@@ -267,10 +345,15 @@ export class WaveMesh {
               // normal da lâmina em gancho (a da simulação apontaria para trás)
               const tzL = lTz[i0] + (lTz[i1] - lTz[i0]) * fr, tyL = lTy[i0] + (lTy[i1] - lTy[i0]) * fr, w = hook * Math.sqrt(gEq);
               nz += (-tyL - nz) * w; ny += (tzL - ny) * w;
-              const m = Math.hypot(nz, ny) || 1; nz /= m; ny /= m;
+              const m = Math.sqrt(nz * nz + ny * ny) || 1; nz /= m; ny /= m;
             }
             z += nz * ex; y += ny * ex;
           }
+          // O dorso da simulação sai da crista com uma tangente de tamanho fixo (0,6 · backLen): onde a onda já não
+          // tem altura ele ainda desenhava um calombo de até 0,5 m atrás da linha, de ponta a ponta do mar (6 km para
+          // cada lado). Com menos de 30 % da altura (fim do ombro e todo trecho apagado pelo corredor) o dorso baixa
+          // junto com a onda. A crista (e a pele do lábio, se houver) não entra: é a mesma fileira da face.
+          if (live < 1 && p > (hasSkin ? 0.3 : 0)) y *= live;
           if (hasSkin && p < 0.3) {
             const g = p / 0.3;
             // dorso do lábio: verde liso; branco só na ponta esfiapada e onde a espuma já estourou por trás
@@ -296,7 +379,7 @@ export class WaveMesh {
           const dist = o.zWall - z;
           foam = broken ? 0.85 * o.aer * Math.exp(-dist / (c * 7)) * smooth(scarAge, scarAge - 0.6, dist / c) : 0;
         }
-        q = j === 0 ? -z : q + Math.hypot(z - pz, y - py) * st;
+        if (j === 0) q = -z; else { const ez = z - pz, ey = y - py; q += Math.sqrt(ez * ez + ey * ey) * st; }
         pz = z; py = y;
         D[b] = x; D[b + 1] = y; D[b + 2] = z;
         D[b + 3] = 0; D[b + 4] = ty; D[b + 5] = tz;          // tangente provisória; vira normal no segundo passe
@@ -320,7 +403,7 @@ export class WaveMesh {
           if (ty * ty + tz * tz < 1e-10) { ty = 0; tz = -1; }
         } else { ty = D[b + 4]; tz = D[b + 5]; }
         let nx = dy * tz - dz * ty, ny = -ds * tz, nz = ds * ty;
-        const m = Math.hypot(nx, ny, nz);
+        const m = Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (m > 1e-9) { nx /= m; ny /= m; nz /= m; } else { nx = 0; ny = 1; nz = 0; }
         D[b + 3] = side * nx; D[b + 4] = ny; D[b + 5] = nz;
       }

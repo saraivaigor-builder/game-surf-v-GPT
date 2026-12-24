@@ -6,7 +6,9 @@
 //                       wind: 'terral'|'sem-vento'|'lateral'|'maral', size, tide, side }
 //        beach.scenery = { water: {shallow:'#hex', deep:'#hex', clarity:0..1}, sand:'#hex' };  beach.cenario = lista de elementos (opcional)
 //   view.setRide(ride);                 // liga onda + estado; ride.side define o espelhamento
-//   view.update(dtReal);                // por quadro: malha da onda, surfista, partículas, câmera, desenho
+//   view.update(dt, dtQuadro = dt);     // por quadro: malha da onda, surfista, partículas, câmera, desenho.
+//        dt anima a cena (pode vir com câmera lenta e corte); dtQuadro é o tempo REAL do quadro, sem corte: é o que o
+//        governador de qualidade mede (ver quality.js). Pausa ou volta do segundo plano: 0.
 //   view.onEvent(ev);                   // spray, respingo, tremor de câmera
 //   view.resize(); view.setCamera('jogo' | 'tubo' | 'replay' | 'menu' | 'praia'); view.nextReplayCamera() → nome
 //   view.setCamera('jogo', { intro: segundos });   // plano de abertura: do marco da praia ao enquadramento de jogo, sem corte
@@ -17,7 +19,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, smooth } from '../core/math.js';
 import { Environment, HORAS, horaKey } from './env.js';
-import { makeNoiseTextures } from './textures.js';
+import { startNoiseTextures } from './textures.js';
 import { Sky } from './sky.js';
 import { WaveMesh } from './waveMesh.js';
 import { makeWaterMaterial } from './waterMaterial.js';
@@ -69,10 +71,14 @@ export class GameView {
     this.rig = new CameraRig(this.camera);
 
     this.env = new Environment();
-    const tex = makeNoiseTextures();
+    // Texturas de ruído: os objetos existem já (os materiais os referenciam), os dados chegam em fatias de poucos
+    // milissegundos fora da tarefa de arranque. Nenhum quadro é desenhado antes de estarem prontas (ver update/render).
+    const tex = startNoiseTextures();
     this.env.uniforms.uNoise.value = tex.detail;
     this.env.uniforms.uFoamTex.value = tex.foam;
     this.textures = tex;
+    this._noiseT0 = performance.now(); this._noiseTimer = 0; this._veil = null;
+    this._scheduleNoise();
 
     this.sky = new Sky(this.env, true);
     this.scene.add(this.sky.mesh);
@@ -88,6 +94,7 @@ export class GameView {
     this.particles.scale = QUALIDADE[nivel].taxa;
     this.scene.add(this.particles.mesh);
     this.effects = new Effects(this.particles);
+    this.effects.fadeAt = (s) => this.mesh.fadeAt(s);
     this.trail = new Trail(this.env);
     this.scene.add(this.trail.mesh);
 
@@ -212,10 +219,23 @@ export class GameView {
     this._disposeScenery();
     const nivel = this.governor ? this.governor.nivel : 'alto';
     this.scenery = buildScenery(this.beach, this.env, { res: QUALIDADE[nivel].cenario, sand: this._sand, nivel, hour: this._hour });
-    if (!this.scenery) return;
-    this.scenery.scale.x = this.scenery.userData && this.scenery.userData.geographic ? 1 : this.side;
-    this.scenery.position.z = this._shoreZ;
-    this.scene.add(this.scenery);
+    if (this.scenery) {
+      this.scenery.scale.x = this.scenery.userData && this.scenery.userData.geographic ? 1 : this.side;
+      this.scenery.position.z = this._shoreZ;
+      this.scene.add(this.scenery);
+    }
+    this._syncCorridor();
+  }
+
+  /**
+   * Fim da onda: além do corredor de surfe do cenário (`userData.corridor.halfWidth`, docs/CENARIO-CONTRATO.md 4.2)
+   * ficam os costões; a malha e o shader da água encerram a onda antes de chegar lá (ver WaveMesh, "Fim da onda").
+   * Chamado quando muda o cenário, a onda ou o nível — nunca por quadro.
+   */
+  _syncCorridor() {
+    const c = this.scenery && this.scenery.userData && this.scenery.userData.corridor;
+    this.mesh.setCorridor(c ? +c.halfWidth : Infinity);
+    this.mesh.fadeX(this.water.uniforms.uWaveX.value);
   }
 
   _disposeScenery() {
@@ -246,9 +266,13 @@ export class GameView {
     this.wave = ride ? ride.wave : null;
     const side = ride ? (ride.side ?? (ride.state && ride.state.side) ?? 1) : 1;
     this.side = side < 0 ? -1 : 1;
+    // troca de onda = corte de cena: é aqui que o governador troca de nível, se estava devendo (malha, cenário e
+    // shader são refeitos fora da vista). Surfando, o nível fica travado; ver quality.js, "TRAVA DE NÍVEL".
+    this.governor.livre();
     if (this.wave) {
       this.mesh.setWave(this.wave, this.side);
       this.effects.setWave(this.wave, this.side);
+      this.mesh.fadeX(this.water.uniforms.uWaveX.value);
     }
     if (this.scenery) this.scenery.scale.x = this.scenery.userData && this.scenery.userData.geographic ? 1 : this.side;
     if (this.wave) this.water.uniforms.uFoamRelief.value = clamp(0.3 + 0.14 * this.wave.H0, 0.4, 0.8);
@@ -276,6 +300,11 @@ export class GameView {
   setCamera(mode, opts) {
     if (mode !== this.rig.mode && (mode === 'praia' || this.rig.mode === 'praia')) this.rig.snap();
     this.rig.setMode(mode);
+    // surfando ('jogo', 'tubo') o nível de qualidade não muda: nada é reconstruído nem compilado no meio da onda.
+    // Fora do jogo (menu, praia, replay) o governador fica livre e paga na hora o que estiver devendo.
+    const surfando = mode === 'jogo' || mode === 'tubo';
+    this.governor.trava = surfando;
+    if (!surfando) this.governor.livre();
     if (mode === 'jogo' && opts && typeof opts.intro === 'number') this.rig.startIntro(opts.intro);
     this.water.uniforms.uFoamNear.value = mode === 'praia' ? 1 : 0;      // de perto a esteira de espuma é feia: some junto à lente
   }
@@ -366,7 +395,7 @@ export class GameView {
 
     const cx = this._ctx; cx.wave = wave; cx.state = st; cx.side = side; cx.t = t; cx.aspect = this.camera.aspect;
     cx.shoreZ = shoreZ; cx.lineup = this.scenery && this.scenery.userData ? this.scenery.userData.lineup || null : null; cx.shore0 = this.shore0;
-    cx.landmark = this.rig._intro ? this._landmark(shoreZ) : null;
+    cx.landmark = this._landmark(shoreZ);                    // plano de abertura e rumo do retrato (camera.js)
     this.rig.update(dtReal, cx);
 
     const curl = wave.curlS(t);
@@ -456,7 +485,38 @@ export class GameView {
     g.quaternion.setFromRotationMatrix(_m);
   }
 
-  render() { this.renderer.render(this.scene, this.camera); }
+  render() {
+    if (!this.textures.done) this.textures.finish();       // quem pede um quadro agora recebe: termina o ruído na hora
+    if (this._veil !== null) { this.canvas.style.visibility = this._veil; this._veil = null; }
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  // ── texturas de ruído fora do arranque ──
+  // Fatias de 8 ms entre um quadro e outro, mais uma fatia por quadro segurado. Até 0,4 s depois da criação o
+  // `update()` não desenha enquanto elas não terminam (o canvas fica invisível: atrás dele está o fundo da página, o
+  // mesmo da marca de abertura, em vez de um retângulo preto); passado o prazo, termina de uma vez e desenha.
+  _scheduleNoise() {
+    const job = this.textures;
+    if (job.done || typeof setTimeout !== 'function') return;
+    const tick = () => {
+      this._noiseTimer = 0;
+      if (job.done) return;
+      job.step(8);
+      if (!job.done) this._noiseTimer = setTimeout(tick, 0);
+    };
+    this._noiseTimer = setTimeout(tick, 0);
+  }
+
+  /** @returns {boolean} true enquanto o desenho deve esperar o ruído. */
+  _holdForNoise() {
+    const job = this.textures;
+    if (job.done) return false;
+    if (performance.now() - this._noiseT0 < 400 && !job.step(6)) {
+      if (this._veil === null && this.canvas.style) { this._veil = this.canvas.style.visibility || ''; this.canvas.style.visibility = 'hidden'; }
+      return true;
+    }
+    return false;                                          // pronto, ou prazo vencido: `render()` termina o que faltar
+  }
 
   /**
    * Para o módulo de input: direção na TELA (x para a direita, y para cima, normalizados) de "descer a linha"
@@ -470,19 +530,24 @@ export class GameView {
     const f = wave.frame(st.s, clamp(st.u, 0.05, 0.95), st.t, _fr), s = this.side, cam = this.camera;
     cam.updateMatrixWorld();
     _p0.set(s * f.x, f.y, f.z).project(cam);
-    const ty = f.tu.y, tz = f.tu.z, m = Math.hypot(tz, ty) || 1, a = cam.aspect;
+    const ty = f.tu.y, tz = f.tu.z, m = Math.sqrt(tz * tz + ty * ty) || 1, a = cam.aspect;
     _p1.set(s * (f.x + 1), f.y, f.z).project(cam);
-    let dx = (_p1.x - _p0.x) * a, dy = _p1.y - _p0.y, l = Math.hypot(dx, dy) || 1;
+    let dx = (_p1.x - _p0.x) * a, dy = _p1.y - _p0.y, l = Math.sqrt(dx * dx + dy * dy) || 1;
     out.line.x = dx / l; out.line.y = dy / l;
     _p1.set(s * f.x, f.y + ty / m, f.z + tz / m).project(cam);
-    dx = (_p1.x - _p0.x) * a; dy = _p1.y - _p0.y; l = Math.hypot(dx, dy) || 1;
+    dx = (_p1.x - _p0.x) * a; dy = _p1.y - _p0.y; l = Math.sqrt(dx * dx + dy * dy) || 1;
     out.up.x = dx / l; out.up.y = dy / l;
     return out;
   }
 
-  /** @param {number} dtReal segundos reais desde o quadro anterior */
-  update(dtReal) {
-    this.governor.frame(dtReal);
+  /**
+   * @param {number} dtReal segundos de cena desde o quadro anterior (o laço pode cortar buracos e aplicar câmera lenta)
+   * @param {number} [dtQuadro] segundos REAIS desde o quadro anterior, sem corte nem câmera lenta: o que o governador
+   *   de qualidade mede. Pausa, primeiro quadro e volta do segundo plano: 0. Sem ele, vale `dtReal`.
+   */
+  update(dtReal, dtQuadro = dtReal) {
+    if (!this.textures.done && this._holdForNoise()) return;
+    this.governor.frame(dtQuadro);
     this.advance(dtReal);
     this.render();
   }
@@ -504,11 +569,12 @@ export class GameView {
       nivel: this.governor.nivel, dpr: +this.dpr.toFixed(2), escala: +this.governor.escala.toFixed(2),
       vertices: this.mesh.vertexCount | 0, verticesMax: this.mesh.maxVertices, colunas: this.mesh.cols, faixas: this.mesh.rows,
       triangulos: i.render.triangles, drawCalls: i.render.calls, malhaMs: +this._meshMs.toFixed(2),
-      particulas: this.particles.capacity, emaMs: +this.governor.ema.toFixed(1),
+      particulas: this.particles.capacity, emaMs: +this.governor.ema.toFixed(1), alvoMs: +this.governor.alvo.toFixed(1), nivelDevido: this.governor.devido,
     };
   }
 
   dispose() {
+    if (this._noiseTimer) { clearTimeout(this._noiseTimer); this._noiseTimer = 0; }
     this._disposeScenery();
     this.renderer.dispose();
     this.textures.detail.dispose(); this.textures.foam.dispose();

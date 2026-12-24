@@ -5,6 +5,7 @@
 // Surfista: leque de spray nas curvas (proporcional à força lateral e ao evento `turn`), respingo no pouso.
 // Tudo em coordenadas da simulação, espelhado em X por `side` na hora de nascer.
 import { DEG, clamp, smooth } from '../core/math.js';
+import { fadeColumn } from './waveMesh.js';
 
 const _o = {}, _f = {};
 
@@ -19,6 +20,8 @@ export class Effects {
     this.offshore = 2.5;            // vento terral (m/s), soma à velocidade da onda para o vento aparente
     this.lateral = 0;               // vento ao longo da praia (m/s)
     this.plume = 1;                 // 0..1 quanto a crista solta pluma (terral 1, maral 0)
+    /** Presença da onda em s (0..1), dada pela malha (WaveMesh.fadeAt); null = onda inteira. */
+    this.fadeAt = null;
   }
 
   setWave(wave, side) { this.wave = wave; this.side = side; this.hasPrev = false; this.acc = 0; }
@@ -27,7 +30,7 @@ export class Effects {
   updateWave(t, dt, sFocus) {
     const wave = this.wave, P = this.p;
     if (!wave || dt <= 0) return;
-    const side = this.side, H0 = wave.H0, curl = wave.curlS(t);
+    const side = this.side, H0 = wave.H0, curl = wave.curlS(t), fade = this.fadeAt;
     const lo = Math.max(Math.min(curl - 38, sFocus - 30), -60), hi = Math.max(curl, sFocus) + 26;
     // amostras por segundo proporcionais ao trecho ativo e à qualidade
     this.acc += dt * (hi - lo) * 9 * P.scale;
@@ -37,6 +40,7 @@ export class Effects {
     for (let i = 0; i < n; i++) {
       const s = lo + (hi - lo) * P.rnd();
       const o = wave.column(s, t, _o);
+      if (fade) { const k = fade(s); if (k < 1) fadeColumn(o, k); }       // fim da onda na borda do corredor: como na malha
       if (o.H < 0.25 * H0) continue;
       const x = side * s, r = P.rnd(), r2 = P.rnd(), r3 = P.rnd();
       const yTop = -o.dip + o.B * (1 - Math.cos(o.thF)), zTop = o.zc - o.A * Math.sin(o.thF);
@@ -115,11 +119,11 @@ export class Effects {
     const P = this.p, side = this.side;
     const vx = st.vel.x, vy = st.vel.y, vz = st.vel.z;
     if (this.hasPrev && (st.phase === 'face' || st.phase === 'drop' || st.phase === 'floater')) {
-      const sp = Math.hypot(vx, vy, vz) || 1e-6;
+      const sp = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1e-6;
       let ax = (vx - this.pvx) / dt, ay = (vy - this.pvy) / dt, az = (vz - this.pvz) / dt;
       const al = (ax * vx + ay * vy + az * vz) / (sp * sp);
       ax -= al * vx; ay -= al * vy; az -= al * vz;                 // só a parte lateral (centrípeta)
-      const lat = Math.hypot(ax, ay, az);
+      const lat = Math.sqrt(ax * ax + ay * ay + az * az);
       // leque: aceleração lateral (curva de fato) OU borda cravada com carga (state.rail × state.gforce), sempre × velocidade
       const fast = smooth(3, 8, sp);
       const carve = Math.abs(st.rail || 0) * clamp(((st.gforce || 1) - 0.7) / 1.5, 0, 1) * fast;
@@ -142,7 +146,7 @@ export class Effects {
   // Leque: sai da rabeta, para fora da curva (ox,oy,oz) e para cima da prancha.
   _fan(st, t, n, power, ox, oy, oz) {
     const P = this.p, side = this.side, f = st.fwd, u = st.up;
-    const sp = st.speed || Math.hypot(st.vel.x, st.vel.y, st.vel.z);
+    const sp = st.speed || Math.sqrt(st.vel.x * st.vel.x + st.vel.y * st.vel.y + st.vel.z * st.vel.z);
     const bx = st.pos.x - f.x * 0.75, by = st.pos.y - f.y * 0.75 + 0.05, bz = st.pos.z - f.z * 0.75;
     for (let i = 0; i < n; i++) {
       const r = P.rnd(), r2 = P.rnd(), r3 = P.rnd();
@@ -174,7 +178,7 @@ export class Effects {
         // sem vetor: joga para o lado de fora (oposto à normal da face projetada) — spray sobe por cima do lábio
         ox = -st.fwd.x * 0.3; oy = 0.2; oz = -0.9;
       }
-      const m = Math.hypot(ox, oy, oz) || 1;
+      const m = Math.sqrt(ox * ox + oy * oy + oz * oz) || 1;
       const src = st && ev.pos ? { ...st, pos: ev.pos } : st;
       if (src) this._fan(src, t, Math.round((30 + 90 * power) * P.scale), Math.min(1, power), ox / m, oy / m, oz / m);
     } else if (ev.type === 'lip' || ev.type === 'launch') {

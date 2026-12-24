@@ -4,6 +4,172 @@
 Tudo o que está medido aqui foi medido em **Chromium headless com rasterização por software** (SwiftShader), DPR 1.
 Não houve teste em aparelho físico: não há número de FPS de iPhone/iPad neste relatório.
 
+## Rodada 5 — desempenho (malha, surfista, vazamento, governador, arranque) e fim da onda no corredor
+
+Escopo: `src/render/**` menos o cenário; testes novos em `tests/render/render-*.test.js`; folhas em `docs/capturas/render5-*`.
+Ponto de partida: os rascunhos de `tools/perf/remendos/` e o relatório `docs/relatorios/desempenho.md`.
+
+**Como foi medido.** Dois pacotes de produção servidos lado a lado: *antes* = commit `c7afdb6` inteiro; *depois* = o mesmo
+commit com só os arquivos desta frente trocados (isola o render: o `src/sim` e o `src/app` são os do commit nos dois lados).
+Scripts `tests/e2e/perf-*.cjs` e `tools/perf/*`, sem alteração, rodados intercalados (antes, depois, antes, …) em Chromium
+headless com WebGL por software. A máquina estava carregada pelas outras frentes (carga 4,5–12 durante as séries): as medianas
+são firmes, p95/p99 oscilam. **Nada aqui é tempo de GPU nem taxa de quadros de aparelho.**
+
+### Tabela antes → depois (medido)
+
+CPU do fio principal por quadro, ms, 600 quadros sem robô — mediana / p95 / p99 (entre parênteses, só a malha, mediana):
+
+| praia · nível | antes | depois |
+|---|---|---|
+| Arpoador · baixo | 1,25 / 1,39 / 1,59 (0,88) | 1,07 / 1,31 / 1,56 (0,72) |
+| Arpoador · médio | 2,18 / 2,39 / 2,56 (1,76) | 1,92 / 2,11 / 2,36 (1,49) |
+| Arpoador · alto | 5,15 / 5,75 / 6,17 (4,54) | 3,80 / 5,44 / 5,98 (3,16) |
+| Cacimba · baixo | 1,22 / 1,34 / 1,53 (0,87) | 1,15 / 1,44 / 1,71 (0,77) |
+| Cacimba · médio | 2,18 / 2,43 / 2,59 (1,76) | 1,87 / 2,03 / 2,35 (1,46) |
+| Cacimba · alto | 4,09 / 4,57 / 4,73 (3,54) | 3,57 / 3,97 / 4,12 (2,96) |
+| Itaúna · baixo | 1,31 / 1,51 / 1,74 (0,93) | 1,09 / 1,17 / 1,42 (0,75) |
+| Itaúna · médio | 2,31 / 2,71 / 3,23 (1,84) | 2,02 / 2,16 / 2,34 (1,62) |
+| Itaúna · alto | 4,34 / 5,78 / 6,93 (3,72) | 3,62 / 4,03 / 5,07 (3,07) |
+
+Com o robô surfando (Arpoador, 1 passada): baixo 1,39 / 2,02 / 2,30 → 1,15 / 1,85 / 2,27; médio 2,79 / 3,91 / 4,37 →
+2,16 / 3,35 / 3,75; alto 5,52 / 8,50 / 9,08 → 4,19 / 6,36 / 6,65.
+
+| medida | antes | depois |
+|---|---|---|
+| lixo por quadro, Arpoador (perfil por amostragem) — baixo / médio / alto | 945 / 1812 / 3721 kB | 452 / 838 / 1646 kB |
+| coletas menores em 600 quadros — baixo / médio / alto | 282 / 540 / 1099 | 134 / 249 / 489 |
+| o mesmo na **árvore viva** (todas as frentes, sem commit; a simulação já sem `Math.hypot`) | — | 167 / 268 / 478 kB · 50 / 80 / 143 coletas |
+| 40 ondas: programas de shader criados | 716 | 88 |
+| 40 ondas: buffers WebGL criados | 2790 | 510 |
+| 40 ondas: texturas WebGL criadas · canvases criados | 190 · 458 | 10 · 4 |
+| buffers WebGL vivos, ondas 11 → 40 | 87 → 131 (+0,72 por onda) | 71 → 71 |
+| sobra por troca de lado da onda | 8 buffers de índice de 220 968 B | nenhuma |
+| reenvio de textura por troca de praia (com replay) | 4,1 MB (6,2 MB) | 0 |
+| programas compilados por "outra onda" · por troca de praia | 14,0 · 15,7 | 0 · 1,8 (os do cenário novo) |
+| 1º quadro da 1ª onda (CPU; programas compilados nele) | 32,6 ms (7) | 11,5 ms (0) |
+| 1º quadro das ondas seguintes · de "outra onda" · do resultado | 28,1 · 23,4 · 25,3 ms | 7,3 · 4,5 · 4,8 ms |
+| programas compilados no meio da onda (quadros 2..600) | 0 | 0 |
+| partida: avaliar o módulo `game.js` | 219 ms | 99 ms |
+| partida: até `window.__game` existir (abertura interativa) | 303 ms | 128 ms |
+| partida: maior tarefa do fio principal (3 cargas a frio) | 216 / 234 / 220 ms | 123 / 106 / 96 ms |
+| partida: até os modelos do surfista prontos | 415 ms | 212 ms |
+| partida: até a 1ª chamada de desenho 3D | 282 ms | 288 ms |
+| texturas de ruído inteiras, Node, 1ª chamada (mediana de 7 processos) | 166 ms | 116 ms |
+
+Leitura honesta da tabela:
+- **A malha continua sendo refeita na CPU todo quadro.** O que saiu foi o custo evitável (`Math.hypot`, que no V8 aloca e é
+  lento): −12 a −26 % na mediana do quadro. O que resta na malha é quase todo `wave.column/front/back` de `src/sim`, que é da
+  frente de física; no commit medido eles ainda têm 7 `Math.hypot`, e é deles a maior parte do lixo que sobrou.
+- Lixo por quadro: além do `Math.hypot`, a malha passava a `wave.front/back` um double lido de `Float32Array`, e o V8
+  alocava um número de heap por chamada (um por vértice). Passar o mesmo valor já encaixotado tirou mais ~250 kB por quadro
+  no médio (1092 → 838 kB no commit medido; 340 → 268 kB na árvore viva), com a malha idêntica byte a byte (144 malhas
+  comparadas). O que sobra no commit medido é quase todo `wave.back()` e o `Math.hypot` de `src/sim`; na árvore viva sobram
+  ~129 kB por quadro atribuídos a `waveMesh.update` e ~64 kB a `wave.front` (médio), que **não localizei**: a hipótese (não
+  confirmada) é o custo dos primeiros quadros de cada série, antes de o motor otimizar o laço, diluído nos 600 quadros.
+- A tabela de CPU foi medida antes dessa última mudança (que só tira alocação); não a medi de novo.
+- "Até a 1ª chamada de desenho 3D" não mudou de propósito: a tela 3D fica escondida até o ruído ficar pronto (no máximo
+  400 ms) para o primeiro quadro de jogo ser idêntico ao de antes. O que mudou é que a interface responde antes.
+
+### O que mudou, por arquivo
+
+- `waveMesh.js` — os 6 `Math.hypot` viraram `Math.sqrt` (é o rascunho `malha-sem-hypot.mjs`, sem tirar nem pôr); o
+  parâmetro de cada fileira vai a `wave.front/back` já encaixotado (`rowParamBox`), sem lixo por vértice;
+  `_buildIndex()` reaproveita o atributo de índice em vez de criar outro a cada troca de lado (era o vazamento de GPU);
+  fim da onda: `setCorridor()`, `fadeAt(s)`, `fadeX()` — a coluna perde altura num trecho de 70 m que termina dentro de
+  `corridor.halfWidth` (sobra de 12 m; nunca começa a menos de 25 m do surfista), e o calombo de trás some junto.
+- `waterMaterial.js` — `uWaveX`/`vK`: onde a onda acabou, o plano em frente dela volta a ser mar aberto, sem costura.
+- `effects.js`, `trail.js` — espuma, spray e rastro respeitam o mesmo fim (`fadeAt`).
+- `surfer/index.js`, `surfer/board.js`, `surfer/body.js` — surfista e prancha são construídos uma vez e só refeitos quando
+  muda o surfista, a prancha ou a aparência; texturas de pele/prancha em cache.
+- `textures.js` — ruído por tabelas, em fatias retomáveis (`startNoiseTextures()`); saída bit a bit igual à de antes
+  (`render-ruido.test.js` compara os bytes).
+- `quality.js` — governador novo (abaixo).
+- `view.js` — `update(dtCena, dtQuadro)`; agenda o ruído e segura a tela 3D até ele chegar; `_syncCorridor()`; trava do nível
+  nas câmeras `jogo`/`tubo` e ponto seguro em `setRide()`; entrega o marco da praia à câmera em todo quadro;
+  `stats()` ganhou `alvoMs` e `nivelDevido`.
+- `camera.js` — `Math.hypot` → `Math.sqrt`; parâmetros `liftBig` (ligado) e `yawLandmark` (desligado), ver "pedidos do cenário".
+- Testes novos (`node --test "tests/render/*.test.js"`, 81 passam): `render-governador` (31), `render-malha` (8),
+  `render-ruido` (5), `render-camera` (5), além dos que já existiam.
+
+### Governador de qualidade
+
+Os quatro defeitos medidos, antes → depois (simulação com tempos injetados do `perf-governador`, e a página de verdade com
+relógio falso):
+
+| defeito | antes | depois |
+|---|---|---|
+| um engasgo isolado de 84–900 ms com o jogo em 16,7 ms | baixa a resolução em 30 de 30 posições; 19–114 s para voltar | nenhuma mudança (30 de 30), de 34 a 1500 ms; dois engasgos de 100 ms a 1 s um do outro: nenhuma |
+| todo quadro em 33,3 ms (taxa travada pelo sistema) | piso do nível baixo em 6,3 s e nunca mais sobe | prova resolução e nível, vê que nada melhora, adota 33,3 ms como ritmo e volta ao teto (última mudança aos 48 s) |
+| aparelho no limite (modelos inventados, 10 min) | 9–10 mudanças nos últimos 4 min | "GPU no limite do alto" 3; "CPU não aguenta a malha do alto" 0; "só o baixo no piso cabe" 1; "CPU não aguenta nem o médio" ainda 6 |
+| resultado com replay lento: quadro real de 33,3 ms visto como 15 ms | (do laço) | a view já recebe o tempo real; com o laço da árvore viva o governador vê 33,3 ms |
+
+Como funciona: janelas de 0,5 s; cair exige janela ruim de verdade (1,16× o alvo) e subir exige folga (1,04×); cada queda
+guarda memória (a próxima subida espera mais, dobrando até um teto); quadro acima de 1 s não é quadro (volta de segundo
+plano); pico isolado não derruba uma janela; se baixar tudo não muda o tempo de quadro, o tempo é do sistema e vira o alvo.
+
+**Troca de nível só em ponto seguro** (pedido antigo do cenário): com a câmera em `jogo` ou `tubo` o governador só mexe
+na resolução; a troca de nível (que refaz malha, partículas e cenário: 15–30 ms de CPU e 1–3 programas) fica devida e é
+aplicada em `setRide()` (onda nova) ou ao sair para resultado/replay/menu. O ajuste manual do menu continua imediato.
+Consequência no `perf-governador`: a seção B2 passa a dizer "página e simulação DIVERGEM" — é a trava (na página a onda
+está rolando; a simulação do script não conhece a trava).
+
+**O que o laço precisa informar** (interface mantida, nada novo a criar): o 2º argumento de `view.update(dtCena, dtQuadro)`
+= segundos reais desde o quadro anterior, **sem** o corte de 0,1 s e **sem** `timeScale`; 0 no primeiro quadro, na pausa e
+no quadro seguinte a um `thaw`. A árvore viva já faz isso (`game.js`: `view.update(dt * timeScale, raw)`, `update(0, 0)`
+na pausa). Os pontos seguros a view tira sozinha de `setCamera()` e `setRide()`.
+
+### Onda além do corredor
+
+A onda perde altura e some na névoa antes de `scenery.userData.corridor.halfWidth` em todas as câmeras; malha, material,
+espuma e rastro usam a mesma curva. Folhas: `render5-<praia>-<paisagem|retrato>-<jogo|cameras>.jpg` (antes em cima ou à
+esquerda, depois embaixo ou à direita). Conferência quadro a quadro em 14 configurações × 14 imagens (Arpoador, Cacimba,
+Itaúna; retrato e paisagem; manhã, tarde, amanhecer, noite, nublado; esquerda e direita; onda grande):
+`faceAxesOnScreen()` inválido em 0 de 1664 conferências por configuração; programas no 1º quadro = máximo da sessão
+(15, Itaúna 14) em todas; diferença de pixels abaixo de 1,8 % em todo quadro de jogo (só o tufo de spray da remada, que é
+aleatório), com duas exceções esperadas: a câmera `praia` no Arpoador (9–15 %: é o fim da onda) e a lente mais alta onde a
+face passa de 2,3 m, em paisagem (Cacimba média 3–5 % nos primeiros quadros; Cacimba e Itaúna grandes 19–33 %).
+
+### Pedidos do cenário (rodada 3 deles)
+
+1. **Névoa em dobro** — conferido por leitura: a view não aplica névoa sobre o cenário (`applyFog` só existe em
+   `waterMaterial.js`, `particles.js` e `trail.js`; não há `scene.fog` nem pós-processo). Nada a mudar.
+2. **Retrato, marco fora do quadro** — avaliado, **não ligado**. Medido com a câmera real: a crista visível à frente do
+   surfista cai de 20–24 m (rumo de hoje, 60°) para 12–14 m (50°) e 9–11 m (40°, ou cedendo até 22° para o marco); a
+   paisagem mostra 16–17 m. A 50° só um dos Dois Irmãos entra inteiro; os dois só a ~40°. Na Cacimba o marco fica do outro
+   lado (esquerdas) ou a 4–12° do eixo da praia (direitas): nenhum rumo que ainda olhe a linha da onda o alcança; ele
+   aparece no plano de abertura, na paisagem e pela boca do tubo. Ficou pronto e testado o parâmetro
+   `rig.params.yawLandmark` (graus que o rumo pode ceder; 0 = desligado) para a direção decidir com o jogo na mão;
+   comparação em `render5-rumo-retrato-arpoador.jpg`.
+3. **Onda grande, crista cobrindo o marco** — **feito**: `liftBig: 0.5` (a lente sobe até 0,5 m quando a face local passa
+   de 2,3 → 3,2 m, só em paisagem). Fração do morro coberta pela crista: Cacimba grande 59–70 % → 36–49 %; Itaúna grande
+   35–46 % → 20–29 %. O surfista, o lábio e a boca do tubo ficam no mesmo lugar (`render5-lente-*.jpg`).
+4. **Troca de nível no meio da onda refaz o cenário** — resolvido pela trava acima (só entre ondas).
+
+### Não verificável aqui
+
+Tempo de GPU e de quadro em aparelho; se os limiares do governador servem a iPhone/iPad de verdade (os "aparelhos" da
+simulação são inventados); tempo de compilar shader no driver do iPhone; aquecimento; Modo Pouca Energia e telas de
+120 Hz reais; se o intervalo de até 400 ms com a tela 3D escondida na partida é percebido; pressão de memória no iOS.
+
+### Fraquezas visuais vistas e não tratadas
+
+- Câmera `praia` no Arpoador: além das pontas da onda, a faixa junto à areia perdeu o reflexo quente do sol baixo e ficou
+  da cor do mar aberto (`render5-praia-arpoador.jpg`). É coerente (ali não há mais parede), mas a imagem mudou.
+- No trecho de 70 m em que a onda some há uma mudança suave de tom na face; a faixa de reflexo da parede (`hit`) termina
+  num degrau discreto.
+- Na câmera de perseguição sobra um pequeno entalhe escuro na ponta da crista (já existia, maior).
+- A partida aparece em dois tempos: interface primeiro, cena 3D até 400 ms depois.
+- Paisagem, Cacimba grande: mesmo com a lente mais alta a crista ainda cobre 36–49 % do morro.
+- Retrato: no Arpoador o marco continua cortado na borda (esquerdas) ou fora do quadro (direitas), e fora na Cacimba (item 2).
+
+### Para a direção (fora do meu escopo)
+
+- `npm test` não roda `tests/render/*` (o glob do `package.json` só cobre `tests/sim` e `tests/app`).
+- `tests/e2e/perf-governador.cjs`: o `__zerar` precisa de `if (gov.reset) gov.reset();` para limpar a memória nova entre
+  casos (rodei uma cópia com essa linha; os números acima são dela), e a seção B2 precisa conhecer a trava.
+- `tools/filmstrip.cjs` não é determinístico (semente aleatória, relógio real da câmera): para comparar antes/depois usei
+  semente fixa, laço parado e `rig._time = 0`.
+
 ## Rodada 4 — lábio íntegro de qualquer câmera, sol do cenário, plano de abertura, cor, custo
 
 Visto em **Chromium headless por software**, DPR 1 (bancada `dev/render.html` e página real do jogo, build próprio
