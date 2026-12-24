@@ -57,6 +57,12 @@ export class Keyboard {
     this._stale.delete(e.code);
   }
 
+  /** Há tecla de direção ou de ação apertada agora? (Shift sozinho não é comando.) Não aloca. */
+  get active() {
+    for (const code of this.down) if (code === ACTION || code in DIRS) return true;
+    return false;
+  }
+
   /** Perdeu o foco: o keyup pode nunca chegar. */
   clear() { this.down.clear(); this._stale.clear(); }
 

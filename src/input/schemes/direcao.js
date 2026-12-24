@@ -4,8 +4,11 @@
 // gerenciador a partir de getAxes()): arrastar na direção em que a linha corre na tela = seguir a
 // linha; na direção em que a crista aparece = subir a face. Sem f.axes vale a câmera lateral:
 // horizontal = ao longo da onda (respeita o lado), para cima = subir a face.
-// No ar os eixos são fixos: horizontal = giro, para baixo = flip (o centro é zerado na decolagem).
-import { DEFAULT_ENV, blank, followCenter, pick, shape } from './common.js';
+// No ar os eixos são fixos: horizontal = giro, para baixo (borda de baixo do aparelho) = comando de flip
+// (o centro é zerado na decolagem). "Inverter vertical" é uma preferência de como subir e descer a face:
+// no ar não vale, o flip é sempre para baixo. A física só vira o flip com o segundo dedo (ação) apertado
+// no gesto ou com salto carregado; sem isso, puxar para baixo só ajusta a descida.
+import { DEFAULT_ENV, airReach, blank, followCenter, pick, shape } from './common.js';
 
 export const direcao = {
   id: 'direcao',
@@ -38,12 +41,19 @@ export const direcao = {
  * a direção. Com a base da câmera lateral — (side, 0) e (0, 1) — o resultado é idêntico ao caminho sem base.
  */
 export function rawStick(f, settings, env, out) {
-  const dx = f.x - f.x0, dy = f.y - f.y0;
+  let dx = f.x - f.x0, dy = f.y - f.y0;
+  const B = env.air ? env.bounds : null;
+  if (B) {
+    // No ar, perto de uma borda da tela, o curso para aquele lado encolhe até caber (ver airReach).
+    const R = env.radius;
+    if (dx !== 0) dx *= R / airReach(R, f.x0, dx, B.left, B.right);
+    if (dy !== 0) dy *= R / airReach(R, f.y0, dy, B.top, B.bottom);
+  }
   const d = Math.hypot(dx, dy);
   if (!(d > 0)) return out;
   const m = shape(d / env.radius, settings.deadZone, settings.curve);
   if (m === 0) return out;
-  const inv = settings.invertY ? -1 : 1;
+  const inv = settings.invertY && !env.air ? -1 : 1;
   const b = f.axes;
   if (!b) {                                   // câmera lateral
     const k = m / d;

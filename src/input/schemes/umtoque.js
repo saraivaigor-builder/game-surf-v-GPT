@@ -3,9 +3,11 @@
 //   toque duplo e segura = cutback (volta para a espuma enquanto segura; soltar retoma a linha)
 //   segundo dedo       = ação (agachar/travar/carregar; grab no ar) — opcional
 //   no ar: tocar e segurar = girar; soltar = parar a rotação para pousar
-//          puxar o dedo para baixo logo depois de decolar = flip (o simulador só aceita o backflip
-//          nos primeiros 0,3 s de voo e com steerY ≤ −0,6: um toque duplo não caberia nessa janela)
 //          arrastar para o lado = escolher o sentido do giro
+//          puxar o dedo para baixo (borda de baixo do aparelho) = comando de flip. A física só vira o
+//          flip com o segundo dedo apertado no gesto ou com salto carregado; sem isso o puxão só ajusta
+//          a descida. (Um toque duplo não caberia na janela de comando do flip, no começo do voo.)
+// "Inverter vertical" não existe aqui: não há arrasto vertical na água, e no ar o flip é sempre para baixo.
 // A direção ao longo da onda é automática (sempre +s, menos no cutback). A única dimensão analógica
 // de um toque é o tempo: a intensidade nasce em toqueStart no mesmo quadro do contato e chega a 1 em
 // toqueRamp segundos. Toque curto = bombada leve; segurar = curva no limite.
@@ -13,7 +15,7 @@
 // queda, sem partida) e na linha de descanso (toqueRestAfter segundos sem toque: sobe ao meio da face
 // e entrega ao neutro do simulador). Por isso o app precisa de setEnabled(false) fora da onda.
 import { DEG, TAU, clamp, lerp, smooth } from '../../core/math.js';
-import { DEFAULT_ENV, blank, headingOf, onWater, pick } from './common.js';
+import { DEFAULT_ENV, airReach, blank, headingOf, onWater, pick } from './common.js';
 
 const FLOOR_UP = 10 * DEG;     // no pé da onda a descida vira uma linha levemente para cima
 const CUT_FINAL = Math.PI + 12 * DEG;   // alvo do cutback: para trás (−s), um pouco para baixo
@@ -66,11 +68,13 @@ export function createUmToque() {
       if (state.phase === 'air') {
         if (!f) return out;
         // O arrasto conta a partir de onde o dedo estava na decolagem (o gerenciador reancora) ou
-        // de onde encostou, se o toque nasceu no ar.
-        const dx = f.x - f.x0, pull = (f.y - f.y0) * (settings.invertY ? -1 : 1);
-        const lim = env.radius * AIR_DRAG;
-        if (pull > lim && pull >= Math.abs(dx)) out.steerY = -1;                 // puxar para trás: flip
-        else if (Math.abs(dx) > lim) out.steerX = env.side * (dx > 0 ? 1 : -1);   // sentido escolhido
+        // de onde encostou, se o toque nasceu no ar. Perto de uma borda da tela o curso encolhe (airReach).
+        const dx = f.x - f.x0, pull = f.y - f.y0;
+        const B = env.bounds, R = env.radius;
+        const limY = (B ? airReach(R, f.y0, 1, B.top, B.bottom) : R) * AIR_DRAG;
+        const limX = (B && dx !== 0 ? airReach(R, f.x0, dx, B.left, B.right) : R) * AIR_DRAG;
+        if (pull > limY && pull * limX >= Math.abs(dx) * limY) out.steerY = -1;   // puxar para baixo: comando de flip
+        else if (Math.abs(dx) > limX) out.steerX = env.side * (dx > 0 ? 1 : -1);  // sentido escolhido
         else if (held) out.steerX = settings.toqueAirSpin;                       // só segurar: giro padrão
         return out;
       }

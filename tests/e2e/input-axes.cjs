@@ -284,7 +284,9 @@ test('gerenciador: no ar os eixos são fixos — para baixo na tela é flip, de 
       assert.deepEqual(b.tick(), { steerX: 0, steerY: 0, action: false }, `${tag}: o gesto da água vazou para o ar`);
       const [px, py] = at(CX, CY, c.up, b.R);
       b.hand.move(1, px, py + b.R);                     // puxa reto para baixo
-      assert.deepEqual(b.tick(), { steerX: 0, steerY: -1, action: false }, `${tag}: puxar para baixo no ar`);
+      // o puxão nascido no ar espera a trava da decolagem (settings.airPullGrace, 0,12 s de voo) e então vale
+      assert.deepEqual(b.tick(), { steerX: 0, steerY: 0, action: false }, `${tag}: o puxão dado junto com a decolagem foi para a física antes da hora`);
+      assert.deepEqual(b.tick(120), { steerX: 0, steerY: -1, action: false }, `${tag}: puxar para baixo no ar`);
       b.hand.move(1, px + b.R, py);                     // arrasta para a direita da tela
       assert.deepEqual(b.tick(), { steerX: c.side, steerY: 0, action: false }, `${tag}: arrastar para a direita no ar`);
       cam.set(c.line + 40, c.up + 40);                  // a câmera acompanha o voo: nada muda
@@ -444,6 +446,7 @@ test('bancada: câmera trocada com o dedo na tela não dá tranco; no ar vale a 
     assert.deepEqual(s.intent, { steerX: 0, steerY: 0, action: false });
     const [px, py] = at(cx, cy, 35, R);
     await b.touch.drag(1, px, py, px, py + R, 4);
+    await b.wait(150);                                // o puxão nascido no ar espera 0,12 s de voo (a trava da decolagem)
     assert.deepEqual((await b.snap()).intent, { steerX: 0, steerY: -1, action: false }, 'puxar para baixo no ar');
     await b.touch.drag(1, px, py + R, px - R, py, 4);
     assert.deepEqual((await b.snap()).intent, { steerX: 1, steerY: 0, action: false }, 'arrastar para a esquerda no ar, numa direita');

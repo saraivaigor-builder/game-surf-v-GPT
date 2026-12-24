@@ -26,6 +26,8 @@ import { clamp } from '../../core/math.js';
  * @property {boolean} air  surfista no ar
  * @property {1|-1} [hand]  espelhamento da face na tela: +1 se, da linha para "subir", gira-se no
  *           sentido anti-horário. Vem dos eixos da câmera; ausente = igual a `side`
+ * @property {{left:number, top:number, right:number, bottom:number}} [bounds] retângulo da superfície de
+ *           toque no viewport (px CSS); ausente = sem limite conhecido (o curso no ar é sempre o raio inteiro)
  */
 
 /** Raio automático: ~10 mm de curso do polegar no iPhone, um pouco mais no iPad. */
@@ -45,6 +47,20 @@ export function shape(d, deadZone, curve) {
   if (!(d > deadZone)) return 0;
   const t = Math.min(1, (d - deadZone) / (1 - deadZone));
   return curve === 1 ? t : Math.pow(t, curve);
+}
+
+/** Margem da borda da tela em que o centro do dedo já não chega (px CSS). */
+export const EDGE = 8;
+
+/**
+ * Curso de um gesto NO AR a partir de `from`, na direção de `dir` (+1 = coordenada crescente), num eixo que
+ * vai de `lo` a `hi`. O gesto do ar nasce onde o dedo está na decolagem; se dali até a borda da tela não cabe
+ * o raio inteiro (polegar apoiado embaixo, no canto), o curso encolhe até caber — senão o comando cheio (o
+ * puxão do flip, o giro) ficaria fora do vidro. Nunca menos que metade do raio: colado na borda não há gesto.
+ */
+export function airReach(radius, from, dir, lo, hi) {
+  const room = dir > 0 ? hi - EDGE - from : from - lo - EDGE;
+  return room >= radius ? radius : room > radius * 0.5 ? room : radius * 0.5;
 }
 
 /** Primeiro dedo ativo com o papel pedido. */

@@ -30,6 +30,13 @@ test('teclado: setas e WASD dirigem na tela, Espaço é ação, Shift suaviza, e
       const soft = await hold(['ArrowUp', 'ShiftLeft']);
       assert.equal(soft.steerY, quant(0.5), 'Shift = meia intensidade');
       assert.ok(isNeutral((await b.snap()).intent), 'soltar as teclas volta ao neutro');
+      // active: há comando do jogador enquanto uma tecla de direção ou de ação está apertada (Shift sozinho não é comando)
+      const active = async (keys) => { for (const k of keys) await kb.down(k); const s = await b.snap(); for (const k of keys) await kb.up(k); return s.debug.active; };
+      assert.equal((await b.snap()).debug.active, false);
+      assert.equal(await active(['ArrowUp']), true); assert.equal(await active(['Space']), true);
+      assert.equal(await active(['ArrowLeft', 'ArrowRight']), true, 'opostos se anulam no Intent, mas o jogador está comandando');
+      assert.equal(await active(['ShiftLeft']), false);
+      assert.equal((await b.snap()).debug.active, false, 'soltou as teclas e active continuou verdadeiro');
       // setas e espaço não rolam a página (documento rolável de propósito)
       for (let i = 0; i < 6; i++) { await kb.press('ArrowDown'); await kb.press('Space'); }
       const s = await b.snap();
@@ -149,10 +156,14 @@ test('gamepad (dublê): analógico esquerdo dirige, A é ação, Start pausa uma
 
     let s = await read();
     assert.equal(s.debug.gamepad.connected, true); assert.ok(isNeutral(s.intent));
+    assert.equal(s.debug.active, false, 'controle ligado e parado não é comando');
     await set({ axes: [0.1, -0.05, 0, 0] });
-    assert.ok(isNeutral((await read()).intent), 'zona morta do analógico');
+    s = await read();
+    assert.ok(isNeutral(s.intent), 'zona morta do analógico'); assert.equal(s.debug.active, false, 'analógico na zona morta contou como comando');
     await set({ axes: [1, 0, 0, 0] });
-    assert.deepEqual((await read()).intent, { steerX: -1, steerY: 0, action: false }, 'direita no analógico numa direita = contra a linha');
+    s = await read();
+    assert.deepEqual(s.intent, { steerX: -1, steerY: 0, action: false }, 'direita no analógico numa direita = contra a linha');
+    assert.equal(s.debug.active, true, 'analógico no fim do curso e active falso');
     await set({ axes: [0, -1, 0, 0] });
     assert.deepEqual((await read()).intent, { steerX: 0, steerY: 1, action: false }, 'analógico para cima = subir a face');
     await set({ axes: [0.5, 0, 0, 0] });
@@ -163,7 +174,8 @@ test('gamepad (dublê): analógico esquerdo dirige, A é ação, Start pausa uma
     s = await read();
     checkIntent(assert, s.intent, 'canto do analógico');
     await set({ axes: [0, 0, 0, 0], buttons: { 0: true } });
-    assert.deepEqual((await read()).intent, { steerX: 0, steerY: 0, action: true });
+    s = await read();
+    assert.deepEqual(s.intent, { steerX: 0, steerY: 0, action: true }); assert.equal(s.debug.active, true, 'botão de ação apertado e active falso');
     await set({ buttons: { 0: false, 14: true } });          // direcional para a esquerda
     assert.deepEqual((await read()).intent, { steerX: 1, steerY: 0, action: false });
     await set({ buttons: { 14: false, 9: true } });

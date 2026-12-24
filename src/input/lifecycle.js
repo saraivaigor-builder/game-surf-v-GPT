@@ -5,6 +5,7 @@
 //   resize, orientationchange, visualViewport     ⇒ 'layout' (recalcular tamanhos; a partida segue)
 //   blur                                          ⇒ solta teclas e mouse; nada além disso
 //   focus                                         ⇒ nada
+//   toque, clique ou tecla com a página visível   ⇒ 'thaw', se estava congelado (ver "gesto" abaixo)
 //
 // Nenhum deles emite pausa. Navegadores internos (Instagram, WhatsApp) disparam blur no meio de um
 // toque e resize quando a barra de endereço some: tratar isso como pausa foi o defeito da versão anterior.
@@ -38,6 +39,15 @@ export class Lifecycle {
     win.addEventListener('pageshow', () => { if (doc.visibilityState !== 'hidden') this._thaw('pageshow'); }, { signal });
     doc.addEventListener('freeze', () => this._freeze('freeze'), { signal });
     doc.addEventListener('resume', () => { if (doc.visibilityState !== 'hidden') this._thaw('resume'); }, { signal });
+
+    // "gesto" (QA-14): nem todo 'pagehide' ou 'freeze' vem com o par de volta ('pageshow'/'resume') — o iOS
+    // manda 'pagehide' ao abrir a troca de apps e, se a pessoa desiste, às vezes não manda mais nada. O jogo
+    // ficaria congelado para sempre, sem menu e sem resposta. Um gesto do jogador com a página visível prova
+    // que ela está na frente: descongela ali mesmo. Na fase de captura, antes de qualquer outro ouvinte: o
+    // toque que acorda já encontra os comandos acordados. É um 'thaw' como os outros — o app volta pela
+    // contagem — e nunca uma pausa.
+    const wake = () => { if (this.frozen && doc.visibilityState !== 'hidden') this._thaw('gesto'); };
+    for (const type of ['pointerdown', 'touchstart', 'keydown']) win.addEventListener(type, wake, { signal, capture: true, passive: true });
 
     win.addEventListener('blur', () => this._o.onBlur(), { signal });
 

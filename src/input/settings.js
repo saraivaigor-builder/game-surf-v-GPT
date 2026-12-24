@@ -19,12 +19,16 @@ export const DEFAULT_SETTINGS = Object.freeze({
                        // 'lados': metade da tela para cada papel (pegada de dois polegares)
   leftHanded: false,   // em 'lados': direção na metade esquerda (padrão: direita)
 
-  invertY: false,      // arrastar para baixo = subir a face
+  invertY: false,      // arrastar para baixo = subir a face. Só na água e só no Direção, no Borda e no gamepad:
+                       // no ar o comando de flip é sempre para baixo, e o Um toque não tem arrasto vertical
   screenAxes: true,    // Direção: o arrasto segue os eixos da face como a câmera os mostra (precisa de getAxes);
                        // false = sempre a câmera lateral (horizontal = linha, vertical = face)
   axesTau: 0.5,        // s: com o dedo na tela, os eixos acompanham a câmera com esta constante de tempo
                        // (0 = colados na câmera; 60 = na prática, congelados no início do toque)
   airRecenter: true,   // ao decolar e ao pousar o gesto recomeça do zero (evita flip/giro herdado)
+  airPullGrace: 0.12,  // s de voo em que o puxão para baixo NASCIDO NO AR fica segurado antes de ir para a física
+                       // (ela recusa, pelo voo inteiro, o comando para baixo que aparece nos primeiros 0,10 s:
+                       // é a trava contra o resto do gesto da água). 0 desliga. Ver index.js, _takeoff.
   feedback: true,      // anel e ponto discretos sob o dedo
 
   // Borda (relativo à prancha)
@@ -65,6 +69,7 @@ export function mergeSettings(base, patch) {
   for (const k of ['leftHanded', 'invertY', 'screenAxes', 'airRecenter', 'feedback', 'bordaInvert']) if (typeof p[k] === 'boolean') s[k] = p[k];
   s.sensitivity = num(p.sensitivity, 0.4, 2.5, s.sensitivity);
   s.axesTau = num(p.axesTau, 0, 60, s.axesTau);
+  s.airPullGrace = num(p.airPullGrace, 0, 0.3, s.airPullGrace);
   s.radius = p.radius === 0 ? 0 : num(p.radius, 24, 260, s.radius);
   s.deadZone = num(p.deadZone, 0, 0.4, s.deadZone);
   s.curve = num(p.curve, 0.5, 3, s.curve);

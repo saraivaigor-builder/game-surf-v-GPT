@@ -36,6 +36,14 @@
     pointer-events: auto; -webkit-appearance: none; appearance: none;
   }
   #pause[data-pressed="true"] { background: #ffd666; color: #052330; }
+  /* ?botao=jogo | jogo60 | jogo-canhoto | jogo60-canhoto: mesmas medidas, forma e estado apertado do botão do HUD (.hud__pausa) */
+  .botao-jogo #pause { top: calc(env(safe-area-inset-top) + 8px); right: calc(env(safe-area-inset-right) + 10px); width: 52px; height: 52px;
+    border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(244, 241, 234, .45); transition: transform .1s; }
+  .botao-jogo #pause[data-pressed] { transform: scale(0.96); }
+  .botao-jogo #schemes { display: none; }   /* o HUD do jogo não tem links perto do botão (e o canhoto cairia em cima deles) */
+  .botao-jogo.botao-60 #pause { top: calc(env(safe-area-inset-top) + 16px); right: calc(env(safe-area-inset-right) + 20px); width: 60px; height: 60px; }
+  .botao-jogo.botao-canhoto #pause { right: auto; left: calc(env(safe-area-inset-left) + 10px); }
+  .botao-jogo.botao-60.botao-canhoto #pause { left: calc(env(safe-area-inset-left) + 20px); }
   #paused { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
     background: rgba(2, 16, 22, .55); font: 700 28px/1 system-ui, sans-serif; letter-spacing: .12em; pointer-events: none; }
   #paused.on { display: flex; }

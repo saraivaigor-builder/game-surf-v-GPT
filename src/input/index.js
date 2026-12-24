@@ -4,11 +4,15 @@
 //   input.intent()                 // Intent atual, quantizado; chame a cada passo da simulação
 //   input.on('pause' | 'freeze' | 'thaw' | 'layout' | 'firstTouch' | 'gesture', cb)
 //   input.setEnabled(bool); input.reset(); input.setScheme(id); input.updateSettings({...})
+//   input.active                   // há comando do jogador agora? (dedo de jogo, tecla ou controle; ver o getter)
 //   input.debug()
 //
 // Garantias (testadas em tests/e2e/input-*.cjs):
-//  - 'pause' só sai de três lugares: toque que começa e termina no botão de pausa, Esc/P, Start.
+//  - 'pause' só sai de três lugares: toque que começa e termina dentro da forma visível do botão de
+//    pausa sem andar mais que uma folga pequena (a posição decide, não o alvo do evento), Esc/P, Start.
 //  - blur, focus, resize, orientationchange, touchcancel e visibilitychange nunca emitem 'pause'.
+//  - Congelado (página saiu) e sem o evento de volta, o primeiro toque, clique ou tecla com a página visível
+//    descongela ('thaw', razão 'gesto'); nunca pausa por isso.
 //  - O Intent muda no mesmo quadro do evento de toque: não há filtro nem suavização no dedo. (O que
 //    acompanha devagar é só a leitura dos eixos da câmera, para a câmera não mexer na prancha.)
 //  - steerX/steerY sempre em [−1, 1], múltiplos de 1/127, módulo ≤ 1.
@@ -25,6 +29,11 @@ import { TouchFeedback } from './feedback.js';
 import { SCHEME_INFO, createScheme } from './schemes/index.js';
 import { effectiveRadius } from './schemes/common.js';
 import { copyAxes, detAxes, fixedAxes, followAxes, makeAxes, readAxes } from './axes.js';
+
+const Y_LOG = 12;      // amostras da altura do dedo de direção (uma a cada ≥ 8 ms: ~100 ms de histórico)
+const SINK_R = 3;      // raios do gesto por segundo: acima disto, na decolagem, o polegar "já vinha descendo" (resto
+                       // do gesto da água). É a velocidade que cruza 0,3 raio — o que a física chama de "para
+                       // baixo" — dentro dos 0,10 s em que ela ainda trava o flip. ~195 px/s com o raio de 65 px.
 
 export { DEFAULT_SETTINGS, SCHEMES, SCHEME_INFO };
 export { makeIntent, packIntent, unpackIntent, quantize, STEER_STEPS } from './intent.js';
@@ -75,12 +84,21 @@ export class InputManager {
     /** @type {import('./schemes/common.js').SchemeEnv} */
     this._env = { side: 1, now: 0, radius: 64, air: false, hand: 1 };
     this._air = false;
+    // decolagem: instante (relógio da física, se o estado tiver `t`), se o puxão para baixo está sendo segurado
+    // e o histórico curto da altura do dedo de direção (para saber se ele já vinha descendo)
+    this._airT0 = 0; this._airW0 = 0; this._airHold = false;
+    this._yLog = { id: null, n: 0, i: 0, t: new Float64Array(Y_LOG), y: new Float64Array(Y_LOG) };
     this._firstTouch = false;
     this._scheme = createScheme(this.settings.scheme);
     this._measure();
 
     const activity = (device) => (kind) => this._activity(device, kind);
-    this._pause = new PauseCommand((source) => this._emitPause(source), { win });
+    this._pause = new PauseCommand((source) => this._emitPause(source), {
+      win,
+      isGameFinger: (id) => this._touch.has(id),
+      // dedo entregue ao botão de pausa mas nascido fora dele: é dedo de jogo (ver pause.js)
+      stray: (kind, e, list) => this._touch.foreign(kind, e, list),
+    });
     this._touch = new TouchLayer(surface, {
       win,
       roleFor: (x, y, fingers, button) => this._roleFor(x, y, fingers, button),
@@ -133,15 +151,17 @@ export class InputManager {
     const env = this._stamp(state);
     const air = !!state && state.phase === 'air';
     env.air = air;
+    const fingers = this._touch.fingers;
     if (air !== this._air) {
       this._air = air;
+      if (air) this._takeoff(state, fingers, env.now);
       if (this.settings.airRecenter) {            // decolou ou pousou: o gesto recomeça do zero
         this._recenter(true, state);
         this._keyboard.markStale();
         this._gamepad.markStale();
       }
     }
-    const fingers = this._touch.fingers;
+    this._logY(fingers, env.now);
     this._trackAxes(fingers, state, env, air);
     const raw = this._scheme.map(fingers, state, this.settings, env, this._raw);
     let x = raw.steerX, y = raw.steerY, action = raw.action;
@@ -154,7 +174,38 @@ export class InputManager {
       if (kb.x !== 0 || kb.y !== 0) { x = kb.x; y = kb.y; }
       else if (gp.x !== 0 || gp.y !== 0) { x = gp.x; y = gp.y; }
     }
+    // O puxão para baixo nascido no ar espera a prancha sair do lábio (ver _takeoff).
+    if (this._airHold) {
+      // Conta pelo relógio da física (state.t); se o estado não publica relógio, pelo do navegador. Se o relógio
+      // da física não anda (bancada parada), o do navegador libera com folga para a câmera lenta do jogo.
+      const g = this.settings.airPullGrace, tW = (env.now - this._airW0) / 1000;
+      const tS = state && typeof state.t === 'number' ? state.t - this._airT0 : NaN;
+      if (!air || (tS === tS ? tS >= g || tW >= g * 4 : tW >= g)) this._airHold = false;
+      else if (y < 0) y = 0;
+    }
     return quantize(out, x, y, action);
+  }
+
+  /**
+   * Há comando do jogador neste instante? Verdadeiro enquanto houver na tela um dedo (ou botão do mouse) com
+   * papel de jogo — direção ou ação, acordado —, uma tecla de direção ou de ação apertada, ou o controle com o
+   * direcional fora da zona morta ou o botão de ação apertado. Falso com os comandos desligados ou congelados.
+   *
+   * É presença, não o valor do Intent: no Um toque o descanso do esquema dirige a prancha sem ninguém tocar
+   * (Intent diferente de neutro com `active` falso), e um dedo parado na zona morta, ou segurado através de uma
+   * decolagem, é presença com Intent neutro. Serve para o app saber se o que aconteceu foi do jogador (lições,
+   * treinador). Não contam: dedo extra (terceiro dedo, metade errada na pegada de dois polegares), toque no
+   * botão de pausa e dedo "dormindo" depois de um congelamento. Não aloca.
+   * @returns {boolean}
+   */
+  get active() {
+    if (!this.enabled || this.frozen) return false;
+    const fingers = this._touch.fingers;
+    for (let i = 0; i < fingers.length; i++) {
+      const f = fingers[i];
+      if (!f.dormant && (f.role === 'steer' || f.role === 'action')) return true;
+    }
+    return this._keyboard.active || this._gamepad.isActive(this.settings);
   }
 
   /** @returns {() => void} função que remove o ouvinte */
@@ -225,6 +276,8 @@ export class InputManager {
       screenAxes: !!this._getAxes && this.settings.screenAxes,
       radius: this._env.radius,
       air: this._air,
+      airHold: this._airHold,
+      active: this.active,
       intent: { steerX: i.steerX, steerY: i.steerY, action: i.action },
       fingers: this._touch.fingers.map((f) => ({
         id: f.id, touch: f.touch, role: f.role, x: f.x, y: f.y, x0: f.x0, y0: f.y0,
@@ -233,6 +286,7 @@ export class InputManager {
       keys: [...this._keyboard.down],
       gamepad: { connected: this._gamepad.connected, x: this._gamepad.x, y: this._gamepad.y, action: this._gamepad.action },
       pausePressed: this._pause.pressed,
+      pauseStrays: this._pause.strays,
       counts: { ...this.counts, ...this._touch.counts, ...this._guards.stats },
     };
   }
@@ -291,6 +345,53 @@ export class InputManager {
     followAxes(f.axes, this._cam, tau > 0 ? 1 - Math.exp(-(dt > 0.1 ? 0.1 : dt > 0 ? dt : 0) / tau) : 1);
   }
 
+  /** Guarda a altura do dedo de direção a cada ~8 ms (anel fixo, sem alocação). */
+  _logY(fingers, nowMs) {
+    const L = this._yLog;
+    let f = null;
+    for (let i = 0; i < fingers.length && !f; i++) if (fingers[i].role === 'steer' && !fingers[i].dormant) f = fingers[i];
+    if (!f) { L.n = 0; L.id = null; return; }
+    if (f.id !== L.id) { L.id = f.id; L.n = 0; L.i = 0; }
+    if (L.n > 0 && nowMs - L.t[(L.i + Y_LOG - 1) % Y_LOG] < 8) return;
+    L.t[L.i] = nowMs; L.y[L.i] = f.y; L.i = (L.i + 1) % Y_LOG;
+    if (L.n < Y_LOG) L.n++;
+  }
+
+  /**
+   * O dedo de direção vinha descendo na tela? Velocidade no último instante (a amostra mais nova com pelo
+   * menos 20 ms, no máximo 90 ms): mais de SINK_R raios por segundo para baixo. Dedo recém-encostado não tem
+   * histórico.
+   */
+  _sinking(fingers, nowMs) {
+    const L = this._yLog;
+    let f = null;
+    for (let i = 0; i < fingers.length && !f; i++) if (fingers[i].role === 'steer' && !fingers[i].dormant) f = fingers[i];
+    if (!f || f.id !== L.id) return false;
+    for (let k = 1; k <= L.n; k++) {                       // do mais novo para o mais velho
+      const j = (L.i + Y_LOG - k) % Y_LOG, age = nowMs - L.t[j];
+      if (age > 90) return false;
+      if (age >= 20) return (f.y - L.y[j]) / age * 1000 > SINK_R * this._env.radius;
+    }
+    return false;
+  }
+
+  /**
+   * Decolou. A física só aceita o flip que NASCE NO AR: um comando "para baixo" que aparece nos primeiros
+   * instantes do voo (0,10 s) é tratado como resto do gesto da água — a batida que virou decolagem — e fica
+   * recusado pelo voo inteiro, sem aviso. Isso protege quem dirige com o polegar na vertical, mas também
+   * recusava o puxão honesto de quem puxa junto com a decolagem.
+   * Quem distingue os dois é o dedo: se o polegar JÁ VINHA DESCENDO ao sair do lábio, é resto da água e o
+   * comando segue como está (a física recusa). Se estava parado e começou a descer depois, o gesto nasceu no
+   * ar: o módulo segura o "para baixo" por settings.airPullGrace segundos de voo e só então o entrega — a
+   * física o aceita. Giro (horizontal), grab e "para cima" não esperam nada.
+   */
+  _takeoff(state, fingers, nowMs) {
+    this._airT0 = state && typeof state.t === 'number' ? state.t : NaN;
+    this._airW0 = nowMs;
+    // Sem airRecenter o gesto da água atravessa a decolagem: aí todo "para baixo" pode ser resto, e nada é segurado.
+    this._airHold = this.settings.airRecenter && this.settings.airPullGrace > 0 && !this._sinking(fingers, nowMs);
+  }
+
   /** Recentra todos os dedos e refaz os eixos de cada gesto. */
   _recenter(stale, state) {
     this._touch.recenter(stale);
@@ -311,6 +412,9 @@ export class InputManager {
     const w = (r && r.width) || this._win.innerWidth || 390;
     const h = (r && r.height) || this._win.innerHeight || 844;
     this._env.radius = effectiveRadius(this.settings, w, h);
+    // limites da superfície no viewport: no ar, o curso do gesto encolhe perto da borda (schemes/common.js, airReach)
+    const B = this._env.bounds || (this._env.bounds = { left: 0, top: 0, right: 0, bottom: 0 });
+    B.left = (r && r.left) || 0; B.top = (r && r.top) || 0; B.right = B.left + w; B.bottom = B.top + h;
   }
 
   _steering(fingers) {
@@ -335,6 +439,7 @@ export class InputManager {
     const state = this._getState ? this._getState() : null;
     this._air = !!state && state.phase === 'air';
     this._env.air = this._air;
+    this._airHold = false; this._yLog.n = 0; this._yLog.id = null;
     if (this._scheme.reset) this._scheme.reset();
     for (const f of this._touch.fingers) { f.stale = false; f.mode = ''; f.t0 = now(); }
     this._recenter(false, state);

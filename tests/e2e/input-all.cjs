@@ -10,7 +10,7 @@ if (process.env.NODE_TEST_CONTEXT) process.exit(0);   // chamado por engano dent
 
 const root = path.resolve(__dirname, '../..');
 const PORT = 5182;
-const FILES = ['input-unit', 'input-axes', 'input-sim', 'input-pause', 'input-lifecycle', 'input-multitouch', 'input-gestures', 'input-schemes', 'input-desktop']
+const FILES = ['input-unit', 'input-axes', 'input-sim', 'input-pause', 'input-pause-edge', 'input-lifecycle', 'input-multitouch', 'input-gestures', 'input-schemes', 'input-desktop']
   .map((n) => path.join(__dirname, `${n}.cjs`));
 
 const reachable = () => new Promise((resolve) => {

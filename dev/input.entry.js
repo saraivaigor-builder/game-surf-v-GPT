@@ -12,6 +12,8 @@
 //                    de "subir a face". Ex.: axes=150,35 (retrato, direita). axes=retrato escolhe pelo lado.
 //                    axes=nulo liga getAxes devolvendo null. Sem o parâmetro, getAxes não é passado.
 //   tau=0..60 (settings.axesTau)   telaeixos=0 (settings.screenAxes desligado)
+//   botao=jogo|jogo60|jogo-canhoto|jogo60-canhoto  botão de pausa com as medidas e a forma do HUD do jogo
+//                    (redondo, 52 px a 8/10 px do canto; 60 px a 16/20 px em telas grandes; canhoto = à esquerda)
 import { InputManager, SCHEME_INFO, SCHEMES } from '../src/input/index.js';
 import { DEG, TAU, angDiff, clamp, damp, wrapPi } from '../src/core/math.js';
 
@@ -21,6 +23,12 @@ const side = q.get('side') === '1' ? 1 : -1;
 const scheme = SCHEMES.includes(q.get('scheme')) ? q.get('scheme') : 'direcao';
 if (flag('tall')) document.documentElement.classList.add('tall');
 if (flag('ctl')) document.documentElement.classList.add('ctl');
+const botao = q.get('botao') || '';
+if (botao.startsWith('jogo')) {
+  document.documentElement.classList.add('botao-jogo');
+  if (botao.includes('60')) document.documentElement.classList.add('botao-60');
+  if (botao.includes('canhoto')) document.documentElement.classList.add('botao-canhoto');
+}
 
 const surface = document.getElementById('surface');
 const pauseBtn = document.getElementById('pause');
@@ -305,7 +313,7 @@ function frame(nowMs) {
     let n = 0;
     while (acc >= DT && n < 6) { stepSurfer(surfer, input.intent(), DT); acc -= DT; n++; sim.steps++; }
     if (n === 6) acc = 0;
-  }
+  } else if (!sim.running) surfer.t += real;       // surfista parado (?static): o relógio do estado anda assim mesmo, como no jogo
   draw(); hud();
 }
 requestAnimationFrame(frame);

@@ -68,14 +68,15 @@ class Touches {
 
 /**
  * Abre a bancada num contexto que emula o aparelho.
- * @param {string|null} deviceName chave de DEVICES, ou null para desktop (sem toque)
+ * @param {string|object|null} deviceName chave de DEVICES, um descritor do Playwright ({ viewport, hasTouch,
+ *        isMobile, deviceScaleFactor… }) para uma tela que não está na lista, ou null para desktop (sem toque)
  * @param {object} [params] parâmetros de URL da bancada
  */
 async function openBench(deviceName, params = {}) {
   const browser = await getBrowser();
   let options = { viewport: { width: 1280, height: 720 } };
   if (deviceName) {
-    const { defaultBrowserType, ...desc } = DEVICES[deviceName];   // descritor é de WebKit; roda em Chromium
+    const { defaultBrowserType, ...desc } = typeof deviceName === 'string' ? DEVICES[deviceName] : deviceName;   // descritor é de WebKit; roda em Chromium
     options = desc;
   }
   const context = await browser.newContext(options);

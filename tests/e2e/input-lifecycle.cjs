@@ -194,6 +194,91 @@ for (const scheme of SCHEMES) {
   });
 }
 
+for (const device of ['iPhone 15 paisagem', 'iPad (gen 7) paisagem']) {
+  test(`4b. pagehide ou freeze sem o par de volta (QA-14): com a página visível o primeiro toque descongela, sem pausa; oculta, não — ${device}`, async () => {
+    const b = await openBench(device, { scheme: 'direcao', recenter: 0 });
+    try {
+      const { w, h } = await b.size();
+      const setVis = await installVisibility(b);
+      const t = b.touch;
+      await b.page.evaluate(() => { window.__why = []; window.__input.manager.on('thaw', (e) => window.__why.push(e.reason)); });
+      const why = () => b.page.evaluate(() => window.__why.slice());
+
+      for (const [target, type] of [['window', 'pagehide'], ['document', 'freeze']]) {
+        const before = (await b.snap()).counters;
+        // um dedo dirigindo quando a página "sai"
+        await t.down(1, w * 0.4, h * 0.7); await t.move(1, w * 0.4 + 50, h * 0.7);
+        await fire(b, target, type);                       // …e o par de volta (pageshow/resume) nunca chega
+        let s = await b.snap();
+        assert.equal(s.frozen, true); assert.equal(s.counters.freeze, before.freeze + 1);
+        const steps = s.steps;
+        await b.wait(200);
+        s = await b.snap();
+        assert.equal(s.steps, steps); assert.equal(s.frozen, true, `${type}: descongelou sozinho, sem gesto e sem evento de volta`);
+        assert.equal(s.debug.active, false, 'congelado, não há comando do jogador');
+        await t.upAll();                                   // levantar o dedo não é gesto de acordar
+        assert.equal((await b.snap()).frozen, true, `${type}: soltar o dedo descongelou`);
+
+        // página oculta: um toque sintético que chegue assim mesmo não descongela
+        await b.page.evaluate(() => { window.__vis = 'hidden'; });
+        await t.down(5, w * 0.5, h * 0.6); await t.up(5);
+        s = await b.snap();
+        assert.equal(s.frozen, true, `${type}: descongelou com a página oculta`);
+        assert.equal(s.counters.thaw, before.thaw);
+        await b.page.evaluate(() => { window.__vis = 'visible'; });   // sem disparar visibilitychange: só o gesto pode acordar
+
+        // página visível: o primeiro toque acorda, não pausa, e já comanda
+        await t.down(2, w * 0.4, h * 0.7);
+        s = await b.snap();
+        assert.equal(s.frozen, false, `${type}: o toque com a página visível não descongelou`);
+        assert.equal(s.counters.thaw, before.thaw + 1); assert.equal(s.counters.freeze, before.freeze + 1);
+        assert.equal(s.counters.pause, before.pause, `${type}: acordar abriu a pausa`); assert.equal(s.paused, false);
+        assert.equal((await why()).pop(), 'gesto');
+        assert.deepEqual(s.debug.fingers.map((f) => [f.id, f.role, f.dormant]), [[2, 'steer', false]], 'o toque que acordou tem de ser o dedo de direção, sem fantasma do dedo anterior');
+        await t.move(2, w * 0.4, h * 0.7 - 60);
+        s = await b.snap();
+        assert.ok(s.intent.steerY > 0.5, 'o toque que acordou não comanda');
+        await b.wait(120);
+        assert.ok((await b.snap()).steps > steps, 'a simulação não retomou');
+        await t.upAll();
+        // acordado, toque nenhum conta como "volta" de novo
+        await t.down(3, w * 0.5, h * 0.6); await t.up(3);
+        assert.equal((await b.snap()).counters.thaw, before.thaw + 1);
+      }
+    } finally { await b.close(); }
+  });
+}
+
+test('4c. congelado sem o par de volta (QA-14): clique do mouse e tecla também descongelam; Esc acorda e pausa (é o comando de pausa), seta só acorda', async () => {
+  const b = await openBench(null, { scheme: 'direcao', static: 1 });
+  try {
+    const setVis = await installVisibility(b);
+    void setVis;
+    // mouse
+    await fire(b, 'window', 'pagehide');
+    assert.equal((await b.snap()).frozen, true);
+    await b.page.mouse.move(400, 400);                       // mexer o mouse não é gesto de acordar
+    assert.equal((await b.snap()).frozen, true, 'mover o mouse descongelou');
+    await b.page.mouse.down();
+    let s = await b.snap();
+    assert.equal(s.frozen, false, 'o clique não descongelou'); assert.equal(s.counters.thaw, 1); assert.equal(s.counters.pause, 0);
+    await b.page.mouse.up();
+    // tecla de jogo
+    await fire(b, 'window', 'pagehide');
+    assert.equal((await b.snap()).frozen, true);
+    await b.page.keyboard.down('ArrowUp');
+    s = await b.snap();
+    assert.equal(s.frozen, false, 'a tecla não descongelou'); assert.equal(s.counters.thaw, 2); assert.equal(s.counters.pause, 0);
+    assert.equal(s.intent.steerY, 1, 'a tecla que acordou não comanda');
+    await b.page.keyboard.up('ArrowUp');
+    // Esc: acorda e, como sempre, pede a pausa — uma vez
+    await fire(b, 'window', 'pagehide');
+    await b.page.keyboard.press('Escape');
+    s = await b.snap();
+    assert.equal(s.frozen, false); assert.equal(s.counters.thaw, 3); assert.equal(s.counters.pause, 1);
+  } finally { await b.close(); }
+});
+
 test('9b. resize sem rotação (barra de endereço, webview) no meio do arrasto não engole movimento', async () => {
   const b = await openBench('iPhone 15 retrato', { scheme: 'direcao', static: 1, trace: 1, side: 1 });
   try {

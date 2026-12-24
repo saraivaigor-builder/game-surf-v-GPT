@@ -6,7 +6,7 @@
 // O relógio do módulo (performance.now) é trocado pelo tempo da simulação, para o teste ser
 // determinístico e rodar mais rápido que o tempo real.
 
-const W = 852, H = 393;                       // iPhone 15 em paisagem (px CSS)
+const W = 852, H = 393;                       // iPhone 15 em paisagem (px CSS); surf({ screen: [w, h] }) troca
 const clock = { t: 1000 };
 
 function node() {
@@ -19,14 +19,14 @@ function node() {
   };
 }
 
-function makeDom() {
+function makeDom(w = W, h = H) {
   const surface = Object.assign(node(), {
     nodeType: 1, style: {},
     contains(t) { return t === surface; },
-    getBoundingClientRect: () => ({ left: 0, top: 0, right: W, bottom: H, width: W, height: H }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, right: w, bottom: h, width: w, height: h }),
   });
   const win = Object.assign(node(), {
-    innerWidth: W, innerHeight: H, screen: {}, navigator: { getGamepads: () => [] },
+    innerWidth: w, innerHeight: h, screen: {}, navigator: { getGamepads: () => [] },
     performance: { now: () => clock.t }, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
   });
   const doc = Object.assign(node(), { visibilityState: 'visible', hidden: false, body: {} });
@@ -103,7 +103,7 @@ function swingAxes(side, lo = 12, hi = 47) {
 }
 
 function makeRide(M, o) {
-  return new M.Ride({ wave: M.makeWaveSpec(M.PEAKS[o.peak || 'parede'], o.seed || 7), seed: o.seed || 7, side: o.side || 1, assist: o.assist == null ? 0.5 : o.assist });
+  return new M.Ride({ wave: M.makeWaveSpec(M.PEAKS[o.peak || 'parede'], o.seed || 7), seed: o.seed || 7, side: o.side || 1, assist: o.assist == null ? 0.5 : o.assist, K: o.K });
 }
 
 /**
@@ -119,6 +119,11 @@ function makeRide(M, o) {
  *        gerenciador não recebe getAxes.
  * @param {boolean} [o.blind] com o.axes: o jogador vê a câmera, mas o gerenciador NÃO recebe getAxes
  *        (é o defeito de antes: gesto de retrato lido como câmera lateral)
+ * @param {[number, number]} [o.thumb] onde o polegar que dirige encosta, em fração da tela (padrão 0,5 × 0,6)
+ * @param {[number, number]} [o.second] onde o segundo dedo encosta, em fração da tela (padrão 0,15 × 0,7)
+ * @param {[number, number]} [o.screen] tamanho da tela em px CSS (padrão 852 × 393, paisagem)
+ * @param {object} [o.K] constantes da física para esta onda (só para experimentos; o padrão é o K do jogo)
+ * @param {boolean} [o.invert] o jogador dirige na água com o polegar espelhado na vertical (para "inverter vertical")
  */
 async function surf(o) {
   const M = await load();
@@ -127,9 +132,11 @@ async function surf(o) {
   clock.t = 1000;                              // cada onda começa no mesmo instante: o resultado não depende da ordem das corridas
   try {
     const side = o.side || 1;
-    const dom = makeDom();
+    const [sw, sh] = o.screen || [W, H];
+    const dom = makeDom(sw, sh);
     const ride = makeRide(M, o);
-    const ctx = { hand: null, st: ride.state, t: 0, side, R: 0, cx: W * 0.5, cy: H * 0.6, mem: {}, input: null, axes: null, K: M.K };
+    const thumb = o.thumb || [0.5, 0.6], second = o.second || [0.15, 0.7];
+    const ctx = { hand: null, st: ride.state, t: 0, side, R: 0, W: sw, H: sh, cx: sw * thumb[0], cy: sh * thumb[1], x2: sw * second[0], y2: sh * second[1], mem: {}, input: null, axes: null, K: o.K || M.K, invert: !!o.invert };
     const cam = o.axes ? () => o.axes(ctx.t, ctx.st) : null;
     const input = new M.InputManager(dom.surface, {
       win: dom.win, doc: dom.doc, feedback: false,
@@ -181,10 +188,13 @@ async function surf(o) {
 /**
  * Oráculo do backflip, sem conhecer a regra da física: refaz a onda `o` com o Intent gravado em `rec`
  * até a decolagem número `k` e, a partir dali, entrega o comando ideal direto ao simulador — neutro por
- * `delay` segundos e depois "para baixo" cheio. Devolve se a física iniciou o flip nesse voo.
- * O teste do gesto vira: "sempre que a física aceita o comando ideal atrasado, o polegar também consegue".
+ * `delay` segundos e depois "para baixo" cheio, com o segundo dedo (`action`) apertado junto. Devolve se
+ * a física iniciou o flip nesse voo.
+ * O teste do gesto vira: "sempre que a física aceita o comando ideal atrasado, os dedos também conseguem".
+ * Com `action = false` o oráculo puxa SEM o segundo dedo: é a pergunta "a física daria flip só com o
+ * polegar?" (só dá se o salto saiu carregado: o Intent gravado até a decolagem é refeito igual).
  */
-async function oracleFlip(o, rec, k, delay = 0.15) {
+async function oracleFlip(o, rec, k, delay = 0.15, action = true) {
   const M = await load();
   const ride = makeRide(M, o);
   const at = rec.launches[k];
@@ -193,7 +203,8 @@ async function oracleFlip(o, rec, k, delay = 0.15) {
   ride.drainEvents();
   it.steerX = 0; it.action = false;
   for (let n = 1; n < 6 / M.DT && !ride.done; n++) {
-    it.steerY = n * M.DT >= delay ? -1 : 0;
+    const on = n * M.DT >= delay;
+    it.steerY = on ? -1 : 0; it.action = on && action;
     ride.step(it);
     for (const ev of ride.drainEvents()) {
       if (ev.type === 'flipStart') return true;
@@ -204,18 +215,20 @@ async function oracleFlip(o, rec, k, delay = 0.15) {
 }
 
 /**
- * Decolagens de uma corrida, com o veredito do oráculo: { pred, can (a física aceitava o flip),
- * flip (o gesto disparou), quality (do pouso) }.
+ * Decolagens de uma corrida, com o veredito do oráculo: { pred, can (a física aceitava o flip com o
+ * comando ideal), flip (o gesto disparou), warn (saiu o aviso "sem altura para o flip"), quality (do pouso) }.
+ * `action` = o comando ideal do oráculo inclui o segundo dedo (padrão) ou não.
  */
-async function flights(o, r, delay) {
+async function flights(o, r, delay, action = true) {
   const out = [];
   let cur = null, k = 0;
   for (const e of r.events) {
-    if (e.type === 'launch') { cur = { pred: e.pred, can: false, flip: false, quality: null, k: k++ }; out.push(cur); }
+    if (e.type === 'launch') { cur = { pred: e.pred, charge: e.charge || 0, can: false, flip: false, warn: false, quality: null, k: k++ }; out.push(cur); }
     else if (e.type === 'flipStart' && cur) cur.flip = true;
+    else if (e.type === 'warn' && e.kind === 'flip' && cur) cur.warn = true;
     else if (e.type === 'land') { if (cur) cur.quality = e.quality; cur = null; }
   }
-  for (const f of out) f.can = await oracleFlip(o, r.rec, f.k, delay);
+  for (const f of out) f.can = await oracleFlip(o, r.rec, f.k, delay, action);
   return out;
 }
 
@@ -265,7 +278,8 @@ function thumbTo(ctx, ang, mag = 1.05) {
   if (!ctx.hand.has(1)) ctx.hand.down(1, ctx.cx, ctx.cy);
   const c = ctx.input.debug().fingers.find((f) => f.id === 1);
   const x0 = c ? c.x0 : ctx.cx, y0 = c ? c.y0 : ctx.cy;
-  ctx.hand.move(1, x0 + ctx.side * Math.cos(m.ang) * ctx.R * mag, y0 - Math.sin(m.ang) * ctx.R * mag);
+  // ctx.invert: o jogador ligou "inverter vertical" e dirige na água com o polegar espelhado na vertical
+  ctx.hand.move(1, x0 + ctx.side * Math.cos(m.ang) * ctx.R * mag, y0 - (ctx.invert ? -1 : 1) * Math.sin(m.ang) * ctx.R * mag);
 }
 
 /**
@@ -359,62 +373,159 @@ function eyePlayer(cam) {
  */
 const flipWait = (K) => (K && K.FLIP_ARM > 0 ? K.FLIP_ARM : 0);
 const FLIP_PULL = 0.1;
+/** Quanto o segundo dedo fica na tela no gesto do flip, em s (um aperto, não um agarrão até o chão). */
+const FLIP_HOLD2 = 0.3;
 
 /**
- * No ar: 'flip' espera a física aceitar o gesto e puxa o dedo um raio para baixo em ~100 ms; 'giro' arrasta
- * de lado; 'grab' encosta o 2º dedo. `ctx.mem.flip` = { wait, pull } troca os tempos do flip (em s).
+ * Quando o SEGUNDO DEDO encosta, em segundos desde a decolagem, em cada jeito de fazer o flip:
+ *   'junto'  (padrão) no instante em que o polegar começa a puxar;
+ *   'antes'  logo depois de sair do lábio, antes do puxão;
+ *   'depois' o polegar chega embaixo primeiro e o segundo dedo encosta 80 ms depois;
+ *   'nunca'  não encosta (o puxão sozinho: só é flip se o salto saiu carregado).
+ */
+function secondAt(o, K) {
+  const wait = o.wait == null ? flipWait(K) : o.wait, pull = o.pull || FLIP_PULL;
+  switch (o.second || 'junto') {
+    case 'antes': return 0.02;
+    case 'depois': return wait + pull + 0.08;
+    case 'nunca': return Infinity;
+    default: return wait;
+  }
+}
+
+/**
+ * No ar. `ctx.mem.flip` = { wait, pull, second, hold2 } ajusta o gesto do flip (tempos em s).
+ *   'flip'  o gesto do backflip com dois dedos: segundo dedo na tela (por `hold2` segundos) + polegar um raio
+ *           para baixo (para a borda de baixo do aparelho) em ~100 ms, depois de a física aceitar o gesto.
+ *   'puxa'  o mesmo puxão do polegar, sem segundo dedo nenhum. Só é flip se o salto saiu carregado.
+ *   'puxa-cima' o puxão para CIMA (quem liga "inverter vertical" e acha que o flip inverte junto: não inverte).
+ *   'sacode' polegar para todo lado dentro do raio, sem segundo dedo (quem se assusta no ar).
+ *   'giro' arrasta de lado; 'giro-solta' arrasta e solta a tempo; 'grab' encosta o 2º dedo e não puxa;
+ *   'grab-giro' 2º dedo + arrasto de lado. Qualquer outra coisa: não faz nada no ar.
+ * O dedo nunca sai da tela: perto da borda ele para a 4 px dela, como um dedo de verdade.
  */
 function airMove(ctx, what) {
   const m = ctx.mem, st = ctx.st;
-  if (st.phase !== 'air') { m.air = null; if (ctx.hand.has(2)) ctx.hand.up(2); return false; }
+  if (st.phase !== 'air') { m.air = null; if (ctx.hand.has(2) && !m.hold2) ctx.hand.up(2); return false; }
   if (!m.air) {
     const f = ctx.input.debug().fingers.find((g) => g.id === 1);
-    m.air = { x: f ? f.x : ctx.cx, y: f ? f.y : ctx.cy, n: 0, t0: ctx.t };
-    if (!f) ctx.hand.down(1, ctx.cx, ctx.cy);
+    m.air = { x: f ? f.x : ctx.cx, y: f ? f.y : ctx.cy, n: 0, t0: ctx.t, seed: 7, two: null };
+    if (!f && what !== 'nada-solto') ctx.hand.down(1, ctx.cx, ctx.cy);
+    if (m.hold2) { m.hold2 = false; if (what !== 'grab' && what !== 'grab-giro' && ctx.hand.has(2)) ctx.hand.up(2); }   // segundo dedo que vinha da face: solta ao sair do lábio
+    // O gesto começa no quadro seguinte: quem vê a prancha sair do lábio ainda não mexeu o dedo, e o
+    // gerenciador recentra o gesto na primeira leitura depois da decolagem.
+    return true;
   }
-  const k = Math.min(1, ++m.air.n / 6);
-  if (what === 'flip') {
+  const k = Math.min(1, ++m.air.n / 6), since = ctx.t - m.air.t0;
+  const go = (x, y) => ctx.hand.move(1, Math.max(4, Math.min(ctx.W - 4, x)), Math.max(4, Math.min(ctx.H - 4, y)));
+  if (what === 'flip' || what === 'puxa' || what === 'puxa-cima') {
     const o = m.flip || {}, wait = o.wait == null ? flipWait(ctx.K) : o.wait, pull = o.pull || FLIP_PULL;
-    const e = ctx.t - m.air.t0 - wait;
-    ctx.hand.move(1, m.air.x, m.air.y + (e <= 0 ? 0 : Math.min(1, (e + 1 / 60) / pull)) * ctx.R);
+    const e = since - wait;
+    go(m.air.x, m.air.y + (what === 'puxa-cima' ? -1 : 1) * (e <= 0 ? 0 : Math.min(1, (e + 1 / 60) / pull)) * ctx.R);
+    if (what === 'flip') {
+      if (m.air.two == null && since + 1e-9 >= secondAt(o, ctx.K)) { ctx.hand.down(2, ctx.x2, ctx.y2); m.air.two = since; }
+      else if (m.air.two != null && ctx.hand.has(2) && since - m.air.two >= (o.hold2 || FLIP_HOLD2)) ctx.hand.up(2);
+    }
   }
-  else if (what === 'giro') ctx.hand.move(1, m.air.x + ctx.side * k * ctx.R, m.air.y);
-  else if (what === 'giro-solta') { if (m.air.n < 22) ctx.hand.move(1, m.air.x + ctx.side * k * ctx.R, m.air.y); else if (ctx.hand.has(1)) ctx.hand.up(1); }
-  else if (what === 'grab') { if (!ctx.hand.has(2)) ctx.hand.down(2, W * 0.15, H * 0.7); }
+  else if (what === 'sacode') {
+    const r = () => { m.air.seed = (Math.imul(m.air.seed, 1664525) + 1013904223) >>> 0; return m.air.seed / 4294967296; };
+    go(m.air.x + (2 * r() - 1) * 1.2 * ctx.R, m.air.y + (2 * r() - 1) * 1.2 * ctx.R);
+  }
+  else if (what === 'giro') go(m.air.x + ctx.side * k * ctx.R, m.air.y);
+  else if (what === 'giro-solta') { if (m.air.n < 22) go(m.air.x + ctx.side * k * ctx.R, m.air.y); else if (ctx.hand.has(1)) ctx.hand.up(1); }
+  else if (what === 'grab') { if (!ctx.hand.has(2)) ctx.hand.down(2, ctx.x2, ctx.y2); }
+  else if (what === 'grab-giro') { if (!ctx.hand.has(2)) ctx.hand.down(2, ctx.x2, ctx.y2); go(m.air.x + ctx.side * k * ctx.R, m.air.y); }
   return true;
 }
 
 /**
- * Bomba por `t0` segundos, sobe reto para o lábio e decola; no ar faz `what`. Depois de pousar levanta o
- * dedo, bomba por mais `rest` segundos e tenta de novo — como uma pessoa faria. (Ficar apontando para
- * cima no lábio sem velocidade trava e derruba, em qualquer esquema.)
+ * Bomba por `t0` segundos, sobe para o lábio e decola; no ar faz `what`. Depois de pousar levanta o dedo,
+ * bomba por mais `rest` segundos e tenta de novo — como uma pessoa faria. (Ficar apontando para cima no
+ * lábio sem velocidade trava e derruba, em qualquer esquema.)
+ * `scheme` = 'direcao' | 'borda' | 'umtoque' | 'direcaoTela' (Direção olhando a câmera de ctx.axes).
+ * `o.takeoff` = como decola:
+ *   'um'        só o dedo de direção, subindo a `o.climb` graus da linha (padrão 66). Com assistência a física
+ *               exige subida em diagonal, sustentada e com velocidade; no Borda isso não existe (o comando do
+ *               Borda aponta 90° à frente do bico), então o voo de um dedo do Borda só sai sem assistência.
+ *   'carregado' (padrão) o salto carregado: o segundo dedo encosta na subida (u > o.chargeU, padrão 0,5) e
+ *               solta chegando ao lábio (u > o.releaseU, padrão 0,86). Decola sempre, nos três esquemas, e
+ *               deixa o flip armado para o polegar sozinho.
+ *   'dois'      o segundo dedo encosta na subida e fica até sair do lábio.
+ * `o.flip` = { wait, pull, second, hold2 } do gesto do flip (ver airMove).
+ * `o.tapBefore` = com takeoff 'um': o segundo dedo dá um aperto de 0,25 s na face, `tapBefore` segundos antes
+ *            de o roteiro começar a subir para o lábio (agachar na face sem ser salto).
  */
-/** `scheme` = 'direcao' | 'borda' | 'umtoque' | 'direcaoTela' (Direção olhando a câmera de ctx.axes). */
-function aerialist(scheme, what, t0 = 5, rest = 2.5, flip = null) {
+function aerialist(scheme, what, o = {}) {
+  const t0 = o.t0 == null ? 5 : o.t0, rest = o.rest == null ? 2.5 : o.rest, flip = o.flip || null;
+  const takeoff = o.takeoff || 'carregado', climb = (o.climb == null ? 66 : o.climb) * DEG;
+  const chargeU = o.chargeU == null ? 0.5 : o.chargeU, releaseU = o.releaseU == null ? 0.86 : o.releaseU;
   return (ctx) => {
     const st = ctx.st, m = ctx.mem;
     if (flip) m.flip = flip;
     if (airMove(ctx, what)) { m.flew = true; return; }
     if (st.phase !== 'face' && st.phase !== 'drop') return;
     if (m.flew) {                                             // acabou de pousar
-      m.flew = false; m.go = null; m.next = ctx.t + rest; m.dir = null; m.ang = null; m.scr = null; m.since = null;
+      m.flew = false; m.go = null; m.next = ctx.t + rest; m.dir = null; m.ang = null; m.scr = null; m.since = null; m.sprung = false; m.hold2 = false; m.tap = null;
       if (ctx.hand.has(1)) ctx.hand.up(1);
+      if (ctx.hand.has(2)) ctx.hand.up(2);
       return;
     }
-    if (m.go == null && ctx.t >= (m.next || t0) && st.u < 0.4) {
+    if (m.go == null && ctx.t >= (m.next || t0) && st.u < 0.4 && !(o.tapBefore != null && takeoff === 'um' && (m.tap == null || ctx.t - m.tap < o.tapBefore))) {
       m.go = 1;
       if (scheme === 'umtoque' && ctx.hand.has(1)) { ctx.hand.up(1); return; }   // toque novo para subir
     }
+    if (o.tapBefore != null && takeoff === 'um') {
+      if (m.tap == null && !m.go && ctx.t >= (m.next || t0) - o.tapBefore) { ctx.hand.down(2, ctx.x2, ctx.y2); m.tap = ctx.t; }
+      else if (m.tap != null && ctx.hand.has(2) && ctx.t - m.tap >= 0.25) ctx.hand.up(2);
+    }
     if (!m.go) return players[scheme](ctx);
-    if (scheme === 'direcao') thumbTo(ctx, 66 * DEG);
-    else if (scheme === 'direcaoTela') screenThumbTo(ctx, 66 * DEG);
+    if (takeoff !== 'um' && !m.sprung) {
+      if (!ctx.hand.has(2)) { if (st.u > chargeU) { ctx.hand.down(2, ctx.x2, ctx.y2); m.hold2 = true; } }
+      else if (takeoff === 'carregado' && st.u > releaseU) { ctx.hand.up(2); m.hold2 = false; m.sprung = true; }
+    }
+    if (scheme === 'direcao') thumbTo(ctx, climb);
+    else if (scheme === 'direcaoTela') screenThumbTo(ctx, climb);
     else if (scheme === 'umtoque') { if (!ctx.hand.has(1)) ctx.hand.down(1, ctx.cx, ctx.cy); }
-    else bordaTo(ctx, 66 * DEG, 4 * DEG);
+    else bordaTo(ctx, climb, 4 * DEG);
   };
 }
 
-/** Atraso do comando ideal do oráculo: o instante em que o polegar do roteiro termina o puxão, com folga. */
-const oracleDelay = (K, o = {}) => (o.wait == null ? flipWait(K) : o.wait) + (o.pull || FLIP_PULL) + 0.05;
+/**
+ * A batida que virou decolagem (Direção): o segundo dedo encosta na subida (`style` 'carregado' = solta chegando
+ * ao lábio; 'segurado' = fica) e, `lead` segundos antes de a prancha chegar ao lábio, o polegar vira de "para
+ * cima" para "para baixo" (um raio abaixo do centro, em `dur` s) e fica lá — o gesto de sempre de quem quer
+ * bater no lábio e voltar. Com o segundo dedo a prancha decola assim mesmo. `log.flicks` conta as viradas e
+ * `log.flown` as que terminaram em voo.
+ */
+function lateTopTurn(lead, style = 'carregado', log = { flicks: 0, flown: 0 }, dur = 0.15) {
+  return (ctx) => {
+    const st = ctx.st, m = ctx.mem;
+    const f = ctx.input.debug().fingers.find((g) => g.id === 1);
+    if (m.flick != null && f) { const k = Math.min(1, (ctx.t - m.flick) / dur); ctx.hand.move(1, m.fx, m.fy0 + k * (m.fy1 - m.fy0)); }
+    if (st.phase === 'air') { if (!m.flew && m.flick != null) log.flown++; m.flew = true; return; }
+    if (st.phase !== 'face' && st.phase !== 'drop') return;
+    const again = (wait) => { m.go = null; m.next = ctx.t + wait; m.dir = null; m.ang = null; m.flick = null; m.sprung = false; ctx.hand.upAll(); };
+    if (m.flew) { m.flew = false; again(2.5); return; }
+    if (m.flick != null) { if (ctx.t - m.flick > 1.2) again(2); return; }       // não decolou: foi só uma batida
+    if (m.go == null && ctx.t >= (m.next || 5) && st.u < 0.4) m.go = 1;
+    if (!m.go) return players.direcao(ctx);
+    if (!m.sprung) {
+      if (!ctx.hand.has(2)) { if (st.u > 0.5) ctx.hand.down(2, ctx.x2, ctx.y2); }
+      else if (style === 'carregado' && st.u > 0.86) { ctx.hand.up(2); m.sprung = true; }
+    }
+    if (st.lipIn < lead && f) { m.flick = ctx.t; m.fx = f.x; m.fy0 = f.y; m.fy1 = f.y0 + ctx.R; log.flicks++; return; }
+    thumbTo(ctx, 66 * DEG);
+  };
+}
+
+/**
+ * Atraso do comando ideal do oráculo: o instante em que o gesto do roteiro fica completo (polegar embaixo
+ * e segundo dedo na tela, o que vier por último), com folga.
+ */
+function oracleDelay(K, o = {}) {
+  const done = (o.wait == null ? flipWait(K) : o.wait) + (o.pull || FLIP_PULL), two = secondAt(o, K);
+  return Math.max(done, Number.isFinite(two) ? two : 0) + 0.05;
+}
 
 /** Toques ao acaso (para o teste de que apertar sem critério não compensa). */
 function masher(seed = 5) {
@@ -428,6 +539,6 @@ function masher(seed = 5) {
 }
 
 module.exports = {
-  surf, bench, players, aerialist, flights, oracleFlip, oracleDelay, flipWait, masher, thumbTo, screenThumbTo, wave2, wrap,
-  axesOf, portraitAxes, swingAxes, eyePlayer, CAMERAS, DEG, W, H, load,
+  surf, bench, players, aerialist, lateTopTurn, airMove, flights, oracleFlip, oracleDelay, flipWait, secondAt, masher, thumbTo, screenThumbTo, bordaTo, wave2, wrap,
+  axesOf, portraitAxes, swingAxes, eyePlayer, CAMERAS, DEG, W, H, FLIP_PULL, FLIP_HOLD2, load,
 };

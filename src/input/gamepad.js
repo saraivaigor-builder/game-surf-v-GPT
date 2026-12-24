@@ -72,11 +72,17 @@ export class GamepadInput {
   }
 
   /** Analógico segurado através de uma decolagem/pouso só volta a valer depois de passar pelo centro. */
+  /** O controle está comandando agora? Botão de ação apertado ou direcional fora da zona morta. */
+  isActive(settings) {
+    if (!this.connected) return false;
+    return this.action || Math.hypot(this.x, this.y) > settings.padDeadZone;
+  }
+
   markStale() { this._stale = true; }
   clearStale() { this._stale = false; }
 
   /**
-   * @param {{side:number}} env
+   * @param {{side:number, air?:boolean}} env
    * @param {{padDeadZone:number, curve:number, invertY:boolean}} settings
    * @param {{x:number, y:number, action:boolean}} out
    */
@@ -93,7 +99,7 @@ export class GamepadInput {
     const m = shape(Math.min(1, d), settings.padDeadZone, settings.curve);
     if (m === 0) return out;
     out.x = env.side * (this.x / d) * m;
-    out.y = (settings.invertY ? -1 : 1) * (this.y / d) * m;
+    out.y = (settings.invertY && !env.air ? -1 : 1) * (this.y / d) * m;   // inverter vale na água; no ar, para baixo é sempre o flip
     return out;
   }
 }

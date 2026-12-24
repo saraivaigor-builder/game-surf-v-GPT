@@ -108,13 +108,13 @@ export class TouchLayer {
 
   // ───────────────────────── toque ─────────────────────────
 
-  _touchStart(e) {
+  /** `foreign`: toques entregues a outro elemento e devolvidos para cá (ver foreign()). */
+  _touchStart(e, list = e.changedTouches, foreign = false) {
     if (e.cancelable) e.preventDefault();
     this._reconcile(e);
-    const list = e.changedTouches;
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
-      if (this._ignored(t.target)) continue;
+      if (!foreign && this._ignored(t.target)) continue;
       const old = this._find(t.identifier);
       if (old) this._drop(old, true);      // identificador reaproveitado sem touchend
       this._add(t.identifier, true, t.clientX, t.clientY, -1);
@@ -154,6 +154,24 @@ export class TouchLayer {
     if (any) this.lastEnd = now();
     if (any && !cancelled && this._o.onActivity) this._o.onActivity('end', 'touch');
     this._changed();
+  }
+
+  /** O identificador é de um dedo que esta camada está seguindo? */
+  has(id) { return !!this._find(id); }
+
+  /**
+   * Toques que o navegador entregou a OUTRO elemento mas que são do jogo. O Chromium "corrige" o alvo
+   * do toque para o elemento clicável mais próximo: um dedo que encosta a poucos px do botão de pausa
+   * tem todos os seus eventos entregues ao botão. O botão confere a posição, vê que o dedo nasceu
+   * fora dele e devolve o evento para cá: daqui em diante é um dedo de jogo como qualquer outro.
+   * @param {'start'|'move'|'end'|'cancel'} kind
+   * @param {TouchEvent} e o evento original (traz e.touches, a lista de dedos realmente na tela)
+   * @param {ArrayLike<Touch>} [list] no 'start', só os toques que são do jogo
+   */
+  foreign(kind, e, list) {
+    if (kind === 'start') this._touchStart(e, list || e.changedTouches, true);
+    else if (kind === 'move') this._touchMove(e);
+    else this._touchEnd(e, kind === 'cancel');
   }
 
   // ───────────────────────── mouse ─────────────────────────

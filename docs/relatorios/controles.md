@@ -4,9 +4,10 @@
 
 ## 1. Resumo
 
+- **Rodada 3 (24/12, tarde).** O flip passou a pedir o segundo dedo (regra da física) e os gestos, os testes e o guia foram refeitos em volta disso; a pausa que abria com toque nascido fora do botão (QA-39) foi corrigida e varrida pixel a pixel; o jogo congelado sem evento de volta acorda com um toque (QA-14); `input.active` é público. Tudo na **seção 11**, que vale no lugar do que as seções 1 a 10 dizem sobre flip, pausa e números de teste.
 - O módulo está pronto e já ligado ao jogo (`src/app/boot.js` e `src/app/game.js` usam a API abaixo).
 - **Rodada 2 (24/12, 01:35–02:30 UTC).** O esquema Direção passou a ler o arrasto nos eixos da face **como aparecem na tela** (opção nova `getAxes`). Corrige o defeito de retrato: com a câmera final, arrastar para cima mandava o surfista quase de lado. **Falta a direção passar `getAxes` em `src/app/boot.js`** (seção 3); enquanto isso o jogo se comporta como antes.
-- Suíte do módulo: **106 testes, 106 passam, 0 falham** na última execução completa (24/12, 02:24–02:26 UTC; seção 7). Eram 92; os 14 novos são dos eixos de tela.
+- Suíte do módulo: **131 testes, 131 passam, 0 falham** na rodada 3 (seção 11.7). Na rodada 2 eram 106 (24/12, 02:24–02:26 UTC; seção 7). Eram 92; os 14 novos são dos eixos de tela.
 - A física continua mudando (última alteração vista: 02:02 UTC). Catorze testes dependem dela. Desde esta rodada eles leem as constantes da física e usam um oráculo, em vez de números fixos (seção 7).
 - O defeito da versão anterior (todo toque abria o menu de pausa) não tem caminho de código para acontecer: a pausa por toque só existe dentro do botão de pausa, e o módulo não usa `click` nem `setPointerCapture` (seção 2).
 - Esquema padrão: **Direção**, com papéis de dedo livres. Confirmado pela direção na rodada 2 (seção 5).
@@ -670,3 +671,185 @@ Abertas:
 9. **Guia do jogador.** O guia já descreve o Direção como "arraste para onde quer ir na tela", o que só é verdade com `getAxes` ligado. A descrição do flip segue a física das 02:02 UTC de 24/12 (inclusive o conselho de não puxar junto com a decolagem). Se a física mudar, o guia muda junto.
 10. Não fiz retorno tátil (vibração). O Safari do iOS não oferece a API de vibração.
 11. **`tests/e2e/jogo-fluxo.cjs` (não é meu) falha no iPhone paisagem**, com e sem `getAxes` ligado: a tela de dica do treinador da primeira onda fica por cima da partida e o teste espera nenhuma sobreposição (seção 7, "Jogo integrado").
+
+## 11. Rodada 3 — flip com segundo dedo, pausa pixel a pixel, ciclo de vida
+
+Ambiente desta rodada: simulador do jogo em Node (o `InputManager` de verdade ligado à física de `src/sim`, em laço fechado) e Chromium sem tela com toque emulado. **Nenhum aparelho físico, nenhum Safari/WebKit.** A física mudou várias vezes durante a rodada (última alteração vista em `src/sim/surfer.js` e `constants.js`: 15:43; `tricks.js` e `scoring.js`, que não entram nas regras de decolagem e de flip: 16:00 e 16:16). As medidas abaixo foram refeitas depois das 15:43.
+
+### 11.1 O gesto de flip
+
+A regra da física (`src/sim/surfer.js`, `_stepAir`): o flip só começa com `action` no gesto ou com salto carregado (`FLIP_CHARGE 0,3`), com `steerY ≤ −0,7` e `|steerX| < 0,5`, nos primeiros 0,45 s do voo (ou 40% do voo previsto).
+
+O mapeamento do puxão não precisou mudar: em todos os esquemas "para baixo na tela" já dava `steerY −1`. O que estava velho era a expectativa dos seis testes (flip com um dedo). O gesto final é o mesmo nos três esquemas, nas duas pegadas e nas duas orientações:
+
+1. segundo dedo na tela (antes, junto ou logo depois do puxão) + primeiro dedo puxado para a borda de baixo do aparelho, no começo do voo; ou
+2. salto carregado (segundo dedo segurado na subida e solto ao chegar ao lábio) + o primeiro dedo sozinho puxado para baixo.
+
+Com um dedo só não há flip nem aviso. O segundo dedo tem de sair antes do pouso: a física multiplica a qualidade do pouso por `0,32 + 0,3·assistência` quando se pousa agarrado.
+
+Medido no simulador (ondas cavada/7, cavada/21 e dev/7, mais variações; dois lados; "aceitava" = voos em que a física aceitaria o flip com o comando ideal):
+
+| Roteiro | Direção | Borda | Um toque |
+|---|---|---|---|
+| Salto carregado + só o polegar para baixo | 28 flips em 28 voos | 24 em 24 | 28 em 28 |
+| Um dedo na decolagem + 2º dedo junto com o puxão | 28 em 28 | 10 em 10 | 20 em 20 |
+| … 2º dedo antes do puxão | 28 em 28 | 10 em 10 | 20 em 20 |
+| … 2º dedo depois do puxão | 26 em 26 | 22 em 22 (2 avisos de altura) | 22 em 22 |
+| Um dedo só, puxando para baixo | 0 flips, 0 avisos em 26 | 0 em 18 | 0 em 18 |
+| Um dedo só, polegar para cima / sacudindo | 0 / 0 | 0 / 0 (4 quedas sacudindo) | 0 / 0 |
+| 2º dedo sem puxar (grab) | 28 grabs, 0 flips | 18 grabs, 0 flips | 20 grabs, 0 flips |
+| Pior pouso de um flip | 0,68 | 0,65 | 0,77 |
+
+As linhas "um dedo na decolagem" do Borda foram medidas sem assistência (ver 11.3). Nenhuma queda em voo com flip.
+
+Três mudanças no módulo, todas do lado do gesto:
+
+- **Inverter vertical só vale na água.** No ar o comando de flip é sempre para baixo (Direção, Borda, mouse e gamepad). O Um toque ignora a opção (a interface já a desliga nesse esquema, mas o app continua mandando o valor guardado). É a parte de entrada do QA-52.
+- **Perto da borda da tela o curso do gesto encolhe** (`airReach`, em `schemes/common.js`): se do ponto de partida até a borda (menos 8 px) cabe menos que um raio, o fim do curso passa a ser a borda, com piso de meio raio. Tela de 393 px de altura: Borda com o polegar a 51 e a 31 px da borda de baixo e Um toque a 31 px deram flip em todos os voos.
+- **O puxão nascido no ar espera a trava da decolagem** (11.2).
+
+### 11.2 A trava de 0,10 s ainda se justifica?
+
+Sim, para aquilo que ela foi feita, e não mais para o puxão de quem puxa junto com a decolagem.
+
+A trava é da física (`FLIP_ARM 0,10`, `FLIP_REARM −0,3`): um "para baixo" que aparece nos primeiros 0,10 s do voo fica recusado pelo voo inteiro, sem aviso. Medi os dois lados.
+
+*O que ela evita.* Direção, segundo dedo na subida, polegar virando de "para cima" para "para baixo" antes do lábio (o resto de uma virada no topo que acabou em decolagem):
+
+| Polegar começa a descer | Com a trava | Sem a trava (`FLIP_ARM = 0`, só para medir) |
+|---|---|---|
+| 70 ms antes do lábio | 0 flips em 11 voos | 14 em 14 |
+| 50 ms antes | 0 em 12 | 14 em 14 |
+| 40 ms antes | 0 em 12 | 14 em 14 |
+
+Sem a trava, todo voo desses viraria flip sem querer. Ela fica.
+
+*O que ela custava.* Salto carregado, polegar parado no lábio, puxão começando 0 a 60 ms depois de a prancha sair: **0 flips** em 12 a 14 voos, nos três esquemas (puxão de 60 ms: perdido até 60 ms de atraso; de 100 ms: até 40 ms; de 160 ms: até 20 ms). O jogador fazia o gesto certo e não acontecia nada.
+
+*O que mudou.* Quem distingue os dois casos é o dedo, e o dedo é do módulo. Na decolagem o `InputManager` olha a velocidade do dedo de direção nos últimos 20 a 90 ms:
+
+- **vinha descendo** (mais de 3 raios por segundo: a velocidade que cruza 0,3 raio dentro dos 0,10 s): é resto da água. O comando segue como está e a física o recusa, como antes;
+- **estava parado** e desceu depois: o gesto nasceu no ar. O módulo segura o "para baixo" por `settings.airPullGrace` (0,12 s de voo, pelo relógio da física) e só então o entrega. Giro, "para cima" e segundo dedo não esperam.
+
+Resultado: o puxão começando 0 a 100 ms depois do lábio dá flip em 14/14, 12/12 e 14/14 voos (Direção, Borda, Um toque), com puxões de 60, 100 e 160 ms. O cenário do acidente continua em 0 flips para o polegar que começa a descer 40 ms ou mais antes do lábio.
+
+*Limite, medido.* Quando a virada começa 20 a 30 ms antes do lábio, o primeiro movimento do dedo já cai depois da decolagem (o roteiro decide a 60 Hz; uma tela de toque também amostra a 60 Hz). Para o módulo isso é um puxão nascido no ar: **4 a 7 de 14 voos viram flip** (só com a trava da física: 0). É a fronteira entre "virada tardia" e "puxão junto com a decolagem", e os dois são o mesmo gesto com o segundo dedo na tela. `airPullGrace: 0` desliga a espera e devolve o comportamento antigo. A decisão de manter é da direção.
+
+A espera só existe com `airRecenter` ligado (padrão). Sem ele o gesto da água atravessa a decolagem e nada é segurado.
+
+### 11.3 Decolagem por esquema (achado para a física)
+
+A física da rodada 4 exige, com assistência ≥ 0,25, que a decolagem com um dedo venha de uma subida em diagonal: `steerY > 0,3` por 0,35 s, dedo firme, e a parte do dedo "para a frente" de pelo menos 0,3 (`_airOK`). O segundo dedo ou o salto carregado dispensam a exigência.
+
+Decolagens em 4 ondas de 24 s (cavada/7, cavada/21, dev/7, parede/7), mesma árvore:
+
+| Assistência | Direção, um dedo a 66° / 50° | Direção, reto (80–90°) | Borda, um dedo | Borda, salto carregado | Um toque, segurando | Um toque, salto carregado |
+|---|---|---|---|---|---|---|
+| 1,0 (Iniciante) | 6 / 16 | 0 | **0** | 16 | 6 | 16 |
+| 0,65 (Intermediário) | 15 / 17 | 0 | **0** | 16 | 11 | 17 |
+| 0,3 (Avançado) | 18 / 17 | 0 | **0** | 16 | 16 | 14 |
+| 0 (Profissional) | 18 / 18 | 12 | 12 | 16 | 15 | 15 |
+
+**No Borda, com assistência, um dedo não decola.** O comando do Borda é "rumo atual girado de `bordaLead`": com o dedo no centro o Intent é neutro (`steerY` 0, a física não vê pedido de subir) e, girando, o vetor aponta para trás ou para baixo da linha. Não existe posição do dedo que dê ao mesmo tempo `steerY > 0,3` e 30% para a frente durante 0,35 s com a prancha subindo. O salto carregado decola sempre.
+
+Isto contradiz a lição de aéreo do Borda (`src/app/lessons.js`: "Incline para a crista e saia pelo lábio sem frear"). O guia do jogador diz a verdade de hoje: no Borda, com ajuda, decola-se com o segundo dedo.
+
+Duas saídas, nenhuma aplicada (a primeira é da física, a segunda é minha e muda a sensação do Borda na água; não mexo sem decisão):
+
+1. na física, medir a "diagonal" pela trajetória da prancha quando o comando é neutro ou está ao longo do rumo;
+2. no módulo, o Borda com o dedo na tela e no centro emitir o rumo atual como comando (em vez de neutro). Dá à física o "pedido de subir", mas também passa a contar como dedo apontado para a crista em todas as outras regras dela.
+
+### 11.4 QA-39: a pausa abria com toque nascido fora do botão
+
+Causa: o Chromium (e, por documentação, o Safari) redireciona o `touchstart` para o elemento clicável mais próximo. O toque nascia a até 11 px da borda do botão (16 px com raio de contato de 24 px) e chegava com `target` igual ao botão. A regra antiga confiava no alvo do evento.
+
+Regra nova, em `src/input/pause.js`: **quem decide é a posição do dedo, nunca o alvo do evento.** A pausa só sai quando
+
+- o toque nasce dentro da forma visível do botão (caixa da borda com os cantos arredondados), e
+- termina dentro dela, sem ter saído e sem ter andado mais de 10 px, e
+- o dedo não é um dedo que o jogo já acompanha, e não há outro toque de pausa em curso.
+
+Um toque entregue ao botão mas nascido fora é devolvido ao jogo como dedo de jogo (`TouchLayer.foreign`), para a borda do botão não ser uma faixa morta. O mouse segue a mesma regra.
+
+Testes novos:
+
+- `tests/e2e/input-pause-edge.cjs` (na suíte, 10 telas, de 568×320 a iPad Pro, botão do jogo de 52 e de 60 px, destro e canhoto, e o botão quadrado da bancada): cada pixel da caixa do botão ± 18 px. Exemplo, iPhone SE deitado 568×320: 6.240 pixels varridos, 2.220 dentro da forma visível, 2.119 pausam, 101 ficam num aro de 1 a 2 px por dentro da borda, onde o toque não pausa (ver limites), 1.074 toques nascidos fora foram entregues pelo Chromium ao botão e **nenhum pausou** (2.072 com raio de contato de 24 px, idem). 4.020 entradas pela borda e 487 saídas: nenhuma pausa. iPad Pro, botão de 60 px: 9.024 pixels, 2.936 visíveis, 2.819 pausam, 1.160 desviados, 0 pausas indevidas.
+- `tests/e2e/input-pause-jogo.cjs` (fora da suíte, roda no jogo de verdade: `node tests/e2e/input-pause-jogo.cjs 5194`): 9 telas, todo pixel fora de `.hud__pausa` até 18 px, durante uma onda. Resultado em 11.7.
+- Teste de mutação de `pause.js`: 9 mutantes (a versão antiga; sem cantos arredondados; folga de 10 px na origem; sem a regra do dedo de jogo; sem folga de movimento; sem conferir o fim; sair e voltar; desviados não devolvidos ao jogo; botão morto). Os 9 são pegos.
+
+### 11.5 QA-14, `active`, QA-30, QA-52, QA-07
+
+- **QA-14** (`src/input/lifecycle.js`): congelado por `pagehide` ou `freeze` sem o par de volta, o primeiro `pointerdown`, `touchstart` ou `keydown` com a página visível descongela (`thaw`, razão `'gesto'`), na fase de captura. Nunca pausa por isso. Com a página oculta não descongela; soltar o dedo e mover o mouse não acordam. Esc acorda e, como sempre, pede a pausa. O contorno em `src/app/boot.js` (disparar `pageshow`) pode sair: os dois convivem sem acordar duas vezes.
+- **`input.active`** (pedido do app): `true` enquanto houver dedo ou botão do mouse com papel de jogo (direção ou ação, acordado), tecla de direção ou de ação apertada, ou controle com o direcional fora da zona morta ou a ação apertada. `false` com os comandos desligados ou congelados. É presença, não o valor do Intent: no Um toque o descanso dirige a prancha com `active` falso; um dedo parado na zona morta, ou segurado através da decolagem, é `active` verdadeiro com Intent neutro. Não contam dedo extra, toque no botão de pausa e dedo "dormindo". `Game._commanding` já usa o valor quando ele existe, em todos os esquemas.
+- **QA-30** (Esc com os Ajustes abertos sobre a pausa): o `src/input` só emite `pause` com a fonte; quem decide é o app, e `Game._onPauseCommand` já volta ao menu de pausa nesse caso (árvore atual). Nada a mudar no módulo.
+- **QA-52** (Um toque + inverter Y): o esquema passou a ignorar `invertY` por completo; a interface já desliga a opção.
+- **QA-07** (treino no Um toque): não há texto de lição no módulo. O que era de entrada está feito (`active`); os textos por esquema estão em `src/app/lessons.js`. O texto de flip do app está certo para o gesto final. O de aéreo do Borda não (11.3).
+
+### 11.6 O que mudou, por arquivo
+
+| Arquivo | Mudança |
+|---|---|
+| `src/input/pause.js` | Reescrito: decide pela posição (`visibleBox`, `hitBox`), início e fim dentro da forma visível, folga de 10 px, nunca um dedo de jogo; devolve ao jogo o toque desviado |
+| `src/input/touch.js` | `has(id)`, `foreign(kind, e, list)` |
+| `src/input/index.js` | Liga a pausa nova; mede os limites da superfície (`env.bounds`); espera do puxão nascido no ar (`_takeoff`, `_logY`, `_sinking`); `get active()`; `debug()` ganha `pauseStrays`, `airHold`, `active` |
+| `src/input/lifecycle.js` | Descongela com gesto e página visível (QA-14) |
+| `src/input/settings.js` | `airPullGrace: 0.12`; `invertY` documentado como "só na água" |
+| `src/input/schemes/common.js` | `airReach`, `EDGE` |
+| `src/input/schemes/direcao.js` | No ar: curso encolhe perto da borda; `invertY` não vale (serve também ao ar do Borda) |
+| `src/input/schemes/umtoque.js` | Ignora `invertY`; limiares do ar seguem a borda da tela |
+| `src/input/keyboard.js`, `src/input/gamepad.js` | `active` / `isActive`; gamepad: `invertY` só na água |
+| `dev/input.html`, `dev/input.entry.js` | Bancada com o botão de pausa do jogo (`?botao=jogo`, `jogo60`, `-canhoto`); relógio do estado anda com o surfista parado |
+| `tests/e2e/input-_sim.cjs`, `input-sim.cjs` | Roteiros de aéreo refeitos (salto carregado, segundo dedo antes/junto/depois, pegadas, retrato, borda da tela); 14 → 22 testes |
+| `tests/e2e/input-unit.cjs` | 4 → 8 testes (inverter no ar, curso na borda, espera do puxão, `active`) |
+| `tests/e2e/input-pause-edge.cjs`, `input-pause-jogo.cjs` | Novos (11.4) |
+| `tests/e2e/input-lifecycle.cjs` | +3 testes (QA-14) |
+| `tests/e2e/input-axes.cjs`, `input-schemes.cjs`, `input-desktop.cjs`, `input-_lib.cjs`, `input-all.cjs` | Expectativas do puxão no ar; `active` no teclado e no gamepad; a varredura da pausa entra na suíte |
+| `docs/GUIA-DE-CONTROLES.md` | Reescrito (flip, decolagem por esquema, pausa, o que mudou, o que falta conferir em aparelho) |
+
+### 11.7 Testes desta rodada
+
+Últimas execuções, todas depois da última mudança em `src/input` (uma suíte de navegador por vez):
+
+| Comando | Resultado |
+|---|---|
+| `node tests/e2e/input-all.cjs` | **131 testes, 131 passam, 0 falham** (252 s). Eram 106: +10 da varredura da pausa, +8 do simulador, +4 de unidade, +3 do ciclo de vida |
+| `node tests/e2e/qa-pausa.cjs 5194` | **114/114 verificações** (545 s), com a régua ajustada pela direção (espera o plano de abertura nas duas telas "com a dica") |
+| `node tests/e2e/qa-entrada.cjs 5194` | **30/30 verificações** (22 s) |
+| `node tests/e2e/jogo-fluxo.cjs 5194` | iPhone paisagem, iPhone retrato e iPad paisagem: **9 verificações cada, todas ok** (inclui "pagehide sem pageshow: um toque devolve o jogo com contagem, sem menu") |
+| `node tests/e2e/input-pause-jogo.cjs 5194` | **63/63 verificações** (210 s): 9 telas do jogo, 4.020 a 6.088 toques fora do botão por tela, 1.074 a 2.072 deles entregues ao botão pelo Chromium, 0 pausas |
+| `npm test` | 235 testes, 235 passam |
+
+Execuções que não valem: `qa-pausa` deu 65/70 quando o meu servidor caiu no meio (11.8) e 112/114 com a régua antiga (as duas telas "com a dica na tela" esperavam a dica antes de o app mostrá-la; a direção ajustou a régua e deu 114/114).
+
+Teste de mutação dos esquemas e do gerenciador (fora do repositório, numa cópia): 21 mutantes — sem encolher o curso na borda, inverter no ar, Um toque invertendo o puxão, sem a espera, espera também para o polegar que já descia, papéis trocados ou ignorados nas pegadas, ação que nunca chega ou sempre ligada, sem recentrar, limiares 10× maiores e menores, relógio parado, espera que não termina no pouso. Os 21 são pegos por pelo menos um teste.
+
+Seis testes que falhavam no começo da rodada: os quatro do flip tinham a expectativa velha (flip com um dedo) e foram reescritos em volta do gesto novo; "tocar sem critério não compensa" media aéreos e passou a medir o que o jogador sem critério de fato perde (a onda acaba cedo na espuma: 18 a 73 m contra 170 m, sem bombada que preste e sem flip); "retrato: no ar os eixos são fixos" passou a usar o segundo dedo.
+
+### 11.8 Limites desta rodada
+
+- Simulador e Chromium emulado. No simulador quem faz o gesto é um roteiro, com tempos exatos; conforto e folga de tempo na mão de uma pessoa não foram medidos.
+- A regra de redirecionamento de toque do Safari não é a do Chromium. A pausa não depende mais dela (decide pela posição), mas isso só foi exercitado no Chromium.
+- Aro da pausa: nos 1 a 2 px por dentro da borda do botão o toque pode não pausar. O módulo confere o ponto exato do contato contra a forma do botão (o teste usa o pixel inteiro do navegador), e o estado "apertado" pode encolher o botão. Todo pixel a 3 px ou mais para dentro pausa (o teste cobra isso). Errar para o lado de não pausar é a escolha certa aqui.
+- Teclado e gamepad: o flip foi conferido no nível do comando (`{steerY: −1, action: true}`), não numa onda inteira jogada por tecla.
+- O servidor de desenvolvimento que eu mantinha em segundo plano (porta 5194) foi encerrado pelo limite de tempo da tarefa no meio da primeira execução de `qa-pausa` (que por isso deu 65/70, com `ERR_CONNECTION_REFUSED`). As execuções válidas, abaixo, usaram um servidor que vive só enquanto dura o comando.
+
+### 11.9 O que só uma pessoa com um iPhone pode validar (rodada 3)
+
+1. Tocar ao redor do botão de pausa, dos quatro lados e nos cantos, em pé e deitado, destro e canhoto: só o toque em cima do botão pausa. É o item mais importante.
+2. Arrastar um dedo de jogo até o botão de pausa e soltar em cima: não pausa.
+3. Flip com dois dedos, nos três esquemas e nas duas pegadas: é confortável? O puxão dado junto com a decolagem sai?
+4. Uma virada forte no topo com o segundo dedo na tela, que acabe em decolagem: vira flip sem querer? (11.2, limite.)
+5. Flip com o polegar apoiado perto da borda de baixo: a barra de início do iOS rouba o gesto?
+6. Salto carregado: soltar o segundo dedo "ao chegar no lábio" é fácil de acertar?
+7. Pousar depois do flip tendo esquecido o segundo dedo na tela: o pouso ruim é compreensível para o jogador?
+8. Borda: decolar só com o segundo dedo é aceitável, ou parece defeito?
+9. Sair do jogo para outro aplicativo e voltar: retoma sozinho? Se ficar parado, o primeiro toque acorda, com contagem e sem pausa?
+10. Em pé: "para a borda de baixo do aparelho" é o que a mão faz quando a onda aparece na diagonal?
+
+### 11.10 Pedidos a outras frentes
+
+- **Física:** (a) o Borda não decola com um dedo com assistência (11.3) — decidir entre mudar a porta de decolagem, aceitar e documentar, ou me pedir a saída 2; (b) manter a trava de 0,10 s (11.2) e, se possível, emitir um aviso quando ela recusa um puxão (hoje é silêncio; com a espera do módulo isso só acontece com o polegar que já vinha descendo); (c) o pouso agarrado custa caro (`0,32 + 0,3·a`): se a intenção é essa, o jogo precisa dizer ao jogador por quê.
+- **App:** (a) lição de aéreo do Borda: trocar o texto por algo como "Segure o segundo dedo na subida e solte ao chegar no lábio" enquanto a física não mudar; (b) na lição de flip, acrescentar "solte o segundo dedo antes de pousar"; (c) o contorno do QA-14 em `boot.js` pode sair; (d) pode deixar de mandar `invertY` no Um toque (hoje é ignorado, tanto faz).
+- **Interface:** se o aviso "Sem altura para o flip" não estiver aparecendo na tela, o guia promete que aparece (a física emite o evento `warn` e `game.js` o repassa ao HUD; não conferi o desenho).
+- **Direção:** decidir sobre `airPullGrace` (11.2) e sobre o Borda (11.3).
+

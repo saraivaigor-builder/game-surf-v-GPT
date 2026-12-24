@@ -288,7 +288,9 @@ test('Um toque: toque duplo e segura = cutback; no ar, segurar gira, puxar para 
     assert.equal(s.intent.steerX, 1); assert.equal(s.intent.steerY, 0);
     await t.up(1);
     assert.ok(isNeutral((await b.snap()).intent), 'soltar no ar deve parar a rotação');
-    // puxar o dedo para baixo = flip: steerY −1 sem giro (o simulador exige steerY ≤ −0,6 e |steerX| < 0,5)
+    // puxar o dedo para baixo = comando de flip: steerY −1 sem giro (a física pede steerY ≤ −0,7 e |steerX| < 0,5,
+    // mais o segundo dedo ou o salto carregado). O puxão nascido no ar só segue depois de 0,12 s de voo.
+    await b.wait(150);
     await t.down(1, x, y); await t.move(1, x + 6, y + 40);
     assert.deepEqual((await b.snap()).intent, { steerX: 0, steerY: -1, action: false });
     // arrastar para o lado escolhe o sentido do giro pela tela (a bancada abre numa direita: side −1)
@@ -328,10 +330,13 @@ test('Um toque em laço fechado: solto não afunda no flat; segurando sobe até 
     // o dedo segurado através da decolagem não vira giro
     assert.ok(isNeutral(s.intent), 'o toque que levou ao lábio não pode virar rotação no ar');
     assert.equal(s.debug.fingers[0].stale, true);
-    // ...mas esse mesmo dedo, puxado para baixo logo depois de decolar, pede o flip
+    // ...mas esse mesmo dedo, puxado para baixo logo depois de decolar, dá o comando de flip (que segue para a
+    // física passados 0,12 s de voo: antes disso ela o recusaria pelo voo inteiro)
     await t.move(1, w * 0.5, h * 0.7 + 40);
+    await b.wait(150);
     s = await b.snap();
-    if (s.mock.phase === 'air') assert.deepEqual(s.intent, { steerX: 0, steerY: -1, action: false });
+    assert.equal(s.mock.phase, 'air', 'o voo da bancada acabou antes da leitura: o teste não verificou o puxão');
+    assert.deepEqual(s.intent, { steerX: 0, steerY: -1, action: false });
     await t.up(1);
     await t.down(1, w * 0.5, h * 0.7);                     // tocar de novo no ar: aí sim gira
     s = await b.snap();
