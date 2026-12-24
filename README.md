@@ -3,6 +3,8 @@
 Jogo de surfe brasileiro para navegador, feito primeiro para iPhone e iPad. Three.js + WebGL2, sem framework,
 sem servidor: é um site estático.
 
+**Jogar agora:** https://mare-alta-brasil.netlify.app (abra no celular; funciona deitado e em pé)
+
 - 14 praias (Fernando de Noronha, litoral norte de São Paulo, Rio de Janeiro)
 - Física contínua numa onda que quebra e forma seções; sem botão de acelerar
 - Manobras reconhecidas pela linha que você desenha, não por botão
@@ -17,7 +19,7 @@ node tools/build.mjs --dev --serve --port 5173     # http://localhost:5173/
 ```
 
 Publicar: `node tools/build.mjs` gera `dist/` (≈ 2,5 MB, minificado). É só servir a pasta.
-Na Netlify: publicar o conteúdo de `dist/` como site estático (sem comando de build).
+Na Netlify: o `netlify.toml` da raiz já diz o comando (`node tools/build.mjs`) e a pasta (`dist`); basta ligar o repositório ao site.
 
 ## Testar
 
