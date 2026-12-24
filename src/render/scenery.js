@@ -57,7 +57,9 @@ export function buildScenery(beach, env, opt = {}) {
 
   // Corredor de surfe (contrato, seção 4.2): nada acima da água em |x| ≤ hw, zF ≤ z ≤ zN. As formas se desviam dele.
   const sc0 = beach && beach.id && beach.heights ? surfCorridor(beach) : { halfWidth: 300, zNear: -15, zFar: -260 };
-  const cor = { hw: sc0.halfWidth, zN: sc0.zNear, zF: sc0.zFar, folgaX: 12, folgaZ: 25 };
+  // Folgas próprias: 12 m de lado e 100 m mar afora — a view começa a onda em shore0 = 85 + c·(duração + 4), que medi
+  // chegar a 337 m (Itaúna, grande/maral/cheia), além dos 260 m do contrato. O cenário fica livre até z = zFar − 100.
+  const cor = { hw: sc0.halfWidth, zN: sc0.zNear, zF: sc0.zFar, folgaX: 12, folgaZ: 100 };
 
   let M, info, empurrados, k = orc.k, kp = orc.kp;
   // A composição é determinística; se estourar o teto (não deve), refaz mais leve em vez de cortar o que entrou por último.
@@ -72,6 +74,9 @@ export function buildScenery(beach, env, opt = {}) {
     };
     empurrados = K.empurrados;
     info = compoe(K) || {};
+    // o marco principal da praia vai na frente: a view abre o plano de abertura em userData.landmarks[0]
+    const ip = info.marco ? K.marcos.findIndex((m) => m.id === info.marco) : -1;
+    if (ip > 0) K.marcos.unshift(K.marcos.splice(ip, 1)[0]);
     info.marcos = K.marcos;
     if (M.recusados === 0 && M.tris <= orc.tris) break;
     k *= 0.9; kp *= 0.72;

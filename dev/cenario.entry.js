@@ -4,11 +4,12 @@
 //   hora=amanhecer|manha|meio-dia|tarde|por-do-sol|noite|nublado   (padrão: bestHour da praia)
 //   q=alto|medio|baixo        nível de qualidade (orçamento do cenário)
 //   cam=praia|jogo|menu|replay|topo|livre
-//        praia  vista do line-up, da água para a areia (userData.lineup do cenário)
+//        praia  vista do line-up (userData.lineup do cenário): o fundo da seleção de praias do jogo
 //        jogo   enquadramento de jogo, olhando para o mar (surfista substituto roteirizado)
 //        topo   planta: câmera a `alt` m de altura (padrão 3200), mar para cima
 //        livre  px,py,pz,lx,ly,lz,fov em coordenadas do cenário
 //   side=esq|dir              lado da onda (padrão: o dominante da praia, por leftShare)
+//   onda=0                    tira a onda nas vistas praia, livre e topo (só o terreno; o jogo nunca mostra assim)
 //   t=6                       instante da onda (a praia chega com o tempo)        replay=0..3
 //   height=1.6 peel=8.5 length=220   parâmetros do pico        hud=0|1        auto=0|1 (anima sozinho)
 // Globais (determinísticos, para captura):
@@ -67,14 +68,14 @@ const canvas = document.getElementById('c');
 const view = new GameView(canvas, { quality: str('q', 'alto'), adaptive: false });
 const cond = { hour: str('hora', beach ? beach.bestHour : 'manha'), wind: str('wind', 'terral') };
 /**
- * Sol por praia e hora: o cenário publica userData.sun[hora] = { az, el } (contrato) e a view o aplica em setBeach.
- * Enquanto a view não faz isso, a bancada repete setBeach com `beach.sol` (que a view já lê) preenchido pela tabela
- * do cenário. Quando a view passar a aplicar sozinha, o teste `_preset.az` bate e esta volta não acontece.
+ * Sol por praia e hora: o cenário publica userData.sun[hora] = { az, el } (contrato) e a view o aplica em setBeach
+ * (à noite a posição é a da lua). `__sol` guarda a hora, a linha da tabela e se a view aplicou mesmo; se um dia a
+ * view deixar de aplicar, a bancada repete setBeach com `beach.sol` preenchido pela tabela para a captura não mentir.
  */
 function setBeachComSol() {
   view.setBeach(beach, cond);
   const ud = view.scenery && view.scenery.userData, hora = view._hour;
-  const s = Q.get('sol') === 'padrao' ? null : ud && ud.sun && ud.sun[hora];
+  const s = ud && ud.sun && ud.sun[hora];
   window.__sol = { hora, tabela: s || null, aplicadoPelaView: !!(s && view._preset && Math.abs(view._preset.az - s.az) < 0.01 && Math.abs(view._preset.el - s.el) < 0.01) };
   if (s && !window.__sol.aplicadoPelaView && beach) view.setBeach({ ...beach, sol: s }, cond);
 }
@@ -108,7 +109,19 @@ function sobrepoe() {
 
 let simT = num('t', 4);
 function passo() { simT += DT; setState(simT); }
+/**
+ * `onda=0` tira a onda nas vistas praia, livre e topo, para olhar só o terreno. Não é uma situação do jogo: a
+ * seleção de praias roda a câmera 'praia' com a onda de vitrine em cena, e sem onda a view não desenha o mar.
+ */
+const semOnda = () => (modo === 'praia' || modo === 'livre' || modo === 'topo') && Q.get('onda') === '0';
 window.__goto = (t, warm = 2) => {
+  if (semOnda()) {
+    view.setRide(null); if (view.surfer && view.surfer.group) view.surfer.group.visible = false;
+    view.rig.snap(); for (let i = 0; i < 20; i++) view.advance(1 / 60);
+    view.rig.snap(); view.advance(0); sobrepoe(); view.render();
+    return simT;
+  }
+  if (view.surfer && view.surfer.group) view.surfer.group.visible = true;
   simT = Math.max(0, t - warm); setState(simT); view.setRide(ride); view.rig.snap();
   const n = Math.round((t - simT) / DT);
   for (let i = 0; i < n; i++) { passo(); if (i % 2 === 1) view.advance(1 / 60); }

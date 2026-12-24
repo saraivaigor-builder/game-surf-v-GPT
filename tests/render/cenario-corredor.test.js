@@ -8,7 +8,8 @@
 //   1. todo vértice com y > 0,3 m tem de estar fora do corredor;
 //   2. todo triângulo é recortado pelo retângulo do corredor e a parte de dentro não pode passar de 0,3 m
 //      (pega o triângulo grande que atravessa o corredor com os três vértices do lado de fora);
-//   3. nenhum ponto de luz (poste, janela, refletor) dentro do corredor.
+//   3. nenhum ponto de luz (poste, janela, refletor) dentro do corredor;
+//   4. o mesmo vale para mais 90 m mar afora (zFar − 90): a onda pode começar além de zFar (ver FOLGA_MAR).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,6 +18,7 @@ import { buildScenery } from '../../src/render/scenery.js';
 
 const NIVEIS = ['baixo', 'medio', 'alto'];
 const Y_MAX = 0.3;
+const FOLGA_MAR = 90;                                   // metros além de zFar que o cenário também deixa livres
 const ENV = { uniforms: {}, hora: 'manha' };            // o cenário só espalha os uniforms do ambiente no material
 
 /** Recorta o polígono (lista de [x, y, z]) pelo semiplano a·x + b·z ≤ c. */
@@ -94,11 +96,46 @@ for (const beach of BEACHES) {
         `${beach.id}/${nivel}: ${r.vertices} vértices, ${r.triangulos} triângulos e ${r.luzes} luzes acima de ${Y_MAX} m dentro de ` +
         `|x| ≤ ${cor.halfWidth}, ${cor.zFar} ≤ z ≤ ${cor.zNear}; pior: ${JSON.stringify(r.pior)}`);
       assert.deepEqual(g.userData.corridor, cor, `${beach.id}: userData.corridor diferente de surfCorridor()`);
+      // folga do próprio cenário: a view pode começar a onda além de zFar (shore0 = 85 + c·(duração + 4) chega a ~340 m)
+      const f = confere(g, { ...cor, zFar: cor.zFar - FOLGA_MAR });
+      assert.equal(f.vertices + f.triangulos + f.luzes, 0, `${beach.id}/${nivel}: terreno entre z = ${cor.zFar} e ${cor.zFar - FOLGA_MAR} (folga para o início da onda); pior: ${JSON.stringify(f.pior)}`);
       g.userData.dispose();
     }
     console.log(`  ${beach.id.padEnd(13)} |x| ≤ ${String(cor.halfWidth).padStart(3)}  ${linhas.join(' · ')}`);
   });
 }
+
+const HORAS = ['amanhecer', 'manha', 'meio-dia', 'tarde', 'por-do-sol', 'noite'];
+
+test('contrato: marco principal no mar, sol por hora e câmera do line-up em água livre', () => {
+  for (const beach of BEACHES) {
+    const cor = surfCorridor(beach);
+    const g = buildScenery(beach, ENV, { nivel: 'medio' }), ud = g.userData;
+    // userData.landmarks[0]: o marco do plano de abertura fica no mar, além do corredor (aparece no quadro de jogo)
+    const m = ud.landmarks && ud.landmarks[0];
+    assert.ok(m && Number.isFinite(m.x) && Number.isFinite(m.z), `${beach.id}: sem landmarks[0]`);
+    assert.ok(m.z < cor.zFar, `${beach.id}: landmarks[0] (${m.id}) não está no mar além do corredor (z = ${m.z.toFixed(0)})`);
+    // userData.sun: as seis horas, { az, el } em graus
+    for (const h of HORAS) {
+      const s = ud.sun && ud.sun[h];
+      assert.ok(s && Number.isFinite(s.az) && Number.isFinite(s.el), `${beach.id}: userData.sun['${h}'] ausente`);
+      assert.ok(s.az >= -180 && s.az <= 180 && s.el >= 2 && s.el <= 89, `${beach.id}: sol de '${h}' fora da faixa: ${JSON.stringify(s)}`);
+    }
+    for (const h of ['amanhecer', 'por-do-sol']) assert.ok(ud.sun[h].el <= 8, `${beach.id}: sol de '${h}' alto demais para hora dourada`);
+    // userData.lineup: a câmera não pode nascer dentro de pedra, morro ou areia
+    const L = ud.lineup;
+    assert.ok(L && [L.x, L.z, L.lookX, L.lookY, L.lookZ, L.fov].every(Number.isFinite), `${beach.id}: lineup incompleto`);
+    assert.ok(L.z < -20, `${beach.id}: câmera do line-up fora d'água (z = ${L.z})`);
+    let perto = Infinity;
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const P = o.geometry.attributes.position;
+      for (let i = 0; i < P.count; i++) if (P.getY(i) > 0.3) perto = Math.min(perto, Math.hypot(P.getX(i) - L.x, P.getZ(i) - L.z));
+    });
+    assert.ok(perto > 25, `${beach.id}: terreno a ${perto.toFixed(0)} m da câmera do line-up`);
+    g.userData.dispose();
+  }
+});
 
 test('controle: o teste tem dentes (corredor alargado em 500 m pega os costões)', () => {
   for (const id of ['arpoador', 'felix', 'cacimba']) {

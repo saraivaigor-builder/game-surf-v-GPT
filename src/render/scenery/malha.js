@@ -187,7 +187,7 @@ export class Malha {
     return true;
   }
 
-  /** Ponto de luz (aceso do pôr do sol em diante). tam em metros. */
+  /** Ponto de luz (aceso do pôr do sol em diante). tam em metros; negativo = luz de longe, que só acende à noite. */
   luz(x, y, z, cor, tam = 1.5) { this.luzes.push(x, y, z, cor[0], cor[1], cor[2], tam, (x * 12.9898 + z * 78.233) % 6.283); }
 
   geometria() {

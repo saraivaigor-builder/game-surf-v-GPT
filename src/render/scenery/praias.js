@@ -57,7 +57,7 @@ function braco(K, costa, lado, o = {}) {
 function sol(amanhecer, manha, meioDia, tarde, porDoSol, o = {}) {
   return {
     amanhecer: { az: amanhecer, el: o.elAmanhecer ?? 5 }, manha: { az: manha, el: 16 }, 'meio-dia': { az: meioDia, el: o.elMeioDia ?? 76 },
-    tarde: { az: tarde, el: o.elTarde ?? 11 }, 'por-do-sol': { az: porDoSol, el: o.elPor ?? 6 }, noite: o.lua ?? { az: -13, el: 26 },
+    tarde: { az: tarde, el: o.elTarde ?? 11 }, 'por-do-sol': { az: porDoSol, el: o.elPor ?? 6 }, noite: o.lua ?? { az: -13, el: 19 },
   };
 }
 
@@ -114,7 +114,7 @@ function cacimba(K) {
   coqueiros(K, B, { x0: -120, x1: 420, n: 10, d: 9 });
   banhistas(K, B, { x0: -hw, x1: hw + 200, crowd: K.crowd, n: 110, sois: 0.12 });
   return {
-    lineup: { x: 330, y: 2.4, z: -170, lookX: -350, lookY: 30, lookZ: -420, fov: 50 }, nevoa: 0.42,
+    marco: 'dois-irmaos', lineup: { x: 150, y: 2.6, z: -34, lookX: -230, lookY: 60, lookZ: -900, fov: 52 }, nevoa: 0.42,
     sol: SOL_NORONHA(-13),                                  // pôr do sol no vão entre os dois morros
   };
 }
@@ -148,7 +148,7 @@ function boldro(K) {
   arvores(K, B, { x0: -400, x1: 300, d0: 60, d1: 120, n: 22, h: [5, 8], cor: PAL.noronha.mata2 });
   banhistas(K, B, { x0: -200, x1: 250, crowd: K.crowd, n: 60, sois: 0.05, d0: 0.2, d1: 0.9 });
   return {
-    lineup: { x: -330, y: 2.2, z: -330, lookX: 330, lookY: 70, lookZ: -420, fov: 50 }, nevoa: 0.42,
+    marco: 'morro-do-pico', lineup: { x: -160, y: 2.6, z: -34, lookX: 27, lookY: 90, lookZ: -914, fov: 60 }, nevoa: 0.42,
     sol: SOL_NORONHA(-11),                                  // pôr do sol no mar, logo à direita dos Dois Irmãos
   };
 }
@@ -178,7 +178,7 @@ function bode(K) {
   banhistas(K, B, { x0: -120, x1: 130, crowd: K.crowd, n: 50, sois: 0.05 });
   banhistas(K, Bc, { x0: -(hw + 280), x1: -250, crowd: K.crowd, n: 50, sois: 0.05 });
   return {
-    lineup: { x: 300, y: 2.2, z: -230, lookX: -330, lookY: 30, lookZ: -520, fov: 50 }, nevoa: 0.42,
+    marco: 'dois-irmaos', lineup: { x: 60, y: 2.4, z: -30, lookX: -254, lookY: 70, lookZ: -1147, fov: 52 }, nevoa: 0.42,
     sol: SOL_NORONHA(-15),
   };
 }
@@ -206,7 +206,7 @@ function conceicao(K) {
   arvores(K, B, { x0: -450, x1: 420, d0: 70, d1: 180, n: 26, h: [5, 9], cor: PAL.noronha.mata2 });
   banhistas(K, B, { x0: -420, x1: 400, crowd: K.crowd, n: 200, sois: 0.34 });
   return {
-    lineup: { x: 380, y: 2.2, z: -560, lookX: -330, lookY: 90, lookZ: -560, fov: 52 }, nevoa: 0.42,
+    marco: 'morro-do-pico', lineup: { x: 140, y: 2.6, z: -34, lookX: -250, lookY: 120, lookZ: -1100, fov: 54 }, nevoa: 0.42,
     sol: sol(125, 115, 20, -1, -5, { elTarde: 13 }),         // o sol cai no mar, rente ao flanco direito do Pico
   };
 }
@@ -245,8 +245,8 @@ function maresias(K) {
   pedras(K, { x: pd.tip.x - 40, z: pd.tip.z - 90, raio: 60, n: 10, tam: [3, 9], seed: 6, pal: PAL.costao, livre: 'z' });
   cordao(K, R(-56, 2300), R(-47, 3200), { h: 200, larg: 280, mar: 1, seed: 8, pal: PAL.costao, ns: 22, nr: 6, livre: 'z' });      // costão do outro extremo (Paúba)
   montao(K, 21, 2300, 340);
-  alcatrazes(K, -7, 3600, 310);
-  ilhaLonge(K, 'toque-toque', 'Ilha de Toque-Toque', -32, 2000, { rx: 330, rz: 150, h: 165, perfil: 'domo', seed: 83 });
+  alcatrazes(K, -7, 3100, 330);
+  ilhaLonge(K, 'toque-toque', 'Ilha de Toque-Toque', -32, 2000, { rx: 360, rz: 160, h: 205, perfil: 'domo', seed: 83 });
   casas(K, B, { x0: -1500, x1: hw + 120, d0: 95, d1: 300, n: 70, sobrado: 0.4 });
   for (const x of [-420, -180, 40, 250]) quiosque(K, x, B.ySolo(x, B.r(x, 8)), costa(x) + B.r(x, 8), 0);
   coqueiros(K, B, { x0: -900, x1: hw + 130, n: 44, d: 6, jit: 5 });
@@ -254,7 +254,7 @@ function maresias(K) {
   postes(K, B, { x0: -1500, x1: hw + 140, d: 100 });
   banhistas(K, B, { x0: -600, x1: hw + 130, crowd: K.crowd, n: 260, sois: 0.3 });
   return {
-    lineup: { x: -80, y: 2.2, z: -160, lookX: 230, lookY: 85, lookZ: 250, fov: 54 }, nevoa: 0.46,
+    marco: 'montao-de-trigo', lineup: { x: -80, y: 2.2, z: -160, lookX: 230, lookY: 85, lookZ: 250, fov: 54 }, nevoa: 0.46,
     sol: sol(-36, -58, -170, 84, 94),                       // nasce no mar, à esquerda; põe-se atrás da serra
   };
 }
@@ -272,12 +272,12 @@ function itamambuca(K) {
   const pe = braco(K, costa, -1, { raizX: -(hw + 520), rumo: 12, comp: 900, h: 235, larg: 250, seed: 34, pal: PAL.costao, dentro: 320, ns: 38, nr: 11 });
   K.marco('ponta-esquerda', 'Costão do canto esquerdo', pe.tip.x, 80, pe.tip.z);
   ilhaLonge(K, 'ilha-prumirim', 'Ilha do Prumirim (posição incerta)', -11, 1150, { rx: 250, rz: 180, h: 150, perfil: 'domo', p: 0.7, seed: 35, cumes: [{ ang: 20, r: 0.55, larg: 0.4, h: 70 }], mata: 26 });
-  ilhaLonge(K, 'ilha-comprida', 'Ilhas ao largo (posição incerta)', 14, 2800, { rx: 820, rz: 210, h: 215, perfil: 'domo', seed: 36, lobos: 0.3, cumes: [{ ang: 180, r: 0.5, larg: 0.35, h: 150 }] });
+  ilhaLonge(K, 'ilha-comprida', 'Ilhas ao largo (posição incerta)', 14, 2800, { rx: 860, rz: 230, h: 285, perfil: 'domo', seed: 36, lobos: 0.3, cumes: [{ ang: 180, r: 0.5, larg: 0.35, h: 190 }] });
   arvores(K, B, { x0: -(hw + 300), x1: hw + 40, d0: 58, d1: 90, n: 60, h: [8, 14], cor: PAL.atlantica.mata2 });
   arvores(K, B, { x0: -300, x1: hw + 30, d0: 52, d1: 70, n: 14, h: [6, 9], cor: PAL.amendoeira });
   banhistas(K, B, { x0: -500, x1: hw + 60, crowd: K.crowd, n: 150, sois: 0.12 });
   return {
-    lineup: { x: -80, y: 2.2, z: -150, lookX: 260, lookY: 50, lookZ: 200, fov: 56 }, nevoa: 0.46,
+    marco: 'ilha-prumirim', lineup: { x: -80, y: 2.2, z: -150, lookX: 260, lookY: 50, lookZ: 200, fov: 56 }, nevoa: 0.46,
     sol: sol(-32, -46, -140, 116, 110),                     // a praia olha para SE: o sol nasce no mar, à esquerda
   };
 }
@@ -301,17 +301,17 @@ function camburi(K) {
   K.marco('costao-esquerdo', 'Costão do canto esquerdo', pe.tip.x, 60, pe.tip.z);
   montao(K, 14, 2100, 350);
   const ai = R(30, 1350);
-  ilha(K, { x: ai.x, z: ai.z, rx: 210, rz: 110, h: 105, perfil: 'domo', seed: 48, lobos: 0.3, ns: 22, nr: 7, veg: 0.9, livre: 'z' });
-  ilha(K, { x: ai.x + 330, z: ai.z - 120, rx: 150, rz: 90, h: 70, perfil: 'domo', seed: 49, lobos: 0.3, ns: 18, nr: 6, veg: 0.9, livre: 'z' });
-  K.marco('as-ilhas', 'As Ilhas', ai.x, 105, ai.z);
+  ilha(K, { x: ai.x, z: ai.z, rx: 220, rz: 120, h: 135, perfil: 'domo', seed: 48, lobos: 0.3, ns: 22, nr: 7, veg: 0.9, livre: 'z' });
+  ilha(K, { x: ai.x + 330, z: ai.z - 120, rx: 150, rz: 90, h: 92, perfil: 'domo', seed: 49, lobos: 0.3, ns: 18, nr: 6, veg: 0.9, livre: 'z' });
+  K.marco('as-ilhas', 'As Ilhas', ai.x, 135, ai.z);
   ilhaLonge(K, 'ilha-dos-gatos', 'Ilha dos Gatos', -26, 1150, { rx: 210, rz: 140, h: 125, perfil: 'domo', seed: 47, mata: 26 });
-  alcatrazes(K, -8, 4300, 330);
+  alcatrazes(K, -8, 3700, 340);
   casas(K, B, { x0: -520, x1: hw + 40, d0: 95, d1: 260, n: 34, sobrado: 0.3 });
   arvores(K, B, { x0: -(hw + 280), x1: hw + 70, d0: 62, d1: 240, n: 60, h: [8, 14], cor: PAL.atlantica.mata2 });
   coqueiros(K, B, { x0: -400, x1: hw + 40, n: 14, d: 8 });
   banhistas(K, B, { x0: -450, x1: hw + 80, crowd: K.crowd, n: 190, sois: 0.25 });
   return {
-    lineup: { x: 80, y: 2.2, z: -180, lookX: 420, lookY: 45, lookZ: 120, fov: 54 }, nevoa: 0.46,
+    marco: 'montao-de-trigo', lineup: { x: 80, y: 2.2, z: -180, lookX: 420, lookY: 45, lookZ: 120, fov: 54 }, nevoa: 0.46,
     sol: sol(-50, -62, -175, 42, 47),                       // praia para S: de tarde o sol baixa sobre o mar, à direita
   };
 }
@@ -329,12 +329,12 @@ function felix(K) {
   K.marco('costao-esquerdo', 'Costão esquerdo do Félix', pe.tip.x, 60, pe.tip.z);
   pedras(K, { x: -(hw + 60), z: costa(-(hw + 60)) - 20, raio: 36, n: 12, tam: [3, 10], seed: 54, pal: PAL.costao });
   pedras(K, { x: hw + 70, z: costa(hw + 70) - 16, raio: 34, n: 8, tam: [3, 8], seed: 55, pal: PAL.costao });
-  ilhaLonge(K, 'ilhas-ubatuba', 'Ilhas ao largo de Ubatuba (posição incerta)', 9, 2300, { rx: 720, rz: 210, h: 200, perfil: 'domo', seed: 56, lobos: 0.35, cumes: [{ ang: 0, r: 0.5, larg: 0.35, h: 140 }] });
+  ilhaLonge(K, 'ilhas-ubatuba', 'Ilhas ao largo de Ubatuba (posição incerta)', 9, 2300, { rx: 740, rz: 220, h: 255, perfil: 'domo', seed: 56, lobos: 0.35, cumes: [{ ang: 0, r: 0.5, larg: 0.35, h: 180 }] });
   arvores(K, B, { x0: -(hw + 100), x1: hw + 110, d0: 36, d1: 46, n: 26, h: [7, 11], cor: PAL.amendoeira });
   for (const x of [hw + 30, hw + 75]) quiosque(K, x, B.ySolo(x, B.r(x, 3)), costa(x) + B.r(x, 3), -0.6, { palha: true, larg: 5 });
   banhistas(K, B, { x0: -(hw + 80), x1: hw + 100, crowd: K.crowd, n: 150, sois: 0.2 });
   return {
-    lineup: { x: 60, y: 2.2, z: -210, lookX: 60, lookY: 62, lookZ: 150, fov: 60 }, nevoa: 0.44,
+    marco: 'costao-direito', lineup: { x: 60, y: 2.2, z: -210, lookX: 60, lookY: 62, lookZ: 150, fov: 60 }, nevoa: 0.44,
     sol: sol(-26, -40, -150, 104, 96),
   };
 }
@@ -358,8 +358,8 @@ function praiaGrande(K) {
   postes(K, B, { x0: B.x0 + 20, x1: B.x1 - 10 });
   banhistas(K, B, { x0: B.x0 + 110, x1: B.x1 - 40, crowd: K.crowd, n: 380, sois: 0.42 });
   return {
-    lineup: { x: -60, y: 2.2, z: -150, lookX: 150, lookY: 34, lookZ: 200, fov: 50 }, nevoa: 0.46,
-    sol: sol(3, -10, -110, 140, 134),                        // praia para L-SE: nasce no mar, de frente; põe-se atrás da cidade
+    marco: 'ilha-anchieta', lineup: { x: -60, y: 2.2, z: -150, lookX: 150, lookY: 34, lookZ: 200, fov: 50 }, nevoa: 0.46,
+    sol: sol(-12, -24, -110, 140, 134),                        // praia para L-SE: nasce no mar, de frente; põe-se atrás da cidade
   };
 }
 
@@ -393,18 +393,18 @@ function arpoador(K) {
   const irm = morro(K, { x: di.x - 140, z: di.z - 330, rx: 320, rz: 300, h: 290, perfil: 'pao', p: 1.4, q: 1.1, seed: 94, lobos: 0.16, rug: 0.12, sulcos: 0.2, nsulcos: 6, ns: 34, nr: 11, veg: 0.5, incl: 0.74, mar: 1, faixa: 6, pal: PAL.gnaisse });
   morro(K, { x: di.x + 40, z: di.z - 90, rx: 290, rz: 280, h: 226, perfil: 'pao', p: 2.3, q: 0.85, seed: 95, lobos: 0.12, rug: 0.10, sulcos: 0.2, nsulcos: 6, ns: 30, nr: 10, veg: 0.6, incl: 0.74, y0: 2, pal: PAL.gnaisse });
   K.marco('dois-irmaos-rio', 'Morro Dois Irmãos', irm.x, 280, irm.z);
-  luzesEncosta(K, { x: irm.x - 90, z: irm.z - 90, rx: 170, rz: 130, alt: irm, n: 90, ymin: 8, ymax: 120, tam: 3 });       // Vidigal
+  luzesEncosta(K, { x: irm.x - 100, z: irm.z + 110, rx: 200, rz: 160, alt: irm, n: 150, ymin: 55, ymax: 215, tam: 7, longe: true });    // Vidigal, na encosta virada para Ipanema: acima da crista da onda
   const pg = R(29, 4000);
   morro(K, { x: pg.x, z: pg.z, rx: 900, rz: 640, h: 480, perfil: 'agulha', p: 0.36, q: 0.84, seed: 96, lobos: 0.14, rug: 0.08, sulcos: 0.2, nsulcos: 7, ns: 34, nr: 10, veg: 0.6, incl: 0.7, mar: 1, pal: PAL.gnaisse, rot: -30 });
   K.marco('pedra-da-gavea', 'Pedra da Gávea', pg.x, 475, pg.z);
   cordao(K, R(24, 4000), R(17, 5300), { h: 160, larg: 420, mar: 1, seed: 97, ns: 20, nr: 6, pal: PAL.gnaisse });       // costa de São Conrado/Joá descendo para o mar
   // Ilhas Cagarras (aproximadas e trazidas para dentro do quadro; ver relatório) e Ilha Redonda
   const c0 = R(-15, 1500);
-  ilha(K, { x: c0.x, z: c0.z, rx: 170, rz: 100, h: 105, perfil: 'domo', seed: 98, ns: 20, nr: 6, veg: 0.5, pal: PAL.gnaisse });
-  ilha(K, { x: c0.x - 290, z: c0.z + 40, rx: 120, rz: 90, h: 72, perfil: 'domo', seed: 99, ns: 14, nr: 5, veg: 0.5, pal: PAL.gnaisse });
-  ilha(K, { x: c0.x + 350, z: c0.z - 60, rx: 230, rz: 90, h: 60, perfil: 'domo', seed: 100, ns: 16, nr: 5, veg: 0.5, pal: PAL.gnaisse });
-  K.marco('cagarras', 'Ilhas Cagarras', c0.x, 105, c0.z);
-  ilhaLonge(K, 'ilha-redonda', 'Ilha Redonda', -34, 3300, { rx: 250, rz: 240, h: 210, perfil: 'pao', p: 2.4, seed: 101, veg: 0.4, pal: PAL.gnaisse });
+  ilha(K, { x: c0.x, z: c0.z, rx: 190, rz: 110, h: 138, perfil: 'domo', seed: 98, ns: 20, nr: 6, veg: 0.5, pal: PAL.gnaisse });
+  ilha(K, { x: c0.x - 310, z: c0.z + 40, rx: 130, rz: 90, h: 92, perfil: 'domo', seed: 99, ns: 14, nr: 5, veg: 0.5, pal: PAL.gnaisse });
+  ilha(K, { x: c0.x + 370, z: c0.z - 60, rx: 240, rz: 90, h: 80, perfil: 'domo', seed: 100, ns: 16, nr: 5, veg: 0.5, pal: PAL.gnaisse });
+  K.marco('cagarras', 'Ilhas Cagarras', c0.x, 138, c0.z);
+  ilhaLonge(K, 'ilha-redonda', 'Ilha Redonda', -34, 3300, { rx: 300, rz: 280, h: 270, perfil: 'pao', p: 2.4, seed: 101, veg: 0.4, pal: PAL.gnaisse });
   // orla: postos, quiosques, coqueiros, postes, refletores
   for (const x of [-250, 120, 520]) posto(K, x, B.ySolo(x, B.W(x) - 3), costa(x) + B.W(x) - 4 * B.S(x), Math.atan((costa(x + 6) - costa(x - 6)) / 12));
   for (let x = -230; x <= X1 - 60;) { quiosque(K, x, B.ySolo(x, B.r(x, 5)), costa(x) + B.r(x, 5), Math.atan((costa(x + 6) - costa(x - 6)) / 12), { larg: 4.5 }); x += 95 / B.S(x); }
@@ -418,10 +418,10 @@ function arpoador(K) {
   K.marco('refletores', 'Refletores do surfe noturno', m1, 30, costa(m1) + 44);
   banhistas(K, B, { x0: -(hw + 80), x1: X1 - 100, crowd: K.crowd, n: 480, sois: 0.4, foco: [{ x: -(hw - 40), raio: 110 }, { x: 0, raio: 140 }] });
   return {
-    lineup: { x: -(hw - 150), y: 2.5, z: -250, lookX: -(hw + 130), lookY: 20, lookZ: -180, fov: 46 }, nevoa: 0.36,
+    marco: 'dois-irmaos-rio', lineup: { x: -(hw - 73), y: 2.5, z: -300, lookX: -(hw + 45), lookY: 25, lookZ: 60, fov: 50 }, nevoa: 0.36,
     foco: { x: -(hw - 20), y: 30, z: -60, alcance: 210, cor: [1.5, 1.65, 1.8] },
-    // nasce atrás da pedra; de tarde desce sobre o Dois Irmãos e se põe no flanco dele, do lado do mar; à noite, os refletores
-    sol: sol(-100, -118, 140, 30, 24, { elTarde: 12, lua: { az: -11, el: 24 } }),
+    // nasce atrás da pedra; de tarde desce sobre o Dois Irmãos e se põe no flanco dele, do lado do mar; à noite, a lua sobre as Cagarras
+    sol: sol(-100, -118, 140, 30, 24, { elTarde: 12, lua: { az: -11, el: 18 } }),
   };
 }
 
@@ -438,7 +438,7 @@ function prainha(K) {
   pedras(K, { x: -(hw + 60), z: costa(-(hw + 60)) - 20, raio: 40, n: 12, tam: [3, 10], seed: 74, pal: PAL.gnaisse });
   pedras(K, { x: hw + 60, z: costa(hw + 60) - 20, raio: 40, n: 12, tam: [3, 10], seed: 75, pal: PAL.gnaisse });
   // no mar: uma ilha rochosa perto (laje com mata no topo) e a restinga da Marambaia fechando o horizonte à direita
-  ilhaLonge(K, 'ilha-das-palmas', 'Ilha das Palmas (posição incerta)', 17, 1250, { rx: 230, rz: 150, h: 120, perfil: 'domo', p: 0.7, seed: 86, pal: PAL.gnaisse, veg: 0.7, mata: 26 });
+  ilhaLonge(K, 'ilha-das-palmas', 'Ilha das Palmas (posição incerta)', 17, 1250, { rx: 240, rz: 160, h: 145, perfil: 'domo', p: 0.7, seed: 86, pal: PAL.gnaisse, veg: 0.7, mata: 26 });
   cordao(K, R(42, 4200), R(30, 5600), { h: 250, larg: 320, mar: 1, seed: 85, ns: 22, nr: 6, pal: PAL.gnaisse, livre: 'z' });
   for (const x of [-60, 20, 100]) quiosque(K, x, B.ySolo(x, B.r(x, 8)), costa(x) + B.r(x, 8), 0, { palha: true });
   coqueiros(K, B, { x0: -hw, x1: hw, n: 14, d: 5 });
@@ -446,8 +446,8 @@ function prainha(K) {
   postes(K, B, { x0: -200, x1: 200, d: 70, passo: 60 });
   banhistas(K, B, { x0: -(hw + 60), x1: hw + 60, crowd: K.crowd, n: 240, sois: 0.3 });
   return {
-    lineup: { x: 40, y: 2.2, z: -230, lookX: 0, lookY: 55, lookZ: 160, fov: 60 }, nevoa: 0.40,
-    sol: sol(-44, -58, -165, 29, 35),                       // nasce no mar, à esquerda; põe-se no mar, rente à ponta do costão direito
+    marco: 'costao-direito', lineup: { x: 40, y: 2.2, z: -230, lookX: 0, lookY: 55, lookZ: 160, fov: 60 }, nevoa: 0.40,
+    sol: sol(-34, -52, -165, 26, 31),                       // nasce no mar, à esquerda; põe-se no mar, rente à ponta do costão direito
   };
 }
 
@@ -464,37 +464,38 @@ function grumari(K) {
   braco(K, costa, 1, { raizX: 2250, rumo: 30, comp: 700, h: 130, larg: 260, seed: 84, dentro: 300, pal: PAL.gnaisse, mata: 0 });
   cordao(K, R(46, 3300), R(36, 4700), { h: 240, larg: 320, mar: 1, seed: 85, ns: 22, nr: 6, pal: PAL.gnaisse, livre: 'z' });      // Guaratiba / Marambaia ao longe
   ilhaLonge(K, 'ilha-das-palmas', 'Ilha das Palmas (posição incerta)', -12, 820, { rx: 190, rz: 140, h: 104, perfil: 'domo', p: 0.7, seed: 86, pal: PAL.gnaisse, veg: 0.75, mata: 24 });
-  ilhaLonge(K, 'ilha-das-pecas', 'Ilha das Peças (posição incerta)', 17, 1250, { rx: 240, rz: 130, h: 110, perfil: 'domo', seed: 87, pal: PAL.gnaisse, veg: 0.6, cumes: [{ ang: 180, r: 0.5, larg: 0.4, h: 70 }] });
+  ilhaLonge(K, 'ilha-das-pecas', 'Ilha das Peças (posição incerta)', 17, 1250, { rx: 250, rz: 140, h: 135, perfil: 'domo', seed: 87, pal: PAL.gnaisse, veg: 0.6, cumes: [{ ang: 180, r: 0.5, larg: 0.4, h: 70 }] });
   for (const x of [-150, 120]) quiosque(K, x, B.ySolo(x, B.r(x, 8)), costa(x) + B.r(x, 8), 0, { palha: true });
   arvores(K, B, { x0: -(hw + 120), x1: 1400, d0: 80, d1: 380, n: 60, h: [4, 7], cor: PAL.restinga });
   banhistas(K, B, { x0: -(hw + 100), x1: 600, crowd: K.crowd, n: 200, sois: 0.25 });
   return {
-    lineup: { x: 160, y: 2.2, z: -190, lookX: -230, lookY: 50, lookZ: 160, fov: 56 }, nevoa: 0.40,
-    sol: sol(-50, -62, -172, 40, 46),                       // de tarde o sol baixa sobre o mar, à direita
+    marco: 'ilha-das-palmas', lineup: { x: 160, y: 2.2, z: -190, lookX: -230, lookY: 50, lookZ: 160, fov: 56 }, nevoa: 0.40,
+    sol: sol(-32, -50, -172, 40, 46),                       // de tarde o sol baixa sobre o mar, à direita
   };
 }
 
 function macumba(K) {
-  // Praia aberta do Recreio: a Pedra do Pontal avança no mar à esquerda, presa à areia por um tômbolo; calçadão,
+  // Praia aberta do Recreio: a Pedra do Pontal fica no mar, à esquerda do pico (liberdade declarada no relatório); calçadão,
   // quiosques e prédios baixos; à direita os morros da Prainha. Ao longe, à esquerda, a Pedra da Gávea.
   const hw = K.cor.hw;
   const costa = costaBaia({ c: hw + 60, f: 6, rd: 520, ad: 44, re: 700, ae: 14 });
-  // Pedra do Pontal: na maré alta é ilha. Fica ao largo, à esquerda, e a língua de areia do tômbolo aponta para ela.
-  const xt = -(hw + 170), pp = R(-25, 730);
+  // Pedra do Pontal: na maré alta é ilha. Fica ao largo, um pouco à esquerda do pico (aparece nos dois lados); a
+  // língua de areia do tômbolo sai do canto esquerdo da praia na direção dela e some na água.
+  const xt = -(hw + 170), pp = R(-12, 760);
   const B = praia(K, { x0: -(hw + 620), x1: hw + 460, costa, larg: (x) => 58 + 50 * smooth(100, 0, Math.abs(x - xt)), fundo: 'urbana', prof: 320 });
-  ilha(K, { x: pp.x, z: pp.z, rx: 140, rz: 200, h: 96, perfil: 'pao', p: 2.2, q: 0.8, seed: 101, lobos: 0.2, rug: 0.14, sulcos: 0.2, ns: 32, nr: 10, veg: 0.6, incl: 0.74, faixa: 6, pal: PAL.gnaisse, livre: 'z', mata: 16, mataEsc: 0.8 });
-  K.marco('pedra-do-pontal', 'Pedra do Pontal', pp.x, 96, pp.z);
-  cordao(K, { x: xt - 10, z: costa(xt) + 20 }, { x: (xt + pp.x) / 2 - 20, z: (costa(xt) + pp.z) / 2 - 60 }, { h: 2.2, larg: 46, perfil: 'laje', p: 0.5, seed: 102, lobos: 0.1, rug: 0.1, sulcos: 0, ns: 18, nr: 4, veg: 0, base: 2.2, corte: -0.3, lado: -1, livre: 'x', mata: 0, pal: { mata: K.areia, mata2: K.areia, rocha: K.areia, rocha2: K.areia } });
-  pedras(K, { x: pp.x - 40, z: pp.z + 240, raio: 50, n: 8, tam: [3, 8], seed: 103, pal: PAL.gnaisse, livre: 'z' });
+  ilha(K, { x: pp.x, z: pp.z, rx: 150, rz: 200, h: 100, perfil: 'pao', p: 2.2, q: 0.8, seed: 101, lobos: 0.2, rug: 0.14, sulcos: 0.2, ns: 32, nr: 10, veg: 0.6, incl: 0.74, faixa: 6, pal: PAL.gnaisse, livre: 'z', mata: 16, mataEsc: 0.8 });
+  K.marco('pedra-do-pontal', 'Pedra do Pontal', pp.x, 100, pp.z);
+  cordao(K, { x: xt - 10, z: costa(xt) + 20 }, { x: xt + 60, z: costa(xt) - 330 }, { h: 2.2, larg: 46, perfil: 'laje', p: 0.5, seed: 102, lobos: 0.1, rug: 0.1, sulcos: 0, ns: 18, nr: 4, veg: 0, base: 2.2, corte: -0.3, lado: -1, livre: 'x', mata: 0, pal: { mata: K.areia, mata2: K.areia, rocha: K.areia, rocha2: K.areia } });
+  pedras(K, { x: pp.x - 150, z: pp.z + 190, raio: 50, n: 8, tam: [3, 8], seed: 103, pal: PAL.gnaisse, livre: 'z' });
   // direita: morros da Prainha e a costa adiante
   const pd = braco(K, costa, 1, { raizX: B.x1 + 150, rumo: 6, comp: 860, h: 210, larg: 280, seed: 104, dentro: 320, ns: 36, nr: 11, pal: PAL.gnaisse });
   K.marco('morros-da-prainha', 'Morros da Prainha', pd.tip.x, 90, pd.tip.z);
   cordao(K, R(52, 2700), R(44, 3900), { h: 220, larg: 300, mar: 1, seed: 105, ns: 24, nr: 7, pal: PAL.gnaisse, livre: 'z' });
   // esquerda, ao longe: a costa da Barra termina na Pedra da Gávea (trazida ~45° para dentro do quadro; ver relatório)
-  const pg = R(-25, 5200);
+  const pg = R(-37, 5200);
   morro(K, { x: pg.x, z: pg.z, rx: 1000, rz: 700, h: 560, perfil: 'agulha', p: 0.36, q: 0.84, seed: 96, lobos: 0.14, rug: 0.08, sulcos: 0.2, nsulcos: 7, ns: 30, nr: 9, veg: 0.6, incl: 0.7, mar: 1, pal: PAL.gnaisse, rot: 30 });
   K.marco('pedra-da-gavea', 'Pedra da Gávea (ao longe)', pg.x, 555, pg.z);
-  cordao(K, R(-44, 3600), R(-31, 5000), { h: 120, larg: 300, mar: 1, seed: 107, ns: 18, nr: 5, pal: PAL.gnaisse, livre: 'z' });
+  cordao(K, R(-56, 3600), R(-43, 5000), { h: 120, larg: 300, mar: 1, seed: 107, ns: 18, nr: 5, pal: PAL.gnaisse, livre: 'z' });
   serra(K, { x0: -1800, x1: 1500, costa, d0: 900, d1: 2600, alt: 520, seed: 108, esp: 800, nx: 44, nz: 6, pal: PAL.gnaisse });      // Maciço da Pedra Branca
   predios(K, B, { x0: B.x0 + 20, x1: B.x1 - 120, alt: [9, 18], larg: [16, 30], vago: [5, 14], prof: 16 });
   predios(K, B, { x0: B.x0 + 60, x1: B.x1 - 180, d: 150, alt: [12, 30], larg: [18, 30], vago: [8, 22], prof: 18 });
@@ -504,7 +505,7 @@ function macumba(K) {
   postes(K, B, { x0: B.x0 + 20, x1: B.x1 - 20 });
   banhistas(K, B, { x0: B.x0 + 60, x1: B.x1 - 100, crowd: K.crowd, n: 340, sois: 0.35 });
   return {
-    lineup: { x: 200, y: 2.2, z: -560, lookX: -420, lookY: 30, lookZ: -520, fov: 50 }, nevoa: 0.40,
+    marco: 'pedra-do-pontal', lineup: { x: 120, y: 2.4, z: -34, lookX: -158, lookY: 55, lookZ: -943, fov: 50 }, nevoa: 0.40,
     sol: sol(-48, -60, -175, 34, 39),                       // põe-se no mar, ao lado dos morros da Prainha
   };
 }
@@ -545,7 +546,7 @@ function itauna(K) {
   postes(K, B, { x0: -(hw + 80), x1: hw + 80, d: 84 });
   banhistas(K, B, { x0: -(hw + 90), x1: hw + 70, crowd: K.crowd, n: 520, sois: 0.3, foco: [{ x: px, raio: 130 }, { x: -40, raio: 90 }] });
   return {
-    lineup: { x: 120, y: 2.2, z: -420, lookX: ix, lookY: 30, lookZ: iz - 40, fov: 44 }, nevoa: 0.40,
+    marco: 'igreja-nazareth', lineup: { x: 120, y: 2.2, z: -420, lookX: ix, lookY: 30, lookZ: iz - 40, fov: 44 }, nevoa: 0.40,
     sol: sol(-50, -62, -165, 46, 38),                       // põe-se no mar, na ponta do promontório, ao lado da igreja
   };
 }

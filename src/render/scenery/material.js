@@ -160,14 +160,17 @@ void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vec4 mv = viewMatrix * wp;
   gl_Position = projectionMatrix * mv;
-  float px = aS.x * projectionMatrix[1][1] * uResolution.y * 0.5 / max(gl_Position.w, 0.1);
+  float px = abs(aS.x) * projectionMatrix[1][1] * uResolution.y * 0.5 / max(gl_Position.w, 0.1);
   // longe, a lâmpada não some: vira um ponto de 1,6 px com a energia que teria
   float mn = 1.6;
   vK = min(1.0, (px * px) / (mn * mn));
   gl_PointSize = clamp(px, mn, 56.0);
   float pisca = 0.86 + 0.14 * sin(uTime * 2.3 + aS.y * 7.0) * sin(uTime * 0.71 + aS.y * 3.0);
   vC = color * pisca;
-  vK = mix(vK, 1.0, 0.35) * smoothstep(0.02, 0.5, uLuzes);
+  // tamanho negativo = luz de longe (casario na encosta a mais de um quilômetro): só aparece com o céu escuro;
+  // ao pôr do sol, contra o morro ainda iluminado, viraria sal grosso na silhueta
+  float liga = aS.x < 0.0 ? smoothstep(0.70, 0.98, uLuzes) : smoothstep(0.02, 0.5, uLuzes);
+  vK = mix(vK, 1.0, 0.35) * liga;
 }
 `;
 const fragmentLuz = /* glsl */`

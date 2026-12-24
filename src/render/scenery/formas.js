@@ -313,12 +313,24 @@ function livraCorredor(K, o, F, ns, nr, cr, sr) {
     if (inZ) ex = Math.max(ex, hw - lado * x);
     if (inX) { ez = Math.max(ez, z - zF); ep = Math.max(ep, zN - z); }
   };
-  olha(o.x, o.z);
+  // a pegada é conferida nos vértices da malha E ao longo das arestas entre eles (anel, raio e diagonais): um
+  // triângulo grande pode cortar o canto do corredor com os três vértices do lado de fora
+  const P = [];
   for (let i = 0; i < ns; i++) {
-    const a = (i / ns) * TAU, ca = Math.cos(a), sa = Math.sin(a), kk = F.k(ca, sa);
+    const a = (i / ns) * TAU, ca = Math.cos(a), sa = Math.sin(a), kk = F.k(ca, sa), l = [[o.x, o.z]];
     for (let j = 1; j <= nr; j++) {
       const v = j / nr, lx = ca * v * kk * o.rx, lz = sa * v * kk * o.rz;
-      olha(o.x + lx * cr - lz * sr, o.z + lx * sr + lz * cr);
+      l.push([o.x + lx * cr - lz * sr, o.z + lx * sr + lz * cr]);
+    }
+    P.push(l);
+  }
+  const aresta = (p, q) => { for (let t = 0.2; t < 0.99; t += 0.2) olha(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); };
+  for (let i = 0; i < ns; i++) {
+    const A = P[i], B = P[(i + 1) % ns];
+    for (let j = 0; j <= nr; j++) {
+      olha(A[j][0], A[j][1]);
+      if (j > 0) aresta(A[j], B[j]);
+      if (j < nr) { aresta(A[j], A[j + 1]); aresta(A[j], B[j + 1]); aresta(B[j], A[j + 1]); }
     }
   }
   if (!viola) return o;
@@ -482,7 +494,7 @@ export function luzesEncosta(K, o) {
   for (let i = 0; i < n; i++) {
     const x = o.x + R.entre(-1, 1) * o.rx, z = o.z + R.entre(-1, 1) * o.rz, y = o.alt ? o.alt(x, z) : o.y;
     if (y == null || y < (o.ymin ?? 2) || y > (o.ymax ?? 1e9)) continue;
-    K.M.luz(x, y + 1.5, z, R() < 0.8 ? PAL.luzQuente : PAL.luzFria, o.tam ?? 2);
+    K.M.luz(x, y + 1.5, z, R() < 0.8 ? PAL.luzQuente : PAL.luzFria, (o.longe ? -1 : 1) * (o.tam ?? 2));
   }
 }
 
