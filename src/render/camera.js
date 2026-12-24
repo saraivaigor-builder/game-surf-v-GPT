@@ -132,11 +132,12 @@ export class CameraRig {
 
     const rep = mode === 'replay' ? REPLAYS[this.replayIdx] : '';
     const tubeOk = mode === 'jogo' || rep === 'tubo';
-    // só entra no tubo depois de ~0,2 s coberto: uma raspada no lábio não dispara o travelling
+    // só entra no tubo depois de ~0,2 s coberto: uma raspada no lábio não dispara o travelling. Em retrato a câmera
+    // olha ao longo da linha e, de fora, a cortina fica ENTRE a lente e o surfista: lá ela entra mais cedo e mais rápido.
     this._cov = has && st.covered && st.phase !== 'air' ? (this._snap ? 1 : this._cov + dt) : 0;
-    const inTube = has && (mode === 'tubo' || (tubeOk && this._cov > 0.22));
+    const inTube = has && (mode === 'tubo' || (tubeOk && this._cov > (portrait ? 0.12 : 0.22)));
     const inAir = has && st.phase === 'air';
-    this.tube = this._snap ? (inTube ? 1 : 0) : damp(this.tube, inTube ? 1 : 0, inTube ? 2.6 : 2.2, dt);
+    this.tube = this._snap ? (inTube ? 1 : 0) : damp(this.tube, inTube ? 1 : 0, inTube ? (portrait ? 3.8 : 2.6) : 2.2, dt);
     this.air = this._snap ? (inAir ? 1 : 0) : damp(this.air, inAir ? 1 : 0, 4, dt);
     this.lead = this._snap ? clamp(vs * 0.3, -1.5, 3.6) : damp(this.lead, clamp(vs * 0.3, -1.5, 3.6), 2.2, dt);
     const air = this.air, ah = has ? (st.airHeight || 0) : 0;
@@ -215,7 +216,13 @@ export class CameraRig {
       const ty = py + 0.75, tz = pz;
       const cy = Math.max(0.6, 0.36 * os.Hc), cz = o.zc - 0.05 * o.A + 0.1;
       dT.x = lerp(dT.x, ps - 0.6, k); dT.y = lerp(dT.y, ty, k); dT.z = lerp(dT.z, tz, k);
-      dO.x = lerp(dO.x, sc - (ps - 0.6), k); dO.y = lerp(dO.y, cy - ty, k); dO.z = lerp(dO.z, cz - tz, k);
+      // a câmera GIRA em torno do surfista até a boca do tubo (ângulo e raio), pelo lado da praia. Em retrato a pose de
+      // jogo fica atrás dele e a de tubo à frente: a reta entre as duas passava a 2 m do surfista (ele estourava o quadro).
+      const ag = Math.atan2(dO.x, dO.z), tx = sc - (ps - 0.6), tzo = cz - tz;
+      let da = Math.atan2(tx, tzo) - ag;
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      const a = ag + da * k, r = lerp(Math.hypot(dO.x, dO.z), Math.hypot(tx, tzo), k);
+      dO.x = r * Math.sin(a); dO.z = r * Math.cos(a); dO.y = lerp(dO.y, cy - ty, k);
       fov = lerp(fov, portrait ? 74 : 60, k);
       kT = lerp(kT, 10, k); kO = lerp(kO, 4.5, k); if (k > 0.5) kZ = 0;
     }
@@ -225,7 +232,15 @@ export class CameraRig {
       const aT = 1 - Math.exp(-kT * dt), aO = 1 - Math.exp(-kO * dt);
       this.tgt.x += (dT.x - this.tgt.x) * aT; this.tgt.z += (dT.z - this.tgt.z) * (kZ > 0 ? 1 - Math.exp(-kZ * dt) : aT);
       this.tgt.y += (dT.y - this.tgt.y) * (1 - Math.exp(-kT * 0.6 * dt));
-      this.off.lerp(dO, aO);
+      // o deslocamento também persegue o alvo girando (quando os dois têm raio horizontal que se preste a isso)
+      const of = this.off, r0 = Math.hypot(of.x, of.z), r1 = Math.hypot(dO.x, dO.z);
+      if (r0 > 1 && r1 > 1) {
+        const a0 = Math.atan2(of.x, of.z);
+        let da = Math.atan2(dO.x, dO.z) - a0;
+        if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+        const a = a0 + da * aO, r = r0 + (r1 - r0) * aO;
+        of.x = r * Math.sin(a); of.z = r * Math.cos(a); of.y += (dO.y - of.y) * aO;
+      } else of.lerp(dO, aO);
       this.fov = damp(this.fov, fov, 3, dt);
     }
 

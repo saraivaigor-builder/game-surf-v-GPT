@@ -10,10 +10,15 @@
 //   bot=pump|cavadaBatida|aereo|cutback|tubo|floater|iniciante|aleatorio|parado|reto
 //                               usa a simulação de verdade (sim/ride.js) guiada por um bot (sim/bots.js)
 //   yaw=-13 fov=44 surfer=0.24 camh=0.55 | yawp=-60 fovp=56 pitchp=10   afinação da câmera de jogo (ver CameraRig.params)
+//   sunaz=-11 sunel=6           sol "do cenário" fixo (testa o caminho userData.sun[hora] sem depender do cenário)
+//   marco=-120,60,90            marco "do cenário" fixo (x, y, z no referencial do cenário) para o plano de abertura
+//   intro=2.4                   começa com o plano de abertura: view.setCamera('jogo', { intro })
 //   __measure()                 frações de tela medidas: surfista, face (base→lábio), metros de onda à frente
 // Funções globais (determinísticas, para capturas):
 //   __goto(t, aquecimento=2.5)  salta para o instante t, simulando `aquecimento` s antes (partículas, rastro, câmera)
 //   __step(n, desenhar=true)    avança n passos de 1/120 s        __render()        __stats()
+//   __intro(s)                  dispara o plano de abertura           __viewStep(n)     n quadros de 1/60 s só da vista
+//                               (simulação parada, como na contagem 3-2-1 do jogo)
 import { Wave, makeWaveSpec } from '../src/sim/wave.js';
 import { Ride } from '../src/sim/ride.js';
 import { makeBot } from '../src/sim/bots.js';
@@ -56,6 +61,20 @@ const canvas = document.getElementById('c');
 const view = new GameView(canvas, { quality: str('q', 'alto'), adaptive: str('adapt', '0') === '1' });
 const beach = Q.has('praia') ? BEACHES.find((b) => b.id === Q.get('praia')) || null : null;
 const cond = { hour: str('hora', str('hour', beach ? beach.bestHour : 'manha')), wind: str('wind', 'terral') };
+if (Q.has('sunaz') || Q.has('sunel') || Q.has('marco')) {
+  // valores fixos "do cenário": entram em userData logo depois de o cenário ser construído, como se ele os expusesse
+  const build = view._buildScenery.bind(view);
+  view._buildScenery = () => {
+    build();
+    const ud = view.scenery && view.scenery.userData;
+    if (!ud) return;
+    if (Q.has('sunaz') || Q.has('sunel')) ud.sun = { [view._hour]: { az: num('sunaz', 0), el: num('sunel', 10) } };
+    if (Q.has('marco')) {
+      const m = Q.get('marco').split(',').map(Number);
+      ud.landmarks = [{ id: 'teste', name: 'Marco de teste', x: m[0] || 0, y: m[1] || 0, z: m[2] || 0 }];
+    }
+  };
+}
 view.setBeach(beach, cond);
 view.setRide(ride);
 view.setCamera(str('cam', 'jogo'));
@@ -216,9 +235,12 @@ window.__setCamera = (m) => { view.setCamera(m); view.rig.snap(); };
 window.__setHora = (h) => { cond.hour = h; view.setBeach(beach, cond); };
 window.__setWind = (w) => { cond.wind = w; view.setBeach(beach, cond); };
 window.__nextReplay = () => view.nextReplayCamera();
+window.__intro = (s = 2.4) => view.setCamera('jogo', { intro: s });
+window.__viewStep = (n = 1, draw = true) => { for (let i = 0; i < n; i++) view.advance(1 / 60); if (draw) view.render(); };
 
 if (!bot) setState(simT);
 window.__goto(simT, num('warm', 2.5));
+if (Q.has('intro')) { window.__intro(num('intro', 2.4)); view.advance(0); view.render(); }
 
 const hud = document.getElementById('hud');
 const showHud = str('hud', '1') !== '0';

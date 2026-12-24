@@ -4,6 +4,153 @@
 Tudo o que está medido aqui foi medido em **Chromium headless com rasterização por software** (SwiftShader), DPR 1.
 Não houve teste em aparelho físico: não há número de FPS de iPhone/iPad neste relatório.
 
+## Rodada 4 — lábio íntegro de qualquer câmera, sol do cenário, plano de abertura, cor, custo
+
+Visto em **Chromium headless por software**, DPR 1 (bancada `dev/render.html` e página real do jogo, build próprio
+`dist-render`). Nenhum aparelho físico. "Antes" = build da rodada 3 guardado à parte; "depois" = build final desta rodada.
+O item R3.1 (toldo, recuo perto do surfista, `wave.hollowAt`) está **substituído** pelo R4.1.
+
+### R4.1 Lábio (`waveMesh.js`, `waterMaterial.js`, `camera.js`)
+
+Reproduzi o defeito com o comando do diretor no build da rodada 3 (`render4-labio-retrato-antes.png`). Pelo que consegui
+isolar, eram três coisas (a borda preta do quadro 1 eu atribuo à segunda, não ao fim da malha: sumiu sem mexer no alcance da malha):
+
+1. **O recuo perto do surfista** (truque da rodada 3 para o toldo não cobri-lo): de lado quase não aparecia; com a câmera
+   de retrato olhando ao longo da linha virava um rasgo no lábio, e mudava de lugar com o surfista.
+2. **O `discard` na ponta do lábio.** Com a lâmina grossa, cada dente recortado deixava ver a água escura do tubo por
+   trás: era a "borda serrilhada preta" e o "dente de serra" na faixa branca.
+3. **A emenda toldo → forma da simulação.** A borda descia no toldo e subia de novo ao entrar no tubo; vista ao longo da
+   linha, o trecho do meio lia como casca solta à frente da onda.
+
+O que mudou:
+
+- **Gancho no lugar do toldo.** A ponta do lábio fica pelo menos 0,34 × H à frente da crista e 0,16 × H abaixo do topo
+  (o toldo era 0,50 / 0,34). Onde a lâmina da simulação já vai mais longe, vale a da simulação; a passagem de um para o
+  outro é um máximo suave, com derivada contínua, então a borda **nunca sobe de novo** e não há emenda. Depende só da
+  onda: nada de surfista nem de câmera na forma.
+- **Nenhum `discard` no shader da água.** A borda do lábio é inteira; os dedos de espuma são pintados.
+- **Sombra debaixo do gancho** virou espessura de água (mais escura sob a borda), sem bloco de oclusão separado.
+- **Câmera de tubo em retrato.** A pose de jogo fica atrás do surfista e a de tubo à frente, na boca; a passagem era
+  uma reta que cruzava a cortina e chegava a 2 m dele. Agora a câmera **gira em torno do surfista** (ângulo e raio) pelo
+  lado da praia, e em retrato começa a entrar mais cedo. Medido na bancada (robô `tubo`, 2,2 m, 1,2 s depois de cada
+  entrada/saída de tubo, quatro tubos seguidos):
+
+  | | distância mínima câmera–surfista | altura máx. do surfista na tela | maior desvio lateral (1 = borda) |
+  |---|---|---|---|
+  | retrato, antes | 3,4–3,6 m | 38–42% | 0,88–1,02 (saía do quadro) |
+  | retrato, depois | 4,8–5,2 m | 23–24% | 0,37–0,39 |
+  | paisagem, antes | 4,6–4,8 m | 33–35% | 0,11–0,24 |
+  | paisagem, depois | 4,8–5,4 m | 29–31% | 0,16–0,24 |
+
+O que conferi no build final (olhando as folhas, quadro a quadro):
+
+- Comando do diretor, retrato 390×844, Maresias, médio, meio-dia, `variado`: `render4-labio-retrato-depois.png`.
+  Oito quadros, lábio inteiro em todos, sem serrilhado, sem casca solta, sem borda preta no canto.
+- A mesma partida, **seis câmeras por instante** (jogo, tubo, lateral, perseguição, drone, tubo de replay), oito
+  instantes, incluindo quatro dentro do tubo, saída, snap e aéreo: `render4-labio-retrato-6cameras.png`.
+- Paisagem 844×390, mesmo robô: `render4-labio-paisagem.png`.
+- Aéreo e floater atravessando a região do gancho, bancada com a simulação de verdade, cinco câmeras × três instantes:
+  `render4-aereo-5cameras.png`, `render4-floater-5cameras.png` (floater numa seção que fecha).
+- Tubo da Cacimba, jogo real, paisagem, robô `tube`: manhã (`render4-tubo-cacimba-manha.png`, a imagem aceita na
+  rodada 3 não piorou) e pôr do sol (`render4-tubo-cacimba-por-do-sol.png`).
+
+### R4.2 Sol do cenário (`view.js`, `waterMaterial.js`)
+
+- Em `setBeach` (a troca de hora também passa por ele), depois de montar o cenário: se existe
+  `userData.sun[hora] = {az, el}`, ele manda no lugar do preset. Disco, brilho do céu e reflexo na água usam o mesmo
+  vetor (`env.sunDir`); a luz direcional e a luz do surfista apontam para ele. `el` é limitado a 2°–89°.
+- **Teste com valor fixo meu** (bancada, `sunaz`/`sunel`): com −28°/9° e 24°/20° o vetor do sol volta exatamente esses
+  ângulos, a direção da luz direcional bate com ele em três casas, e o uniforme da água é o mesmo objeto. O disco no
+  céu conferi só no olho. Com a tabela real do agente de cenário (Cacimba à tarde: −21°/13°) idem.
+  `render4-sol-cenario.png`: os dois valores fixos, a tabela real, e a noite.
+- **Noite.** O contrato diz que à noite `sun` é a posição da **lua**. Disco, céu e reflexo na água seguem a lua; a luz
+  que acende o surfista e a frente da onda continua vindo dos refletores da areia (uniforme novo `uKeyDir`). Se eu
+  apontasse a luz para a lua, que fica atrás da onda, o surfista viraria silhueta.
+
+### R4.3 Plano de abertura (`camera.js`, `view.js`)
+
+`view.setCamera('jogo', { intro: segundos })`. Sem `intro` (ou `intro: 0`), comportamento de antes.
+
+- Começa numa órbita em torno do surfista, do lado oposto ao marco (`userData.landmarks[0]`; se não houver, o ponto
+  para onde o `lineup` olha; se não houver cenário, a praia), mais alta e mais longe (em paisagem também com o campo
+  um pouco mais aberto): o surfista fica embaixo no quadro e o marco atrás dele. Chega ao enquadramento de jogo girando, com curva suave, em 85% do tempo
+  pedido; os 15% finais já são o enquadramento normal. Não há corte, e o evento `takeoff` não dá mais salto de câmera
+  enquanto a abertura corre. Trocar de modo cancela a abertura.
+- **Medido** (bancada, simulação parada como na contagem, 2,4 s, 165 quadros de 1/60 s, build final):
+
+  | praia (marco) | formato | quadros inválidos de `faceAxesOnScreen` | surfista fora do quadro | menor altura do surfista | maior passo de câmera | maior giro | maior mudança dos eixos |
+  |---|---|---|---|---|---|---|---|
+  | Maresias (`montao-de-trigo`) | paisagem | 0 | 0 | 15,4% | 0,09 m/quadro | 0,55°/quadro | 0,25°/quadro |
+  | Maresias | retrato | 0 | 0 | 11,2% | 0,29 m | 1,28° | 1,04° |
+  | Arpoador (`dois-irmaos-rio`) | paisagem | 0 | 0 | 14,9% | 0,12 m | 0,33° | 0,57° |
+  | Arpoador | retrato | 0 | 0 | 11,9% | 0,09 m | 0,43° | 0,32° |
+  | Cacimba (`dois-irmaos`) | paisagem | 0 | 0 | 13,5% | 0,09 m | 0,06° | 0,21° |
+  | Cacimba | retrato | 0 | 0 | 11,1% | 0,17 m | 0,74° | 0,44° |
+
+  Em todos: a abertura termina em 2,03 s e a pose final é igual à de jogo (0 m de diferença). Sem cenário e com um
+  marco inventado (`marco=-300,40,-500`) também: 0 inválidos, 0 fora do quadro.
+- **No jogo real, com a simulação andando** (chamando `__game.view.raw.setCamera('jogo', { intro: 2.4 })` logo depois
+  de "surfar"): `render4-abertura-arpoador-retrato.png` (Dois Irmãos e o sol atrás, surfista remando → em pé → batida)
+  e `render4-abertura-cacimba-paisagem.png`. Quadros a cada 0,4 s.
+
+### R4.4 Cor (`waterMaterial.js`, `env.js`)
+
+- **(a) Meio-dia, ombro.** O brilho do sol agora é contido em toda a onda (da base ao dorso), não só na parede
+  empinada; fora da onda o reflexo do mar continua. `render4-meio-dia-ombro-antes-depois.png` (e `-retrato-`):
+  a mancha branca ao lado do surfista virou um brilho pálido.
+- **(b) Pôr do sol.** Âmbar mais fundo (`wallColor` 1,0 / 0,24 / 0,02) e preso à faixa da crista e à lâmina do lábio;
+  o verde-garrafa segura o corpo da parede até ~85% da altura, estimado na captura (antes o amarelo tomava o terço
+  de cima). A lâmina fina
+  do lábio acende para qualquer lado, e a sombra debaixo do lábio não apaga mais a luz que atravessa.
+  `render4-por-do-sol-antes-depois.png` (e `-retrato-`), Arpoador, 2,2 m.
+- A parede só fica âmbar onde o sol do cenário está atrás ou ao lado da onda (Arpoador, Noronha). Em Maresias o sol
+  do cenário se põe atrás da serra (az 94°): parede verde-escura, pouco âmbar. É coerente com o sol, não um defeito.
+
+### R4.5 Custo (CPU, `view.advance`)
+
+Método: 600 quadros depois de 120 de aquecimento, nível médio, onda de 2,2 m, builds "antes" e "depois" **alternados**
+na mesma hora, Chromium headless por software.
+
+| medição | antes (rodada 3) | depois (rodada 4) |
+|---|---|---|
+| bancada, só `view.advance` (14 570 vértices), 6 pares | mediana 2,0 ms em todos; p95 2,2–3,7 ms | mediana 2,0 ms em todos; p95 2,1–2,6 ms |
+| idem, só a malha (`mesh.update`) | mediana 1,9–2,0 ms | mediana 1,9–2,0 ms |
+| jogo real, Maresias, `variado`, 844×390, 3 pares | mediana 2,1 / 2,1 / 2,1 ms; p95 2,7 / 4,0 / 3,4 ms | mediana 2,2 / 2,3 / 2,1 ms; p95 4,2 / 4,0 / 3,7 ms |
+
+- Não há diferença que eu consiga separar do ruído: o gancho não acrescentou faixas nem vértices, e a conta por
+  vértice é do mesmo tamanho da do toldo. No jogo real cada partida tem uma onda diferente (13,7–15,1 mil vértices).
+- A referência do diretor (3,2 ms / 7,8 ms) cabe no que medi **com a máquina ocupada por outros agentes**
+  (carga 6–8): antes 2,9–6,2 ms / p95 13,6–15,7 ms; depois 4,1–4,8 ms / p95 13,5–15,9 ms. Com a máquina calma
+  (carga ~2) os dois builds dão os números da tabela. Leio o p95 alto como disputa de CPU: some nos dois builds
+  quando a máquina está calma.
+- Não tenho build da rodada 2 para dizer quanto o lábio da rodada 3 custou a mais; só comparei rodada 3 × rodada 4.
+
+### R4.6 O que continua fraco
+
+- **Lábio modesto.** Foi a troca pedida: íntegro em vez de grande. De frente, no ombro, lê como faixa clara espessa
+  com sombra embaixo, não como cortina lançada. O volume de verdade só aparece onde a simulação já fez o tubo.
+- **Cortina da seção que fecha** (floater): a queda tem um marmorizado branco/verde na base que parece estampa.
+- **Câmera lateral de replay durante o tubo**: vê a cortina por fora, inteira, e o surfista some atrás dela. Em retrato
+  isso ocupa quase o quadro todo.
+- **Batida e saída de aéreo**: pernas e prancha atravessam um pouco a borda do gancho nos ~10% de cima da parede.
+- **Abertura**: no primeiro quadro o surfista é pequeno (11–15% da altura da tela), preço de mostrar o marco. Quando o
+  marco fica para trás do pico, a câmera olha ao longo da linha e mostra a parte já quebrada da onda. No jogo real o
+  cartão do tutorial cai em cima dessa região (assunto da interface).
+- **Meio-dia**: sobrou um brilho pálido no ombro ao lado do surfista.
+- **Pôr do sol**: o teto do tubo na Cacimba puxa para dourado/cáqui, não âmbar fundo; a água plana à frente é escura.
+- **Noite**: o rastro da lua na água e o lado iluminado do surfista não combinam (lua atrás, refletores na frente).
+  Foi escolha, por legibilidade.
+- **Entrada do tubo em retrato**: conferi por métrica e por quadros parados, não em vídeo.
+- Não testei: `intro` menor que 1 s; `intro` chamado no meio de uma onda vindo de uma câmera de replay; sessão longa.
+
+### R4.7 Para a integração
+
+- **`adaptView.setCamera(mode)` em `src/app/adapters.js` só repassa `mode`.** Para a abertura chegar à vista, o app
+  precisa repassar o segundo argumento, ou chamar `view.raw.setCamera('jogo', { intro: 2.4 })`. Testei pela `raw`.
+- `faceAxesOnScreen()` vale durante toda a abertura (tabela acima).
+- A malha não usa mais `wave.hollowAt`: lê `ho`/`hl` da própria coluna. Nenhum pedido de mudança de contrato.
+- Bancada: parâmetros novos `sunaz`, `sunel`, `marco=x,y,z`, `intro=s`; globais `__intro(s)`, `__viewStep(n, draw)`.
+
 ## Rodada 3 — lábio, pôr do sol, veios, vista `praia`, menu em retrato
 
 Visto em **Chromium headless por software** (bancada `dev/render.html` e página real do jogo). Nenhum aparelho físico.

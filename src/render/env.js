@@ -30,13 +30,13 @@ export const HORAS = {
     foam: c3(1.0, 1.0, 1.0), fog: 0.00045, exposure: 0.92, cloud: 0.3, cloudLit: c3(1.0, 1.0, 1.0), cloudDark: c3(0.62, 0.68, 0.78),
   },
   tarde: {
-    nome: 'Fim de tarde', wall: 0.7, wallColor: c3(1.0, 0.42, 0.06), el: 8.5, az: 38, sun: c3(1.0, 0.55, 0.26), sunI: 3.1,
+    nome: 'Fim de tarde', wall: 0.7, wallColor: c3(1.0, 0.33, 0.04), el: 8.5, az: 38, sun: c3(1.0, 0.55, 0.26), sunI: 3.1,
     zenith: c3(0.10, 0.17, 0.44), mid: c3(0.42, 0.40, 0.62), horizon: c3(1.0, 0.58, 0.32), glow: c3(1.0, 0.42, 0.14), ambient: c3(0.36, 0.36, 0.52),
     deep: c3(0.012, 0.045, 0.075), scatter: c3(0.02, 0.17, 0.17), sss: c3(0.34, 0.92, 0.40), sssI: 0.34,
     foam: c3(1.0, 0.93, 0.88), fog: 0.0009, exposure: 0.96, cloud: 0.5, cloudLit: c3(1.0, 0.66, 0.46), cloudDark: c3(0.42, 0.36, 0.5),
   },
   'por-do-sol': {
-    nome: 'Pôr do sol', wall: 1.0, wallColor: c3(1.0, 0.36, 0.035), el: 6, az: 11, sun: c3(1.0, 0.50, 0.19), sunI: 3.8,
+    nome: 'Pôr do sol', wall: 1.0, wallColor: c3(1.0, 0.24, 0.02), el: 6, az: 11, sun: c3(1.0, 0.50, 0.19), sunI: 3.8,
     zenith: c3(0.07, 0.12, 0.36), mid: c3(0.52, 0.36, 0.48), horizon: c3(1.0, 0.50, 0.20), glow: c3(1.0, 0.38, 0.09), ambient: c3(0.36, 0.33, 0.46),
     deep: c3(0.010, 0.036, 0.060), scatter: c3(0.02, 0.15, 0.15), sss: c3(0.62, 0.95, 0.28), sssI: 0.62,
     foam: c3(1.0, 0.90, 0.80), fog: 0.001, exposure: 1.0, cloud: 0.55, cloudLit: c3(1.0, 0.56, 0.30), cloudDark: c3(0.34, 0.27, 0.42),

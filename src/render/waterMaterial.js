@@ -53,7 +53,7 @@ uniform float uAbsorb;
 uniform float uRipple;
 uniform float uSeaFoam;
 uniform float uFrontLit;
-uniform vec3 uFrontDir;    // de onde vêm os refletores da noite (direção do preset; não segue a lua do cenário)
+uniform vec3 uKeyDir;      // luz principal: o sol; à noite, os refletores da areia (não a lua que o cenário põe no céu)
 uniform float uWall;       // luz quente atravessando a parede com sol baixo (preset de hora)
 uniform vec3 uWallColor;   // cor dessa luz: âmbar no pôr do sol, rosada no amanhecer
 uniform float uSpec;       // brilho especular do sol (0 com céu fechado)
@@ -171,31 +171,34 @@ void main() {
   // vinco da base: a água sugada para a parede escurece (onde fica o "chão" da cavada)
   body *= 1.0 - 0.24 * exp(-u * u * 70.0);
   // luz de frente (refletores à noite): a parede virada para a praia acende, o mar plano fica escuro
-  body += uScatter * uSunColor * (uFrontLit * max(dot(Ng, uFrontDir), 0.0) * (0.35 + T1));
+  body += uScatter * uSunColor * (uFrontLit * max(dot(Ng, uKeyDir), 0.0) * (0.35 + T1));
   vec3 Lh = normalize(vec3(uSunDir.x, uSunDir.y * 0.4, uSunDir.z));
   float back = max(dot(V, -Lh), 0.0);
   float phase = 0.38 + 0.62 * back * back;
   vec3 sss = uSss * uSunColor * (uSssI * (T2 + 0.10 * T1) * phase * (0.3 + 0.7 * sunUp));
   sss *= max(1.0 + vein * 0.5 * sheet * uVeins, 0.0) * (1.0 + 0.6 * sheet);                    // lâmina do lábio: veios translúcidos, não listras brancas
-  // sol baixo atrás da onda. O corpo da parede é verde-garrafa quase até em cima; só onde a água é fina de verdade
-  // (os últimos palmos antes da crista e a lâmina do lábio) a luz atravessa quente: âmbar no pôr do sol, rosada no
-  // amanhecer. O âmbar SUBSTITUI o verde em vez de somar — somado, dava amarelo-limão — e fica abaixo do ponto em
-  // que o tom do renderer lava a cor para creme.
-  float thru = clamp(0.45 - dot(Ng, Lh) * 1.1, 0.0, 1.0);
-  float sunL = dot(uSunColor, vec3(0.333));
-  vec3 warm = uWallColor * (sunL * warmK);
-  vec3 bottle = uScatter * vec3(0.80, 0.80, 0.40) * (sunL * warmK);
-  float lit = thru * onFace * mix(1.0, streak, 0.6);
-  body += bottle * (1.05 * pow(T1, 0.5) * (1.0 - 0.55 * T1)) * lit;
-  body = mix(body, body * vec3(0.92, 1.0, 0.58), warmK * onFace);               // menos azul: verde-garrafa, não turquesa
-  float amber = clamp(0.20 * T1 * T1 * T1 * T1 + 0.95 * T2, 0.0, 1.0) * warmK * lit;
-  body = mix(body, warm * (0.22 + 0.12 * T2), clamp(amber, 0.0, 1.0));
-  sss = mix(sss, uWallColor * dot(sss, vec3(0.36)), 0.95 * warmK);
   // água aerada: leitosa
   vec3 milky = (uScatter * 1.7 + uFoamColor * 0.12) * illum;
   body += uScatter * illum * (0.35 * sheet * (1.0 - occ));     // lâmina fina: mais clara que a parede atrás dela
   body = mix(body, milky, aer * 0.55);
   body *= 1.0 - 0.6 * occ;
+  // sol baixo atrás da onda. O corpo da parede é verde-garrafa quase até em cima; só onde a água é fina de verdade
+  // (os últimos palmos antes da crista e a lâmina do lábio) a luz atravessa quente: âmbar no pôr do sol, rosada no
+  // amanhecer. O âmbar SUBSTITUI o verde em vez de somar — somado, dava amarelo-limão — e fica abaixo do ponto em
+  // que o tom do renderer lava a cor para creme.
+  float thru = clamp(0.45 - dot(Ng, Lh) * 1.1, 0.0, 1.0);
+  thru = max(thru, 0.85 * sheet);          // a lâmina do lábio é fina: acende para qualquer lado que esteja virada
+  float sunL = dot(uSunColor, vec3(0.333));
+  vec3 warm = uWallColor * (sunL * warmK);
+  vec3 bottle = uScatter * vec3(0.80, 0.80, 0.40) * (sunL * warmK);
+  // Vem depois da sombra do lábio de propósito: essa luz chega por dentro da água, por trás, e o lábio não a tapa
+  // (dentro do tubo a parede continua acesa em verde e o teto em âmbar); só a espuma no caminho a apaga.
+  float lit = thru * onFace * mix(1.0, streak, 0.6) * (1.0 - 0.3 * occ) * (1.0 - 0.6 * aer);
+  body += bottle * (1.05 * pow(T1, 0.5) * (1.0 - 0.55 * T1)) * lit;
+  body = mix(body, body * vec3(0.92, 1.0, 0.58), warmK * onFace);               // menos azul: verde-garrafa, não turquesa
+  float amber = clamp(0.20 * T1 * T1 * T1 * T1 + 0.95 * T2, 0.0, 1.0) * warmK * lit;
+  body = mix(body, warm * (0.22 + 0.12 * T2), clamp(amber, 0.0, 1.0));
+  sss = mix(sss, uWallColor * dot(sss, vec3(0.36)), 0.95 * warmK);
   sss *= 1.0 - 0.4 * aer;
 
   // dentro do tubo o reflexo é a própria água, escura — menos na direção da boca (+z), por onde entra o dia
@@ -285,7 +288,7 @@ void main() {
   }
   mask *= mix(1.0, smoothstep(12.0, 55.0, dist), uFoamNear);
   vec3 Nf = normalize(Ng + (Ts * fg.x + Tq * fg.y) * (0.7 + 2.0 * thickFoam));
-  float dif = clamp(dot(Nf, uSunDir) * 0.7 + 0.3, 0.0, 1.0);
+  float dif = clamp(dot(Nf, uKeyDir) * 0.7 + 0.3, 0.0, 1.0);
   float cav = smoothstep(0.12, 0.8, bil);                      // 0 nos vãos entre os lóbulos
   float ao = mix(1.0, mix(0.42, 1.0, cav), thickFoam);
   vec3 foamLit = uFoamColor * (uSunColor * (dif * 0.42 * sunUp) + uAmbient * 0.72) * ao;
@@ -327,7 +330,7 @@ export function makeWaterMaterial(env, { relief = true, quality = 2 } = {}) {
       uFoamRelief: { value: 0.35 },
       uSurfer: { value: new THREE.Vector3(0, -100, 0) }, uSurferUp: { value: new THREE.Vector3(0, 1, 0) },
       uSurferFwd: { value: new THREE.Vector3(1, 0, 0) }, uShadow: { value: 0 }, uContact: { value: 0 },
-      uSeaFoam: { value: 0.5 }, uFrontLit: { value: 0 }, uFrontDir: { value: new THREE.Vector3(0, 0.36, 0.93) }, uShoreZ: { value: 400 }, uShallow: { value: new THREE.Color(0.03, 0.20, 0.19) },
+      uSeaFoam: { value: 0.5 }, uFrontLit: { value: 0 }, uKeyDir: { value: new THREE.Vector3(0, 1, 0) }, uShoreZ: { value: 400 }, uShallow: { value: new THREE.Color(0.03, 0.20, 0.19) },
       uWall: { value: 0 }, uWallColor: { value: new THREE.Color(1, 0.62, 0.2) }, uFoamNear: { value: 0 }, uSpec: { value: 1 }, uVeins: { value: 1 }, uBaseZ: { value: 0 }, uWaveH: { value: 2 },
     },
     defines: relief ? { FOAM_RELIEF: 1, QUALITY: quality } : { QUALITY: quality },

@@ -135,9 +135,8 @@ export class GameView {
     const hora = horaKey(c.hour ?? c.hora ?? (beach && (beach.bestHour || beach.hora)));
     let p = this.env.apply(hora, beach && beach.sol ? beach.sol : undefined);
     this._hour = hora;
-    // refletores da noite: a luz de frente na parede vem sempre da direção do preset (da areia), mesmo que o
-    // cenário ponha a lua noutro lugar
-    this.water.uniforms.uFrontDir.value.copy(this.env.sunDir);
+    // luz principal (surfista, espuma, parede iluminada de frente): a direção do preset…
+    const key = this.water.uniforms.uKeyDir.value.copy(this.env.sunDir);
     const sc0 = beach && beach.scenery;
     let sand = null;
     if (sc0 && sc0.sand) { _c3.set(sc0.sand); sand = [_c3.r, _c3.g, _c3.b]; }
@@ -146,7 +145,12 @@ export class GameView {
     // sol do cenário (docs/CENARIO-CONTRATO.md, `userData.sun[hora] = {az, el}`): quando existe, manda no lugar do
     // preset — disco, brilho do céu, reflexo na água e luz direcional saem todos de env.sunDir
     const ss = this._scenerySun(hora);
-    if (ss) p = this.env.apply(hora, beach && beach.sol ? { ...beach.sol, ...ss } : ss);
+    if (ss) {
+      p = this.env.apply(hora, beach && beach.sol ? { ...beach.sol, ...ss } : ss);
+      // …ou a do sol do cenário. À noite não: o que o cenário posiciona é a lua (disco, céu e reflexo na água),
+      // e quem ilumina o surfista continuam sendo os refletores da areia.
+      if (!(HORAS[hora] && HORAS[hora].disc === 0)) key.copy(this.env.sunDir);
+    }
     this._preset = p;
     const w = this.water.uniforms, sc = beach && beach.scenery, wc = sc && sc.water;
     w.uDeep.value.copy(p.deep); w.uScatter.value.copy(p.scatter); w.uSss.value.copy(p.sss);
@@ -391,11 +395,12 @@ export class GameView {
         w.uContact.value += (ct - w.uContact.value) * Math.min(1, dtReal * 10);
         const gp = this.surfer.group.position;
         this.sun.target.position.copy(gp);
-        this.sun.position.copy(gp).addScaledVector(this.env.sunDir, 40);
+        const key = w.uKeyDir.value;
+        this.sun.position.copy(gp).addScaledVector(key, 40);
         // contorno: de trás e de cima em relação à câmera; preenchimento: da câmera, mais forte quanto mais contraluz
         _v.copy(gp).sub(this.camera.position); _v.y = 0;
         const dl = _v.length() || 1; _v.multiplyScalar(1 / dl);
-        const backlit = clamp(-(_v.x * this.env.sunDir.x + _v.z * this.env.sunDir.z), 0, 1);     // sol de frente para a câmera
+        const backlit = clamp(-(_v.x * key.x + _v.z * key.z), 0, 1);     // sol de frente para a câmera
         this.rim.target.position.copy(gp); this.fill.target.position.copy(gp);
         this.rim.position.set(gp.x + _v.x * 8 - _v.z * 5, gp.y + 7, gp.z + _v.z * 8 + _v.x * 5);
         this.fill.position.copy(this.camera.position); this.fill.position.y += 1.5;
@@ -489,7 +494,7 @@ export class GameView {
     if (ev.type === 'land') this.rig.shake(0.22 + 0.35 * (1 - (ev.quality ?? 0.5)));
     else if (ev.type === 'wipeout') this.rig.shake(0.75);
     else if (ev.type === 'turn') this.rig.shake(0.06 * Math.min(1, ev.power ?? 0));
-    else if (ev.type === 'takeoff') this.rig.snap();
+    else if (ev.type === 'takeoff') { if (!this.rig._intro) this.rig.snap(); }      // no plano de abertura a câmera já está a caminho: sem corte
   }
 
   /** Números para o HUD de depuração e para o relatório. */
