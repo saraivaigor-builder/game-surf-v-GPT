@@ -11,6 +11,16 @@ sem servidor: é um site estático.
 - Modos: surfe livre, bateria, Circuito Brasileiro, desafio do dia, treino
 - Tudo em português do Brasil
 
+## Entrega
+
+| O quê | Onde |
+|---|---|
+| Jogo, direto no navegador | https://mare-alta-brasil.netlify.app |
+| Guia de controles | `docs/GUIA-DE-CONTROLES.md` |
+| Relatório de testes e limitações | `docs/RELATORIO-DE-TESTES.md` (comece por ele: diz o que nunca foi testado) |
+| Vídeo de partida | `docs/video/mare-alta.mp4` (jogado por robô, sem som) |
+| Arquivos de publicação | `netlify.toml` + `node tools/build.mjs` → `dist/` |
+
 ## Rodar
 
 ```bash
@@ -45,7 +55,7 @@ ver `docs/RELATORIO-DE-TESTES.md` para o que foi e o que não foi testado.
 | `src/ui/`, `public/` | Telas, HUD, marca | Só desenha o que o app manda e emite ações. |
 | `dev/` | Bancadas de cada área | Não vão para a publicação. |
 | `tools/` | Build, captura de vídeo, folha de contato, personagem | |
-| `tests/` | `sim/` e `app/` (Node), `e2e/` (Playwright) | |
+| `tests/` | `sim/`, `app/` e `render/` (Node), `e2e/` (Playwright) | |
 | `docs/` | Pesquisa, arquitetura, contratos, relatórios, guia de controles | |
 
 Leituras que valem o tempo:
@@ -61,13 +71,15 @@ A versão anterior abria o menu de pausa quando o jogador tocava nos controles. 
 `Game.pause()` só é chamada por um caminho — o evento `pause` do `InputManager`, que nasce de um toque que
 começa e termina no botão de pausa (ou Esc / P / Start). `blur`, `focus`, `resize` e mudança de orientação
 não pausam. Ir para o segundo plano congela a partida em silêncio; ao voltar, contagem de 3 e segue.
-`tests/e2e/jogo-fluxo.cjs` verifica isso com arrasto, dois dedos e toques aleatórios.
+`tests/e2e/jogo-fluxo.cjs` verifica isso com arrasto, dois dedos e toques aleatórios; `tests/e2e/input-pause-jogo.cjs`
+varre a tela inteira ao redor do botão. Tudo em Chromium emulado: em Safari e em aparelho ninguém testou.
 
 ## Ferramentas
 
 ```bash
 node tools/filmstrip.cjs --url http://localhost:5173/ --bot bottomLip --beach arpoador --out /tmp/onda
-node tools/video.cjs --url http://localhost:5173/ --out mare-alta.mp4 --plan tools/video-plano.json
+node tools/video.cjs --url http://localhost:5173/ --out docs/video/mare-alta.mp4 --plan tools/video-plano.json
+node tools/thumbs.cjs --url http://localhost:5173/      # miniaturas das praias, pelo motor
 ```
 
 As duas capturam quadro a quadro com um robô da simulação no lugar do toque (`game.autopilot`).

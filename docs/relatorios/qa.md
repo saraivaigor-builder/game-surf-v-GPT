@@ -1,5 +1,9 @@
 # Relatório de QA — MARÉ ALTA
 
+> **Este relatório descreve a versão anterior (commit `ec2131c`).** Dos 24 defeitos listados aqui, 22 foram corrigidos,
+> 1 ficou parcial (QA-37) e 1 segue aberto (QA-41). A situação atual, com a bateria final, está em
+> `docs/RELATORIO-DE-TESTES.md`.
+
 **Data:** 24/12/2026 · **Commit testado:** `ec2131c` (o único que entrou no repositório durante o trabalho; `git log` conferido antes e depois da rodada final) · **Build:** `node tools/build.mjs --dev --out dist-qa --serve --port 5192`
 
 Os números deste relatório são da rodada final completa (`node tests/e2e/qa-all.cjs 5192`, 37 minutos, um conjunto por vez). Onde uso número de rodada anterior, digo. A onda do surfe livre é sorteada a cada sessão (`src/app/game.js:55`), então pontos e durações mudam de uma rodada para outra; as falhas, não.
